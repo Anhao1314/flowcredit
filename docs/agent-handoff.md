@@ -1,9 +1,9 @@
 # FlowCredit — Agent Handoff（项目交接文档）
 
-**版本**：2026-11-26
+**版本**：2026-11-30
 **仓库**：https://github.com/Anhao1314/flowcredit （public）
 **本地路径**：按实际 clone 位置（示例：`~/workspace/flowcredit-quant`）
-**同步状态**：`main` = `origin/main` = `2b1e146`（代码基线），工作区 clean，0 领先 / 0 落后；2b1e146 的 CI 已触发，结果以 GitHub 为准
+**同步状态**：`main` = `origin/main`（2026-11-30 P0 校准提交后），工作区 clean，0 领先 / 0 落后；最新提交以 `git log -1` 为准，CI 结果以 GitHub Actions 为准
 **给谁看**：接手本项目的 coding agent。先读完这份，再读 README 与 `docs/`。
 
 > 注意：仓库根的 `AGENTS.md` 停留在 2026-11-02 的旧静态演示站阶段，**不包含**当前 agent/quant 双栈的规则。涉及当前架构，以本文件、README、`docs/agent-intro.md`、`docs/model-card.md` 为准；`AGENTS.md` 需要后续更新。
@@ -90,24 +90,24 @@ FlowCredit 是面向 **AI 算力经营者**（推理 / GPU 云 / 矿业转型）
 
 ---
 
-## 5. 当前状态（2026-11-26）
+## 5. 当前状态（2026-11-30）
 
 | 项 | 值 |
 |---|---|
-| 分支 / 提交 | 代码基线 `main` = `origin/main` = `2b1e146`（2026-11-26）；本文档与演讲材料随本提交同步，最新提交以 `git log` 为准 |
-| 工作区 | clean，0 领先 / 0 落后（代码已提交；演讲材料随后提交） |
-| 最近 CI（main） | 2b1e146 已触发，结果以 GitHub Actions 为准 |
+| 分支 / 提交 | 代码基线 `main` = `origin/main`（2026-11-30 P0 校准提交）；最新提交以 `git log -1` 为准 |
+| 工作区 | clean，0 领先 / 0 落后 |
+| 最近 CI（main） | 最新提交已触发，结果以 GitHub Actions 为准 |
 | Agent 版本 | `0.4.3` |
 | API | `flowcredit.api/v1.1` |
 | 引擎 | `flowcredit.risk_result/v0.2.1`；intake `v0.3.1`；capital structure `v0.2.0` |
 | 仓库发布 | `external-alpha-v0.2.3`（README 口径；线上部署版本以 deploy 文档为准，可能滞后） |
-| 测试 | 296 agent + 164 quant（按 `test()` 计数；`npm test` + `npm run test:quant`） |
+| 测试 | 299 agent + 164 quant（按 `test()` 计数；`npm test` + `npm run test:quant`） |
 | 工具 / 意图 | 22 工具；8 确定性 + 8 语义意图；52 例评测集 100% |
 | 前端 | `/chat` 位于 `agent/console/chat.html`（由 `agent/console/chat-build.js` 生成）；Codex 式实时执行轨迹、三场景按钮、裁决卡、追问 chips、流式 Markdown |
 | 研究面板 | 12 家上市公司 × 24 季度 PIT；13 因子；多重检验校正后 2 个存活（grossMarginPct、assetTurnoverX） |
 | 信用事件 | 严格信用事件 1 个（CORZ 破产）；`listing-deficiency` 合规通知 2 个（CIFR/MARA，单独进入广义困境标签） |
 | 治理事件 | 2 个 NVIDIA 8-K Item 5.02（2026-11-11 辞任 / 2026-11-22 复任）；独立 overlay，不参与校准 |
-| 校准 | 事件标签基准率 2.3%；Brier 0.022 vs 基准 0.023；历史含义**尚未建立**（如实披露） |
+| 校准 | 事件标签基准率 2.3%（Wilson 95% CI 0.8–6.6%）；Brier 0.022 vs 基准 0.023；LOO 0.023；walk-forward 测试半段 0 正例 → `insufficient positives`（不作证据）；严格/广义标签敏感性当前同为 3 正例；历史含义**尚未建立**（如实披露） |
 | 回放 | CORZ 闸门首次预警 2022-03-31，破产 2022-12-21（约 7 个月）；个案，不宣称统计有效 |
 | 知识图谱 | 56 节点 / 48 边 / 5 链 |
 | 前端 | `/chat`，Claude Code 式实时渲染（toolStart → 运行中 spinner → ✓/✗ + 指标），思考链，artifact 卡片 |

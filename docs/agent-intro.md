@@ -43,7 +43,7 @@
 | `check_predictions` | 预测裁判：用最新 PIT 数据给冻结的预测账本记分（pass/fail/pending/unverifiable），每条带 periodEnd/filed 证据与判定指纹；FAIL 是永久记录，绝不改写；不可验证 ≠ 通过 |
 | `verify_credit_events` | 事件核实流水线（机器提议、人工批准）：扫描公司 8-K 窗口，抓取原文并确定性识别破产/交易所合规通知/重组披露（Item 1.03/3.01、RSA/债转股关键词），提取事件日期与原文片段；候选带出处（accession + sha256）但只是**提案**——入库需人工评审，绝不自动写入标签文件 |
 | `query_governance_events` | 治理/关键人事件 overlay：查 8-K Item 5.02 的 CEO/CFO/董事离任、任命、复任，返回日期/人物/角色/申报出处；**不是信用事件标签**，不参与 TAI/CCI、校准或回放，也不做股价预测 |
-| `calibration_report` | 校准表：把评分观测按 cap 分桶（≤550…951–1000），给出桶内事件率、基准率、样本内 Brier 与单调性红旗；桶率是样本统计**不是拟合违约概率**；空桶显示"样本不足"；不输出 PD |
+| `calibration_report` | 校准表：按 cap 分桶给出桶内事件率 + Wilson 95% CI、基准率（含 CI）、样本内 Brier + Murphy 分解 + leave-one-out、chronological walk-forward（正例不足时明确 `insufficient positives`，不作证据）、严格 vs 广义标签敏感性；桶率是样本统计**不是拟合违约概率**；空桶显示"样本不足"；不输出 PD |
 | `query_hkex_filings` | 港交所披露易连接器（非美股目标）：按名称发现港股代码（MiniMax → MINIMAX-W 00100）、列公告清单（日期+PDF 链接+sha256 下载）、标题事件筛查（冻结关键词表：業績/盈警/退市/重組）；PDF 数字提取未接线 |
 | `search_filing_texts` | EDGAR 全文搜索（死公司/退市公司的 CIK 发现入口）：按短语检索全部备案人的申报（含已退市公司），返回 CIK/名称/代码/accession——发现 ≠ 事件，候选流入事件核实流水线 |
 | `query_compute_knowledge` | 知识图谱查询（确定性）：按概念/链/接缝检索算力领域底图——定义、出处事实、关联边、前中后接缝风险；图谱是领域底图而非评估输入 |

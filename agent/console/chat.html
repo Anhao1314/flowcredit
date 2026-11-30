@@ -543,14 +543,20 @@ body.has-messages .quick-chips{display:none}
       note = r.digest || "";
     } else if (call.name === "calibration_report" && r.buckets) {
       title = "校准表";
-      var populated = (r.buckets || []).filter(function(b) { return b.n > 0; });
+      var pct = function(v) { return v == null ? "n/a" : (v * 100).toFixed(1) + "%"; };
+      var ci = r.baseRateCi95 ? pct(r.baseRateCi95.lower) + "–" + pct(r.baseRateCi95.upper) : "n/a";
+      var brier = r.brier || {};
+      var wf = r.walkForward || {};
+      var sens = r.labelSensitivity || {};
       metrics = [
         { label: "标注观测", value: (r.coverage || {}).labeled ?? "n/a" },
-        { label: "基准事件率", value: r.baseRate != null ? r.baseRate : "n/a" },
-        { label: "分桶", value: populated.length },
+        { label: "基准事件率", value: pct(r.baseRate) + " · CI " + ci },
+        { label: "Brier", value: (brier.inSample ?? "n/a") + " · LOO " + (brier.leaveOneOut ? brier.leaveOneOut.score : "n/a") },
+        { label: "Walk-forward", value: wf.status || "n/a" },
+        { label: "标签正例", value: sens.strict && sens.distress ? sens.strict.positives + " 严格 / " + sens.distress.positives + " 广义" : "n/a" },
         { label: "单调性", value: r.monotonicity && r.monotonicity.ok ? "ok" : "违反" }
       ];
-      note = "分桶事件率是样本统计，非拟合违约概率 · Brier 为样本内（乐观）· 小样本";
+      note = "分桶事件率是样本统计，非拟合违约概率 · Wilson 95% CI · walk-forward 正例不足时不算证据 · 严格/广义标签不可混用";
     } else if (call.name === "fetch_public_commitments" && r.company) {
       title = "算力承诺 · 文本抽取";
       var cm = r.commitments || {};
