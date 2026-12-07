@@ -14,16 +14,23 @@ COPY contracts ./contracts
 COPY scripts ./scripts
 COPY --chown=node:node core ./core
 COPY src ./src
+COPY --chown=node:node research ./research
+COPY --chown=node:node knowledge ./knowledge
 COPY console/chat.html ./console/chat.html
+COPY console/finch-chat.html ./console/finch-chat.html
 
-RUN mkdir -p /runtime/logs /runtime/workspace /site \
+RUN mkdir -p /runtime/logs /runtime/workspace /runtime/audit /runtime/cases /runtime/research /site \
     && chown -R node:node /runtime /site \
     && chmod 700 /runtime/logs /runtime/workspace
 
 ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
     FLOWCREDIT_RELEASE_VERSION=${FLOWCREDIT_RELEASE_VERSION} \
     FC_SITE_ROOT=/site \
     FC_RUNTIME_ROOT=/runtime \
+    FC_AGENT_AUDIT_DIR=/runtime/audit \
+    FC_ASSESSMENT_CASE_DIR=/runtime/cases \
+    FC_RESEARCH_HISTORY_DIR=/runtime/research \
     FC_MODEL=deepseek-v4-flash
 
 EXPOSE 8787
