@@ -25,6 +25,9 @@ import { RunRecord } from "../core/run-record.js";
 import { readJsonBody } from "../core/http-util.js";
 import { createAssessmentService, withTimeout } from "./assessment-service.js";
 import { createChatPipeline } from "./chat-pipeline.js";
+import { researchSchemas, validateFinchResearchOutput } from "./finch-research-contract.js";
+import { createResearchHistory } from "./research-history.js";
+import { RESEARCH_PATH, RESEARCH_VERSION, studyBusinessQuestion, validateResearchRequest } from "./business-research.js";
 import { createRiskToolRegistry } from "./risk-tools.js";
 import { createSecEdgarConnector } from "./connectors/sec-edgar.js";
 import { createSecFilingsConnector } from "./connectors/sec-filings.js";
@@ -35,6 +38,7 @@ import { loadPredictionLedgerFile, DEFAULT_PREDICTIONS_FILE } from "./research/p
 import { loadCreditEventsFile, DEFAULT_CREDIT_EVENTS_FILE } from "./research/credit-events.js";
 import { loadGovernanceEventsFile, DEFAULT_GOVERNANCE_EVENTS_FILE } from "./research/governance-events.js";
 import { loadComputeGraphFile, DEFAULT_COMPUTE_GRAPH_FILE } from "./knowledge/compute-graph.js";
+import { createAssessmentCases } from "./assessment-cases.js";
 import { createRiskAssistant } from "./risk-assistant.js";
 import { createRiskClient } from "./risk-client.js";
 import { createRiskAuditLogger } from "./audit-risk.js";
@@ -114,7 +118,12 @@ function sendJson(res, status, body, requestId, options = {}) {
       : { ...body, ok: true, schemaVersion, requestId: body.requestId || requestId, timestamp, data };
     if (options.meta) output.meta = options.meta;
   }
-  if (options.canonical) output = compactContractValue(output);
+  if (options.canonical && schemaVersion !== RESEARCH_VERSION) output = compactContractValue(output);
+  if (status < 400 && schemaVersion === RESEARCH_VERSION && !validateFinchResearchOutput(output).valid) {
+    status = 502;
+    output = { ok: false, ...canonicalVersion, schemaVersion, requestId, timestamp,
+      error: { code: "RESEARCH_OUTPUT_INVALID", message: "Research response did not match its published schema.", details: [] } };
+  }
   let text = JSON.stringify(output);
   if (options.maxBytes && Buffer.byteLength(text) > options.maxBytes) {
     status = 502;
@@ -153,6 +162,14 @@ async function readJson(req) {
   return readJsonBody(req, BODY_LIMIT);
 }
 
+function researchEnvelope(prompt) {
+  if (!prompt.trimStart().startsWith("{")) return null;
+  try {
+    const value = JSON.parse(prompt);
+    return value && Object.keys(value).length === 1 && Object.hasOwn(value, "research") ? value : null;
+  } catch { return null; }
+}
+
 async function handleV03Assessment(req, requestId, context) {
   const body = await readJson(req);
   const contractMode = isFinchContractRequest(req);
@@ -162,6 +179,15 @@ async function handleV03Assessment(req, requestId, context) {
     // Finch A2A 兼容：listing 契约以 {"prompt":"..."} 调用；assess 端点直接接受并走 chat 路径。
     // 这是 prompt 单字段输入的兼容层，不改变 draft 评估契约。
     if (publicMode && typeof body.prompt === "string" && body.draft === undefined) {
+      const research = researchEnvelope(body.prompt);
+      if (research) {
+        const result = validateResearchRequest(research.research);
+        if (!result.ok) return { status: 400, schemaVersion: RESEARCH_VERSION, body: {
+          errorCode: "INVALID_INPUT", error: "Invalid research request.", errorDetails: result.errors
+        } };
+        const data = await context.studyBusinessQuestion(result.input);
+        return { status: 200, schemaVersion: RESEARCH_VERSION, body: data, requestId, timestamp: new Date().toISOString() };
+      }
       const chatBody = { prompt: body.prompt };
       if (typeof body.sessionId === "string" && body.sessionId) chatBody.sessionId = body.sessionId;
       const chat = await context.chatPipeline.buildChatPayload(chatBody, requestId);
@@ -197,6 +223,24 @@ function responseMeta(body) {
   };
 }
 
+async function serveResearch(req, res, requestId, context) {
+  const canonical = { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: RESEARCH_VERSION };
+  const body = await readJson(req);
+  const result = validateResearchRequest(body);
+  if (!result.ok) {
+    return sendJson(res, 400, { errorCode: "INVALID_INPUT", error: "Invalid research request.", errorDetails: result.errors }, requestId, canonical);
+  }
+  const key = idempotencyKey(req);
+  const operation = () => withTimeout(context.studyBusinessQuestion(result.input), context.security.invocationTimeoutMs);
+  let data;
+  if (key) {
+    const stored = await context.idempotency.execute("research-v1:" + key, finchRequestFingerprint(body), operation);
+    data = stored.value;
+    res.setHeader("Idempotency-Replayed", String(stored.replayed));
+  } else data = await operation();
+  return sendJson(res, 200, data, requestId, { ...canonical, maxBytes: FINCH_RESPONSE_MAX_BYTES });
+}
+
 async function serveChat(req, res, requestId, context) {
   const canonical = { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: PRODUCT_VERSION_V03 };
   const body = await readJson(req);
@@ -216,9 +260,9 @@ async function serveAssessment(req, res, requestId, context, { publicApi = false
     apiVersion: publicApi ? PUBLIC_API_VERSION : undefined,
     canonicalData: response.body,
     timestamp: response.timestamp,
-    schemaVersion: canonical ? RULE_VERSION_V021 : undefined,
+    schemaVersion: response.schemaVersion ?? (canonical ? RULE_VERSION_V021 : undefined),
     maxBytes: FINCH_RESPONSE_MAX_BYTES,
-    meta: canonical && response.status === 200 ? responseMeta(response.body) : undefined
+    meta: canonical && !response.schemaVersion && response.status === 200 ? responseMeta(response.body) : undefined
   });
 }
 
@@ -248,17 +292,29 @@ function agentCanonical() {
   return { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: PRODUCT_VERSION_V03, maxBytes: FINCH_RESPONSE_MAX_BYTES };
 }
 
+async function runAgentRequest(res, parsed, context) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  res.once("close", abort);
+  try {
+    return await withTimeout(
+      context.riskAgent.askRisk({ prompt: parsed.prompt, modelConsent: parsed.modelConsent, sessionId: parsed.sessionId, signal: controller.signal }),
+      context.security.invocationTimeoutMs, "INVOCATION_TIMEOUT"
+    );
+  } finally {
+    res.off("close", abort);
+    abort();
+  }
+}
+
 async function serveAgentAsk(req, res, requestId, context) {
   const body = await readJson(req);
   const parsed = validateAgentBody(body, context.chatPipeline);
   if (!parsed.valid) {
     return sendJson(res, 400, { errorCode: "INVALID_INPUT", error: "Request does not match the FlowCredit agent input schema.", errorDetails: parsed.errors }, requestId, agentCanonical());
   }
-  const result = await withTimeout(
-    context.riskAgent.askRisk({ prompt: parsed.prompt, modelConsent: parsed.modelConsent, sessionId: parsed.sessionId }),
-    context.security.invocationTimeoutMs, "INVOCATION_TIMEOUT"
-  );
-  return sendJson(res, result.ok === false ? 400 : 200, result, requestId, agentCanonical());
+  const result = await runAgentRequest(res, parsed, context);
+  return sendJson(res, result.ok === false && !result.assessmentTask ? 400 : 200, result, requestId, agentCanonical());
 }
 
 async function serveAgentAskStream(req, res, requestId, context) {  const body = await readJson(req);
@@ -267,7 +323,7 @@ async function serveAgentAskStream(req, res, requestId, context) {  const body =
     return sendJson(res, 400, { errorCode: "INVALID_INPUT", error: "Request does not match the FlowCredit agent input schema.", errorDetails: parsed.errors }, requestId, agentCanonical());
   }
   const controller = new AbortController();
-  res.on("close", () => controller.abort());
+  res.once("close", () => controller.abort());
   res.writeHead(200, {
     "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store",
     "Connection": "keep-alive", "X-Accel-Buffering": "no"
@@ -294,12 +350,14 @@ async function serveAgentAskStream(req, res, requestId, context) {  const body =
       context.security.invocationTimeoutMs, "INVOCATION_TIMEOUT"
     );
   } catch (error) {
+    controller.abort();
     writeEvent({
       type: "done",
       result: {
         ok: false, harnessStatus: "unavailable",
         code: error.code === "INVOCATION_TIMEOUT" ? "INVOCATION_TIMEOUT" : "STREAM_ERROR",
         answer: "", toolCalls: [], steps: 0, citations: [], usage: null,
+        assessmentTask: { caseId: parsed.sessionId ?? null, status: "failed" },
         sessionId: parsed.sessionId ?? null, agentVersion: "risk-agent/v0.1.0", model: null,
         note: "流式请求失败：" + String(error?.message || error)
       }
@@ -349,7 +407,7 @@ async function route(req, res, requestId, context = {}) {
     return sendJson(res, 200, {
       service: "FlowCredit Risk Intelligence API", release: RELEASE_VERSION, apiVersion: PUBLIC_API_VERSION,
       intakeVersion: PRODUCT_VERSION_V03, riskEngineVersion: RULE_VERSION_V021,
-      endpoints: { assess: PUBLIC_ASSESS_PATH, chat: PUBLIC_CHAT_PATH, agentAsk: AGENT_ASK_PATH, agentStream: AGENT_STREAM_PATH, schema: PUBLIC_SCHEMA_PATH, health: "/health", ready: "/ready" }
+      endpoints: { assess: PUBLIC_ASSESS_PATH, chat: PUBLIC_CHAT_PATH, research: RESEARCH_PATH, researchSchema: RESEARCH_PATH + "/schema", agentAsk: AGENT_ASK_PATH, agentStream: AGENT_STREAM_PATH, schema: PUBLIC_SCHEMA_PATH, health: "/health", ready: "/ready" }
     }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: RULE_VERSION_V021 });
   }
   if (req.method === "GET" && url.pathname === PUBLIC_SCHEMA_PATH) {
@@ -409,11 +467,24 @@ async function route(req, res, requestId, context = {}) {
     if (!parsed.valid) {
       return sendJson(res, 400, { errorCode: "INVALID_INPUT", error: "Request does not match the FlowCredit agent input schema.", errorDetails: parsed.errors }, requestId, agentCanonical());
     }
-    const result = await withTimeout(
-      context.riskAgent.askRisk({ prompt: parsed.prompt, modelConsent: parsed.modelConsent, sessionId: parsed.sessionId }),
-      context.security.invocationTimeoutMs, "INVOCATION_TIMEOUT"
-    );
-    return sendJson(res, result.ok === false ? 400 : 200, result, requestId, agentCanonical());
+    const result = await runAgentRequest(res, parsed, context);
+    return sendJson(res, result.ok === false && !result.assessmentTask ? 400 : 200, result, requestId, agentCanonical());
+  }
+  if (req.method === "GET" && url.pathname === RESEARCH_PATH + "/schema") {
+    return sendJson(res, 200, { invocationPath: RESEARCH_PATH, schemas: researchSchemas() },
+      requestId, { ...agentCanonical(), schemaVersion: "flowcredit.research-schema/v1" });
+  }
+  if (req.method === "GET" && url.pathname.startsWith(RESEARCH_PATH + "/")) {
+    const id = url.pathname.slice((RESEARCH_PATH + "/").length);
+    if (!/^(?:chat-)?[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+      return sendJson(res, 400, { error: "Invalid research ID." }, requestId, agentCanonical());
+    }
+    const history = context.researchHistory.get(id);
+    return history ? sendJson(res, 200, history, requestId, { ...agentCanonical(), maxBytes: 1024 * 1024 })
+      : sendJson(res, 404, { error: "Research history not found." }, requestId, agentCanonical());
+  }
+  if (req.method === "POST" && url.pathname === RESEARCH_PATH) {
+    return serveResearch(req, res, requestId, context);
   }
   if (req.method === "POST" && url.pathname === PUBLIC_CHAT_PATH) {
     return serveChat(req, res, requestId, context);
@@ -496,8 +567,9 @@ export function createFlowCreditServer(options = {}) {
     brain, connectors, sessions, invocationTimeoutMs: security.invocationTimeoutMs,
     assessmentRunner: options.assessmentRunner
   });
+  const cases = createAssessmentCases({ directory: (options.env || process.env).FC_ASSESSMENT_CASE_DIR || null });
   const chatPipeline = createChatPipeline({
-    sessions, connectors, invocationTimeoutMs: security.invocationTimeoutMs,
+    cases, invocationTimeoutMs: security.invocationTimeoutMs,
     assess: (body, requestId) => assessmentService.assess(body, requestId)
   });
   const secEdgar = options.secEdgarConnector || createSecEdgarConnector({
@@ -532,14 +604,92 @@ export function createFlowCreditServer(options = {}) {
     ...(creditEvents ? { creditEvents } : {}),
     ...(options.now ? { now: options.now } : {})
   });
+  const riskClient = options.riskAgentClient || createRiskClient({ env: options.env || process.env });
   const riskAgent = options.riskAssistant || createRiskAssistant({
-    client: options.riskAgentClient || createRiskClient({ env: options.env || process.env }),
+    cases,
+    client: riskClient,
     registry: createRiskToolRegistry({ connectors, secEdgar, filings, hkex, priceFeed, research, predictionLedger, computeGraph, governanceEvents }),
     audit: options.riskAudit || createRiskAuditLogger(),
-    deterministicChat: ({ prompt, sessionId, requestId }) =>
-      chatPipeline.buildChatPayload({ prompt, ...(sessionId ? { sessionId } : {}) }, requestId)
+    deterministicChat: ({ prompt, sessionId, requestId, signal }) =>
+      chatPipeline.buildChatPayload({ prompt, ...(sessionId ? { sessionId } : {}) }, requestId, { signal })
   });
-  const context = { security, idempotency, assessmentRunner: options.assessmentRunner, assessmentService, chatPipeline, riskAgent };
+  const researchHistory = createResearchHistory({ directory: (options.env || process.env).FC_RESEARCH_HISTORY_DIR || null });
+  async function runBusinessResearch(input) {
+    const deadline = Date.now() + security.invocationTimeoutMs - 50;
+    const previous = input.researchId ? researchHistory.get(input.researchId) : null;
+    if (input.researchId && (previous?.revision ?? 0) !== input.expectedRevision) {
+      const error = new Error("研究记录已更新，请重新载入最新记录。");
+      error.code = "RESEARCH_REVISION_CONFLICT";
+      throw error;
+    }
+    const last = previous?.history.at(-1);
+    if (last && (last.company !== input.company || last.question !== input.question || input.period < last.period)) {
+      const error = new Error("同一研究需沿用公司与经营问题，并按时间顺序提交报告期。请为其他问题新建研究。");
+      error.code = "RESEARCH_SCOPE_CONFLICT";
+      throw error;
+    }
+    const data = await studyBusinessQuestion(input, {
+      lookupPublicCompany: query => secEdgar.lookupPublicCompany(query), researchClient: riskClient
+    });
+    if (!input.researchId) return data;
+    if (Date.now() >= deadline) {
+      const error = new Error("Research invocation timed out before saving.");
+      error.code = "INVOCATION_TIMEOUT";
+      throw error;
+    }
+    const snapshot = JSON.parse(JSON.stringify(data));
+    const saved = researchHistory.preview(input.researchId, input.expectedRevision, snapshot);
+    const changes = saved.comparison.map(change => {
+      const hypothesis = data.hypotheses?.find(item => item.id === change.id);
+      const labels = { supported: "材料支持", weakened: "材料削弱", unknown: "待验证", unresolved: "待验证" };
+      return "- " + (hypothesis?.label ?? change.id) + "（" + (labels[change.previousStatus] ?? "首次记录") +
+        " → " + (labels[change.currentStatus] ?? "本期未覆盖") + "）" + (hypothesis?.reason ?? "");
+    });
+    const previousInvoices = last?.operatingLedgers?.collections?.rows;
+    const currentInvoices = data.operatingLedgers?.collections?.rows;
+    const cohort = previousInvoices?.map(previous => {
+      const current = currentInvoices?.find(row => row.id === previous.id);
+      const comparable = current && ["customer", "issuedOn", "dueOn", "amountCents"].every(key => current[key] === previous[key]) &&
+        current.receivedCents >= previous.receivedCents;
+      return { invoiceId: previous.id, comparable: Boolean(comparable),
+        previousOutstandingCents: previous.outstandingCents,
+        currentOutstandingCents: comparable ? current.outstandingCents : null,
+        additionalReceivedCents: comparable ? current.receivedCents - previous.receivedCents : null };
+    });
+    const cohortMessage = cohort?.map(row => "- 账单 " + row.invoiceId + (row.comparable
+      ? "，追加回款 " + row.additionalReceivedCents + " 美分，未收余额 " + row.currentOutstandingCents + " 美分。"
+      : "，本期缺少可比记录，仍待补证。")).join("\n");
+    const response = { ...data, researchId: input.researchId, revision: saved.revision, comparison: saved.comparison,
+      ...(cohort ? { cohortComparison: cohort } : {}),
+      answer: data.answer + (last ? "\n\n**与上次研究对照**\n" +
+        (changes.length ? changes.join("\n") : "解释的支持状态保持一致。请结合本期数字和待补材料复核。") +
+        (cohortMessage ? "\n\n**上次账单的后续结果**\n" + cohortMessage : "") : "\n\n已保存本次判断与待验证条件。") };
+    const validOutput = validateFinchResearchOutput({
+      ok: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: RESEARCH_VERSION,
+      requestId: "fc-0000000000000000", timestamp: new Date().toISOString(), data: JSON.parse(JSON.stringify(response))
+    });
+    if (!validOutput.valid) {
+      const error = new Error("Research output failed validation before saving.");
+      error.code = "RESEARCH_OUTPUT_INVALID";
+      throw error;
+    }
+    // Reserve space for the canonical envelope before making a new revision visible.
+    if (Buffer.byteLength(JSON.stringify(response)) > FINCH_RESPONSE_MAX_BYTES - 4096) {
+      const error = new Error("研究结果过大，请缩小本次账簿范围后重试。本次未保存新版本。");
+      error.code = "RESEARCH_RESPONSE_TOO_LARGE";
+      throw error;
+    }
+    if (Date.now() >= deadline) {
+      const error = new Error("Research invocation timed out before saving.");
+      error.code = "INVOCATION_TIMEOUT";
+      throw error;
+    }
+    researchHistory.append(input.researchId, input.expectedRevision, snapshot);
+    return response;
+
+  }
+  const context = { security, idempotency, assessmentRunner: options.assessmentRunner, assessmentService, chatPipeline, riskAgent,
+    studyBusinessQuestion: runBusinessResearch, researchHistory };
   const server = createServer(async (req, res) => {
     const requestId = `fc-${randomUUID().replaceAll("-", "").slice(0, 16)}`;
     const started = Date.now();
@@ -553,7 +703,7 @@ export function createFlowCreditServer(options = {}) {
       const contractHeader = String(req.headers[FINCH_CONTRACT_HEADER] || "");
       const contractMode = isFinchContractRequest(req);
       const publicMode = isPublicAssessRequest(req);
-      const chatMode = isPublicChatRequest(req);
+      const chatMode = isPublicChatRequest(req) || new URL(req.url, "http://localhost").pathname.startsWith(RESEARCH_PATH);
       const agentMode = url.pathname === AGENT_ASK_PATH || url.pathname === AGENT_STREAM_PATH
         || url.pathname === FINCH_AGENT_PATH;
       const canonicalOptions = { canonical: contractMode || publicMode || chatMode || agentMode, apiVersion: publicMode || chatMode || agentMode ? PUBLIC_API_VERSION : undefined, schemaVersion: contractMode || publicMode ? RULE_VERSION_V021 : chatMode || agentMode ? PRODUCT_VERSION_V03 : undefined };
@@ -568,7 +718,7 @@ export function createFlowCreditServer(options = {}) {
         } else if (!bearerAuthorized(req.headers.authorization, security)) {
           res.setHeader("WWW-Authenticate", 'Bearer realm="flowcredit-agent"');
           output = sendJson(res, 401, { errorCode: "UNAUTHORIZED", error: "A valid Bearer token is required." }, requestId, canonicalOptions);
-        } else if (!acceptsJson(req)) {
+        } else if (req.method === "POST" && !acceptsJson(req)) {
           output = sendJson(res, 415, { errorCode: "UNSUPPORTED_MEDIA_TYPE", error: "Content-Type must be application/json." }, requestId, canonicalOptions);
         } else if (url.pathname === "/fc/ai/v0.3/assess" && contractHeader && contractHeader !== FINCH_CONTRACT_VERSION) {
           output = sendJson(res, 400, { errorCode: "UNSUPPORTED_CONTRACT_VERSION", error: "Unsupported FlowCredit Finch contract version." }, requestId);
@@ -580,15 +730,15 @@ export function createFlowCreditServer(options = {}) {
       const catchUrl = new URL(req.url, "http://localhost");
       const contractMode = isFinchContractRequest(req);
       const publicMode = isPublicAssessRequest(req);
-      const chatMode = isPublicChatRequest(req);
+      const chatMode = isPublicChatRequest(req) || new URL(req.url, "http://localhost").pathname.startsWith(RESEARCH_PATH);
       const agentMode = catchUrl.pathname === AGENT_ASK_PATH || catchUrl.pathname === AGENT_STREAM_PATH
         || catchUrl.pathname === FINCH_AGENT_PATH;
       status = error.code === "BODY_TOO_LARGE" ? 413
-        : error.code === "IDEMPOTENCY_CONFLICT" ? 409
+        : ["IDEMPOTENCY_CONFLICT", "RESEARCH_REVISION_CONFLICT", "RESEARCH_SCOPE_CONFLICT", "RESEARCH_HISTORY_FULL", "RESEARCH_RESPONSE_TOO_LARGE"].includes(error.code) ? 409
           : error.code === "HARNESS_BUSY" ? 429
             : error.code === "INVOCATION_TIMEOUT" || /timeout/i.test(error.message) ? 504
               : ["INVALID_JSON", "INVALID_IDEMPOTENCY_KEY"].includes(error.code) ? 400 : publicMode || chatMode || agentMode ? 500 : 502;
-      const code = error.code === "BODY_TOO_LARGE" ? "PAYLOAD_TOO_LARGE"
+      const code = String(error.code ?? "").startsWith("RESEARCH_") ? error.code : error.code === "BODY_TOO_LARGE" ? "PAYLOAD_TOO_LARGE"
         : error.code === "INVALID_JSON" ? "INVALID_JSON"
           : error.code === "IDEMPOTENCY_CONFLICT" ? "IDEMPOTENCY_CONFLICT"
             : error.code === "INVALID_IDEMPOTENCY_KEY" ? "INVALID_IDEMPOTENCY_KEY"

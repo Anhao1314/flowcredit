@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:flowcredit:research:input:v1",
+  "title": "FlowCredit Operating Research Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "company",
+    "period",
+    "question"
+  ],
+  "properties": {
+    "company": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "period": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "evidence": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "modelConsent": {
+      "type": "boolean"
+    },
+    "operatingData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "periodEnd"
+      ],
+      "properties": {
+        "currency": {
+          "const": "USD"
+        },
+        "periodEnd": {
+          "type": "string",
+          "format": "date"
+        },
+        "previousPeriodEnd": {
+          "type": "string",
+          "format": "date"
+        },
+        "revenue": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "customer",
+              "unit",
+              "previousQuantity",
+              "currentQuantity",
+              "previousUnitPriceCents",
+              "currentUnitPriceCents"
+            ],
+            "properties": {
+              "customer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "previousQuantity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "currentQuantity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "previousUnitPriceCents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "currentUnitPriceCents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        },
+        "collections": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "asOf",
+            "invoices",
+            "payments"
+          ],
+          "properties": {
+            "asOf": {
+              "type": "string",
+              "format": "date"
+            },
+            "invoices": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "customer",
+                  "issuedOn",
+                  "dueOn",
+                  "amountCents"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "customer": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "issuedOn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "dueOn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "amountCents": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              }
+            },
+            "payments": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "invoiceId",
+                  "receivedOn",
+                  "amountCents"
+                ],
+                "properties": {
+                  "invoiceId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "receivedOn": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "amountCents": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              }
+            }
+          }
+        },
+        "capacity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capacityHours",
+            "committedPaymentCents",
+            "sellingPricePerHourCents",
+            "variableCostPerHourCents",
+            "signedDemandHours",
+            "paymentDueOn"
+          ],
+          "properties": {
+            "capacityHours": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "committedPaymentCents": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "sellingPricePerHourCents": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "variableCostPerHourCents": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "signedDemandHours": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "paymentDueOn": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        }
+      }
+    },
+    "researchId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 41
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  }
+}

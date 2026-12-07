@@ -47,6 +47,66 @@ Public deployments must set `AUTH_ENABLED=true` and a strong `FLOWCREDIT_API_KEY
 
 The current store is in memory. Multi-instance production deployment requires shared storage.
 
+## Company research
+
+Finch publishers can use the [research integration package](finch/RESEARCH-CONTRACT.md), including dedicated input and output schemas. Discover them with GET /api/v1/research/schema.
+
+Send a company, reporting-period end and operating question to `POST /api/v1/research`.
+
+```json
+{
+  "company": "CoreWeave",
+  "period": "2026-09-30",
+  "question": "Did revenue growth translate into operating cash flow?"
+}
+```
+
+Finch integrations may use the existing `/api/v1/assess` prompt field with a JSON string containing a single `research` key whose value is the object above. This explicitly selects the same research handler.
+
+The research response describes the current assessment, the available evidence, an alternative explanation and the next fact that would change the assessment. The chat homepage exposes this research request separately from the existing counterparty-risk assessment.
+
+For cash, revenue, and capacity questions, `hypotheses` describes which explanations the submitted records support, weaken, or leave open. These assessments are scoped to the supplied records. `nextEvidence` selects a single follow-up item. Optional `modelConsent: true` allows a configured model to choose among eligible items. Only the question and candidate descriptions are sent to the provider. The backend checks the chosen ID and uses deterministic selection if the provider is unavailable or returns an invalid choice.
+
+### Follow a research question across periods
+
+For tracked research add `researchId` (a private random version-4 UUID) and `expectedRevision` (0 initially, then the returned revision). Use an exact `YYYY-MM-DD` report-period end. All revisions use the same company and question, with nondecreasing report dates. Submit the complete current ledger each turn. The server stores the delivered judgment, supplied ledger calculation, hypotheses and pending evidence as a new snapshot; it retains the earlier snapshots. `comparison` lists changes to hypotheses. `cohortComparison` matches old invoices by ID and checks that customer, issue date, due date and face amount still agree before reporting later receipts.
+
+`GET /api/v1/research/RESEARCH_ID` loads the snapshots and latest revision through the existing Bearer gate. The browser provides “载入上次研究” and “新建研究”. Keep the research ID private. A new study creates a new ID; clearing browser history leaves server-side snapshots available to the operator.
+
+Configure `FC_RESEARCH_HISTORY_DIR` as an absolute private directory on a persistent volume to recover research across server restarts. The implementation supports one writer process per directory. Without this setting, snapshots remain process-local. Research snapshots contain submitted financial ledger details and should follow the operator’s data-retention policy.
+
+### Research acceptance
+
+Run `npm run eval:research -- --out /absolute/path/report.json` from `agent/` to execute the two-period synthetic evidence-reveal scenario. The report seals the first response, reveals later receipts, checks hypothesis changes and replays the earlier inputs. It records `SYNTHETIC` and `REAL_USER_NOT_RUN` explicitly.
+
+The real-use acceptance requires an authorized company dataset, an initial evidence cutoff, later outcomes, and an independent analyst comparison. Record both tools’ conclusions before revealing outcomes. Compare supported facts, material errors, missed issues, reproducibility and elapsed analyst work against a manual baseline. Real-user benefit remains unmeasured until those observations are supplied.
+
+### Operating ledgers
+
+Optionally add the object below as `operatingData`. On the web, paste this object into the operating-ledger JSON field. With operating data, the top-level request `period` must be the same exact date as `periodEnd`; collections must use that date as `asOf`. Submit one or more ledgers. Monetary inputs are integer USD cents, and quantities are nonnegative integers in the stated billing unit.
+
+~~~json
+{
+  "currency": "USD",
+  "periodEnd": "2026-09-30",
+  "previousPeriodEnd": "2026-08-31",
+  "revenue": [
+    {"customer":"A","unit":"GPU-hour","previousQuantity":10,"currentQuantity":15,"previousUnitPriceCents":100,"currentUnitPriceCents":120}
+  ],
+  "collections": {
+    "asOf":"2026-09-30",
+    "invoices":[{"id":"i1","customer":"A","issuedOn":"2026-09-01","dueOn":"2026-09-20","amountCents":1000}],
+    "payments":[{"invoiceId":"i1","receivedOn":"2026-09-24","amountCents":400}]
+  },
+  "capacity": {
+    "capacityHours":100,"committedPaymentCents":5000,"sellingPricePerHourCents":120,
+    "variableCostPerHourCents":20,"signedDemandHours":35,"paymentDueOn":"2026-10-05"
+  }
+}
+~~~
+
+The `operatingLedgers` response distinguishes submitted ledger calculations from SEC facts. Revenue compares the supplied billing quantities and net unit prices for two periods; a zero quantity records no sales for that customer and billing unit. For continuing customers and units, volume is valued at previous price and the price change is valued at current volume. Entry and exit are counted separately. Collections use the submitted due invoices as the denominator and exclude payments received after the cutoff. Capacity is a contract scenario at the supplied terms, with the payment date shown separately. `partial-analysis` conveys calculated results from the submitted records. It does not attest to their authenticity, reconcile them to a full cash-flow statement, or establish causation.
+
 ## Natural Language Endpoint (v0.3)
 
 ```text
@@ -68,6 +128,14 @@ The endpoint is a deterministic adapter, not a model call:
 5. The same deterministic `flowcredit.risk_result/v0.2.1` runtime used by `/api/v1/assess` produces the assessment.
 
 Unstated fields are never interpolated, estimated or filled in, and no model provider is contacted. Authoritative fields (`TAI`, `CCI`, `riskGrade`, `decisionStatus`, `readinessStatus`, `verdict`, limits) can only be produced by the runtime.
+
+### Continue an assessment
+
+Use the same `sessionId` across `/api/v1/chat`, `/api/v1/agent/ask` and its SSE variant. The browser generates a random ID for each new chat. API clients should generate a separate random UUID (or 32 random hex characters) for each company and reporting period and treat it as private. Legacy short IDs still work in memory. Send `resume assessment` or `继续评估` to recalculate from saved inputs. Submit an `evidence-pack/v0.1` JSON object in `prompt` to attach documented evidence and recalculate without a model call. Conflicting field values appear in `evidenceReceipt.mismatched` and do not replace declared values.
+
+When present, `assessmentTask` reports the case ID and its business status. `waiting-for-evidence` carries missing fields or required actions. `completed` indicates an assessment has been delivered. `failed` or `cancelled` means the current turn did not complete. These statuses are independent of whether the model returned text.
+
+Drafts are stored in memory by default. To recover a draft after a process restart, set `FC_ASSESSMENT_CASE_DIR` to an absolute path on a private persistent volume used by a single FlowCredit server process. Protect access to the API and the volume before enabling it on a hosted service. Existing drafts created before persistence was enabled are not copied to disk. Checkpoints contain structured business inputs and evidence references. Retention and deletion of persisted drafts are managed by the operator.
 
 ### Supported fields (parser v0.3)
 

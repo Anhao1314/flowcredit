@@ -2,7 +2,7 @@ import { digest, digestEquals, FixedWindowRateLimiter } from "../core/http-util.
 
 export { FixedWindowRateLimiter };
 
-const MUTATING_API = /^\/api\/v1\/(?:assess|chat|agent\/ask(?:\/stream)?)$|^\/api\/finch\/(?:assess|agent)$|^\/fc\/ai\/v0\.3\/(?:assess|import\/csv)$/;
+const MUTATING_API = /^\/api\/v1\/(?:assess|chat|research|agent\/ask(?:\/stream)?)$|^\/api\/finch\/(?:assess|agent)$|^\/fc\/ai\/v0\.3\/(?:assess|import\/csv)$/;
 
 function positiveInteger(value, fallback) {
   const parsed = Number(value);
@@ -48,6 +48,7 @@ export function securityConfig(env = process.env) {
 }
 
 export function isProtectedApi(method, pathname) {
+  if (method === "GET" && pathname.startsWith("/api/v1/research/") && pathname !== "/api/v1/research/schema") return true;
   return method === "POST" && MUTATING_API.test(pathname);
 }
 

@@ -2,9 +2,9 @@
 
 # FlowCredit
 
-**Evidence-aware credit-risk agent · deterministic quant research stack**
+**AI compute business research · evidence-aware credit-risk agent**
 
-Two tracks, one principle: **agent form, deterministic soul** — the model may talk, the engine decides.
+**Make AI Economics Verifiable.** Research a company’s operating question using disclosed facts, submitted ledgers and reproducible calculations.
 
 <sub>[English](README.md) · [简体中文](README.zh-CN.md)</sub>
 
@@ -18,6 +18,17 @@ Two tracks, one principle: **agent form, deterministic soul** — the model may 
 </div>
 
 ---
+
+## Operating research
+
+Start at \`/chat\` with a company, report date and operating question. The research service decomposes revenue changes, follows invoice collections and models GPU commitments from submitted ledgers. It compares possible explanations, requests the next discriminating evidence and preserves period-by-period judgments when persistent storage is configured.
+
+- POST \`/api/v1/research\` accepts the company, period and question with optional operating ledgers.
+- GET \`/api/v1/research/schema\` publishes the dedicated Finch research schemas.
+- The [Finch research package](docs/finch/RESEARCH-CONTRACT.md) includes authentication, examples and activation checks.
+- \`cd agent && npm run eval:research -- --out /tmp/research-acceptance.json\` runs the synthetic two-period reveal experiment.
+
+Research and ledger calculations are implemented in source. The two-period acceptance uses synthetic inputs, and real-user benefit remains unmeasured. Production deployment and Finch research activation require a separate rollout.
 
 ## What this is
 
@@ -38,7 +49,7 @@ Shared, zero-business Agent Core primitives now live in [`agent/core/`](agent/co
 | **Live deployment** | `external-alpha-v0.1.1` — update to v0.2.1 is a pending operator action |
 | **Finch** | Listed on [finchtech.ai](https://finchtech.ai) as *FlowCredit － Business Risk Intelligence* ([agent card](https://www.finchtech.ai/a2a/e96e9a01-50aa-4686-bd0e-1aa9cdfcf967/agent-card.json)) |
 | **Risk engine** | `flowcredit.risk_result/v0.2.1` · intake `flowcredit.intake/v0.3.1` |
-| **Tests** | 107/107 agent · 157/157 quant · isolation lint 0 violations |
+| **Tests** | Run \`npm test\`, \`npm run test:quant\` and \`npm run check:quant\` for the current results |
 | **Honest headline** | No quant candidate passes significance (best PSR(0) 0.942 < 0.95) — this system is a falsifier, not a money printer |
 
 ## Product surface
@@ -181,8 +192,8 @@ All failures are retained in the research memory — the system's job is to prov
 
 | Check | Result |
 | --- | --- |
-| Agent tests | **107/107** |
-| Quant tests | **157/157** |
+| Agent tests | \`npm test\` |
+| Quant tests | \`npm run test:quant\` |
 | Isolation lint | **0 violations** (62 files) |
 | Contract validators | `validate:public-api` · `validate:finch-contract` pass |
 | Release gates | `verify:release` · `verify:finch-submission` pass in a `.env`-free tree |

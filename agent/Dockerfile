@@ -14,6 +14,7 @@ COPY contracts ./contracts
 COPY scripts ./scripts
 COPY --chown=node:node core ./core
 COPY src ./src
+COPY console/chat.html ./console/chat.html
 
 RUN mkdir -p /runtime/logs /runtime/workspace /site \
     && chown -R node:node /runtime /site \

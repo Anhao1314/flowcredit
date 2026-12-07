@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createHash } from "node:crypto";
 import {
   createHkexConnector, isAllowedHkexUrl, unwrapHkexResult, unwrapJsonp, HKEX_EVENT_KEYWORDS
 } from "../src/connectors/hkex.js";
@@ -90,19 +91,38 @@ test("query_hkex_filings tool: discovery + list + events; unconfigured fails clo
   assert.match(result.note, /尽力而为/);
   await assert.rejects(() => registry.get("query_hkex_filings").execute({}), /provide name \(discovery\) or stockId/, "configured connector still validates args");
 
+  // Valid page tree and content stream so the extractor runs on the fixture bytes.
+  const content = "BT /F1 10 Tf (HKEX transport fixture 2026) Tj ET";
+  const pdf = Buffer.from([
+    "%PDF-1.7",
+    "1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj",
+    "2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj",
+    "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 100]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj",
+    "4 0 obj<</Length " + content.length + ">>stream",
+    content,
+    "endstream endobj",
+    "5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj",
+    "trailer<</Root 1 0 R/Size 6>>",
+    "%%EOF"
+  ].join("\n"));
+  let documentRequests = 0;
   const extractRegistry = createRiskToolRegistry({
     connectors,
     hkex: createHkexConnector({
       transport: async url => {
         if (url.includes("company_tickers") || url.includes("prefix.do")) return asResponse(Buffer.from(JSONP_PREFIX));
         if (url.includes("titleSearchServlet")) return asResponse(Buffer.from(JSON.stringify(ANNOUNCEMENTS)));
-        return asResponse(Buffer.from("%PDF-1.7\n1 0 obj<</Length 45>>stream\n(BT /F1 10 Tf (2026) Tj ET) endstream endobj"));
+        documentRequests++;
+        return asResponse(pdf);
       }
     })
   });
   const extracted = await extractRegistry.get("query_hkex_filings").execute({ name: "MiniMax", extractText: true });
   assert.equal(extracted.ok, true);
   assert.ok(extracted.extractions.length >= 1, "extraction runs on listed documents");
-  assert.match(extracted.extractions[0].sha256, /^sha256:[0-9a-f]{64}$/);
+  assert.equal(documentRequests, extracted.extractions.length);
+  assert.equal(extracted.extractions[0].sha256, "sha256:" + createHash("sha256").update(pdf).digest("hex"));
+  assert.equal(extracted.extractions[0].bytes, pdf.length);
   assert.equal(extracted.extractions[0].extraction.ok, true);
+  assert.match(extracted.extractions[0].extraction.text, /HKEX transport fixture 2026/);
 });
