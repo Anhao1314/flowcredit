@@ -2,270 +2,140 @@
 
 # FlowCredit
 
-**AI compute business research · evidence-aware credit-risk agent**
+### 看懂一家 AI 算力公司的生意
 
-**Make AI Economics Verifiable.** Research a company’s operating question using disclosed facts, submitted ledgers and reproducible calculations.
+**Make AI Economics Verifiable.**
 
-<sub>[English](README.md) · [简体中文](README.zh-CN.md)</sub>
+从一个经营问题开始，把算力、收入和回款连起来，形成可以复算、可以补证、可以随新材料更新的判断。
+
+[English](README.en.md) · [快速开始](#快速开始) · [Finch 接入](docs/finch/RESEARCH-CONTRACT.md) · [API 文档](docs/public-api-v1.md)
 
 [![CI](https://github.com/Anhao1314/flowcredit/actions/workflows/ci.yml/badge.svg)](https://github.com/Anhao1314/flowcredit/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/tag/Anhao1314/flowcredit?label=release&color=black)](https://github.com/Anhao1314/flowcredit/releases)
-[![API](https://img.shields.io/badge/API-flowcredit.api%2Fv1.1-2e5cf6)](docs/public-api-v1.md)
-[![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
-
-[Listed on Finch](https://finchtech.ai) · [Public API](docs/public-api-v1.md) · [Finch contract](docs/finch/CONTRACT.md) · [Quant stack](quant/README.md) · [Research memory](quant/research-memory/README.md)
+[![License MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 </div>
 
 ---
 
-## Operating research
+## 收入增长了，现金为什么更紧？
 
-Start at \`/chat\` with a company, report date and operating question. The research service decomposes revenue changes, follows invoice collections and models GPU commitments from submitted ledgers. It compares possible explanations, requests the next discriminating evidence and preserves period-by-period judgments when persistent storage is configured.
+可能是新客户的账单还没到期，也可能是老客户逾期，或者新签的 GPU 长约先占用了现金。
 
-- POST \`/api/v1/research\` accepts the company, period and question with optional operating ledgers.
-- GET \`/api/v1/research/schema\` publishes the dedicated Finch research schemas.
-- The [Finch research package](docs/finch/RESEARCH-CONTRACT.md) includes authentication, examples and activation checks.
-- \`cd agent && npm run eval:research -- --out /tmp/research-acceptance.json\` runs the synthetic two-period reveal experiment.
+FlowCredit 围绕这样的经营问题工作。它读取指定报告期的公开披露，接收经营账簿，计算各项变化，比较可能的解释，再提出最值得补充的一份材料。分析师可以带着下个月的数据继续研究，查看上一次的判断发生了什么变化。
 
-Research and ledger calculations are implemented in source. The two-period acceptance uses synthetic inputs, and real-user benefit remains unmeasured. Production deployment and Finch research activation require a separate rollout.
+适合研究 AI 推理服务商、GPU 云和算力运营商的分析师，以及整理经营材料、核对账单与回款的团队。
 
-## What this is
+## 三笔账，把经营变化算清楚
 
-FlowCredit is a governance-first risk system with two surfaces:
-
-- **A credit-risk agent** (the public product, listed on Finch): it turns supplied business evidence into deterministic risk signals — TAI, CCI, grade, review status — plus the exact list of what to fix or supply next. An optional LLM sidecar extracts and explains text; it never touches a score, grade or decision.
-- **A deterministic quant research stack** (`quant/`): signal → guard → net-of-cost backtest → PSR/DSR adjudication → human promotion, with a proposal loop, a CoALA-style research memory, paper/testnet execution and a local console.
-
-The same rule binds both: **authoritative numbers come from pure functions; the model only annotates.**
-
-Shared, zero-business Agent Core primitives now live in [`agent/core/`](agent/core/README.md): one OpenAI-compatible JSON/SSE gateway, a closed tool registry, explicit-policy TTL sessions, checked run projections, common audit events and versioned atomic checkpoints. Credit and quant keep separate product adapters and deterministic engines.
-
-## Status at a glance
-
-| | |
-| --- | --- |
-| **Repository release** | `external-alpha-v0.2.3` · agent `0.4.3` · API `flowcredit.api/v1.1` |
-| **Live deployment** | `external-alpha-v0.1.1` — update to v0.2.1 is a pending operator action |
-| **Finch** | Listed on [finchtech.ai](https://finchtech.ai) as *FlowCredit － Business Risk Intelligence* ([agent card](https://www.finchtech.ai/a2a/e96e9a01-50aa-4686-bd0e-1aa9cdfcf967/agent-card.json)) |
-| **Risk engine** | `flowcredit.risk_result/v0.2.1` · intake `flowcredit.intake/v0.3.1` |
-| **Tests** | Run \`npm test\`, \`npm run test:quant\` and \`npm run check:quant\` for the current results |
-| **Honest headline** | No quant candidate passes significance (best PSR(0) 0.942 < 0.95) — this system is a falsifier, not a money printer |
-
-## Product surface
-
-<p align="center">
-  <img src="docs/assets/console-overview.png" alt="Quant console — overview: industry layer map, guard halt banner, dataset cards" width="49%">
-  <img src="docs/assets/console-paper.png" alt="Quant console — paper view: equity curve vs backtest, fills, approval gate" width="49%">
-</p>
-
-<p align="center"><sub>Local console: adjudication overview (left) and paper-trading rehearsal with the human approval gate (right).</sub></p>
-
-## Two tracks, one boundary
-
-```mermaid
-flowchart TB
-  subgraph Agent["Credit-risk agent (Finch)"]
-    A["Supplied facts / free text"] --> B{"modelConsent?"}
-    B -->|no| D["Whitelist + sanitize"]
-    B -->|yes| C["LLM draft<br/>(non-authoritative)"]
-    C --> D
-    D --> E["Schema validation<br/>intake v0.3.1"]
-    E -->|invalid| X["400 · fail closed"]
-    E --> F["Deterministic engine<br/>risk_result v0.2.1"]
-    F --> G["Public API v1.1<br/>data.* + meta"]
-    F -.-> H["Optional explanation<br/>(text only)"]
-    H -.-> G
-  end
-  subgraph Quant["Quant research stack"]
-    Q1["Frozen market snapshots"] --> Q2["Signal → guard → net backtest"]
-    Q2 --> Q3["PSR / DSR / N_eff adjudication"]
-    Q3 --> Q4["Human promotion gate"]
-    Q3 --> Q5["Research memory<br/>records + knowledge"]
-  end
-```
-
-Both tracks share the same invariants:
-
-1. **Authority boundary** — LLM output never writes authoritative fields.
-2. **Human gate** — promotion / signing requires a human; machines never self-promote.
-3. **Auditability** — fingerprints, eval IDs, append-only journals, evidence locators.
-4. **No execution layer** — no EMS/OMS, no real funds; testnet funds are fake.
-5. **Honest disclosure** — missing evidence is reported as missing, not invented.
-
-## Track 1 · Credit-risk agent
-
-### Public API v1.1
-
-| Endpoint | Purpose |
-| --- | --- |
-| `POST /api/v1/assess` | Deterministic assessment · canonical envelope · optional `meta` |
-| `POST /api/v1/chat` | Natural-language intake → same deterministic runtime |
-| `GET /api/v1/schema` | Machine-readable input/output JSON Schemas + versions |
-| `GET /api/v1` · `/health` · `/ready` | Discovery, liveness, deterministic readiness (works without the model) |
-| `POST /fc/ai/v0.3/*` | Internal compatibility surface |
-
-```http
-POST https://flowcredit-api.onrender.com/api/v1/assess
-Authorization: Bearer <FLOWCREDIT_API_KEY>
-Content-Type: application/json
-Idempotency-Key: <optional-client-key>
-```
-
-<details>
-<summary><b>Canonical response shape</b></summary>
-
-```json
-{
-  "ok": true,
-  "apiVersion": "flowcredit.api/v1.1",
-  "schemaVersion": "flowcredit.risk_result/v0.2.1",
-  "requestId": "fc-example",
-  "timestamp": "2026-09-10T00:00:00.000Z",
-  "data": {
-    "TAI": 93.8,
-    "CCI": 929,
-    "riskGrade": "A",
-    "decisionStatus": "enhanced-review",
-    "readinessStatus": "ready",
-    "inputFingerprint": "sha256:…",
-    "assessmentFingerprint": "sha256:…"
-  },
-  "meta": {
-    "release": "external-alpha-v0.2.3",
-    "engine": "flowcredit.risk_result/v0.2.1",
-    "intake": "flowcredit.intake/v0.3.1",
-    "modelLayer": { "used": false }
-  }
-}
-```
-
-`meta` is envelope metadata, excluded from `assessmentFingerprint`, and safe for v1 clients to ignore.
-
-</details>
-
-### What the engine computes
-
-```text
-TAI (0–100)  = reconciliation×10% + validity×35% + physical×25%
-             + commercial×20% + continuity×10%
-
-CCI (0–1000) = round((TAI×40% + repayment×25% + customer×15%
-               + economics×10% + continuity×10%) × 10)
-```
-
-Missing required components produce `null` instead of redistributing weight. `PD_pct`, `expectedLoss` and `recommendedLimit` stay `null` — the system does not approve loans, size credit or execute transactions.
-
-### What it refuses to do
-
-| Refusal | Enforcement |
-| --- | --- |
-| Let the model write scores / grades / decisions | Field whitelist + sanitizer + JSON Schema, test-locked |
-| Invent missing evidence | Non-computable values stay `null`, reported honestly |
-| Approve or reject credit automatically | No such output field exists |
-| Run without the model | Deterministic path and `/ready` are model-independent |
-| Expose stack traces | Canonical error envelope only |
-
-## Track 2 · Deterministic quant research stack
-
-| Layer | Capability |
-| --- | --- |
-| **Core** | Signal engine · pre-trade guard · net-of-cost backtest · Sharpe / MaxDD / turnover |
-| **Adjudication** | PSR · deflated Sharpe (SSRN 2460551, Eq. 2) · effective trials (A.3) · segment robustness |
-| **Proposal loop** | LLM candidates → bounds / dedup → same-pool multi-market adjudication → report |
-| **Memory** | Episodic journal (JSONL) · semantic knowledge (validated) · evidence-derived records + preview |
-| **Execution rehearsal** | Local paper engine · Binance Spot **testnet** adapter · per-order human approval |
-| **Interfaces** | Local console (8 views, search, sortable tables) · MCP server (7 tools, no order tools) |
-
-### Where the research stands
-
-| Metric | Result | Threshold |
+| 经营链路 | 能回答的问题 | 计算依据 |
 | --- | --- | --- |
-| Best PSR(0) | **0.942** (ETH) | ≥ 0.95 · ✗ |
-| Cross-market direction | 3/4 candidates consistent | 4/4 · ✗ |
-| Segment robustness | positive ratio 0.50–0.75 | ≥ 0.75 everywhere · ✗ |
-| Calibrated cost | BTC 13.47 bps · ETH 15.29 bps | frozen 7 bps was ~2× optimistic |
+| **用量 → 收入** | 增长来自用量、价格，还是客户与计价组合变化？ | 两期同客户、同计价单位的数量与净单价 |
+| **账单 → 回款** | 到期账单收回多少？哪些还未到期，哪些已经逾期？ | 固定账单集合、到期日、截止日前的实际收款 |
+| **算力承诺 → 经营压力** | 已签需求能覆盖采购承诺吗？盈亏平衡需要多少工时？ | 容量、固定承诺、单价、变动成本与付款日 |
 
-All failures are retained in the research memory — the system's job is to prove what does **not** work, quickly and auditably.
+所有金额使用 **USD 整数分**计算。模型在授权后可以选择下一项补证，账簿数字和假设状态由确定性代码生成。
 
-## Verification
+## 一次研究会得到什么
 
-| Check | Result |
-| --- | --- |
-| Agent tests | \`npm test\` |
-| Quant tests | \`npm run test:quant\` |
-| Isolation lint | **0 violations** (62 files) |
-| Contract validators | `validate:public-api` · `validate:finch-contract` pass |
-| Release gates | `verify:release` · `verify:finch-submission` pass in a `.env`-free tree |
-| Offline agent evaluation | 30 synthetic cases · 4 injection comparisons · `ONLINE_MODEL=NOT_RUN` |
+- **当前判断**及其依据，标明公开披露与用户提交材料的来源。
+- **可能的经营解释**，说明哪些获得支持、哪些被削弱、哪些仍待核实。
+- **一项下一步补证**，用来区分仍然说得通的解释。
+- **跨期对照**，保存历史判断，并核对同一批账单后来有没有收到钱。
 
-## Quick start
+### 一个可重放的合成案例
 
-**Agent** (deterministic path needs no model key):
+仓库内置了六月到七月的两期验收。先只提供六月可见的材料，再揭示七月回款，最后重放六月输入。
+
+| 核对内容 | 六月末 | 七月末 |
+| --- | --- | --- |
+| 提交账单中的逾期未收 | USD 400 | USD 0 |
+| 提交账单中的未到期未收 | USD 900 | USD 0 |
+| 原来两张账单的结果 | 部分收款或尚未到期 | 均已收清 |
+| GPU 预付款是否解释现金压力 | 待核实 | 待核实 |
+
+该实验的 **7 项检查通过**，包括旧输入重放一致。数据明确标记为 `SYNTHETIC`，真实用户效益为 `REAL_USER_NOT_RUN`。材料补齐到哪一步，判断就推进到哪一步。
+
+## 快速开始
+
+需要 Node.js **22.19+（22 系列）或 24+**。
 
 ```bash
-cd agent
+git clone https://github.com/Anhao1314/flowcredit.git
+cd flowcredit/agent
 npm ci
-npm run check          # syntax + typecheck + 107 tests
-npm start              # http://127.0.0.1:8787
-
-curl -X POST http://127.0.0.1:8787/api/v1/assess \
-  -H 'Content-Type: application/json' \
-  --data-binary @contracts/finch-test-input.json
+npm start
 ```
 
-**Quant stack** (offline; full guide in [`quant/README.md`](quant/README.md)):
+打开 [本地研究页面](http://127.0.0.1:8787/chat)，填写公司、报告期末和经营问题。经营账簿可以通过表单中的 JSON 输入补充；可运行的样例位于 [Finch 研究请求](agent/contracts/finch-research-test-input.json)。
 
 ```bash
-cd agent
-npm run test:quant     # 157 tests
-npm run check:quant    # isolation lint
-npm run memory         # research memory preview + knowledge
-npm run console        # build quant/console/index.html
-npm run adjudicate     # deterministic adjudication
+curl http://127.0.0.1:8787/api/v1/research \
+  -H 'Content-Type: application/json' \
+  --data-binary @contracts/finch-research-test-input.json
 ```
 
-## Repository map
+本地确定性研究可以在没有模型密钥时运行。公开部署需要配置 Bearer 认证。第三方数据源不可用时，报告会保留缺口并请求补证。
 
-| Path | Contents |
+## 连续跟踪一家企业
+
+每个研究问题使用一个私有随机 UUID 作为 `researchId`。后续提交沿用公司与问题，指定新的报告期和上次返回的版本号。
+
+配置 `FC_RESEARCH_HISTORY_DIR` 后，研究快照可以跨服务重启恢复。页面提供“载入上次研究”和“新建研究”。每次提交保存新的判断、解释和待补条件，并保留旧版本。当前持久化适用于**单写入进程**，每项研究最多 20 个快照。
+
+账簿按期完整提交。同一张账单的客户、日期和金额一致时，系统才会比较其后续回款。版本冲突、超时和响应过大均在新版本保存前检查。
+
+[持续研究契约与字段说明](docs/public-api-v1.md)
+
+## 在 Finch 上调用
+
+新版经营研究有独立的输入、输出 Schema。
+
+| 配置 | 内容 |
 | --- | --- |
-| `agent/` | Finch agent: HTTP service, intake, risk engine, optional LLM harness, validators |
-| `agent/contracts/` | Input/output JSON Schemas + representative fixtures |
-| `quant/` | Deterministic research stack (signal → guard → backtest → adjudication → paper/MCP/console) |
-| `quant/research-memory/` | Evidence-derived memory: records, knowledge, `memory-preview.md` |
-| `quant/journal/`, `quant/knowledge/` | Episodic (append-only JSONL) and semantic (validated JSON) memory |
-| `docs/` | Current docs · `docs/archive/` superseded material · `docs/finch/` submission package |
-| `deploy/` | Alternative deployment example (production uses Render) |
+| 调用 | `POST /api/v1/research` |
+| 结果 | `data.answer` 与结构化研究字段 |
+| 认证 | 私密配置的 Bearer 凭据 |
+| 契约发现 | `GET /api/v1/research/schema` |
+| 持久化历史 | `GET /api/v1/research/{researchId}` |
+| 重试 | `Idempotency-Key`，相同请求重放原结果 |
 
-## Data & licensing
+[接入指南](docs/finch/RESEARCH-CONTRACT.md) · [输入 Schema](agent/contracts/finch-research-input.schema.json) · [输出 Schema](agent/contracts/finch-research-output.schema.json) · [响应样例](agent/contracts/finch-research-test-output.example.json)
 
-- The agent consumes **supplied** evidence only — no bank, billing, identity or on-chain connectors.
-- Quant market data is frozen local research data. New downloads are gated by a license register: Binance Vision **CC BY-NC-SA 4.0**, Coin Metrics **CC BY-NC 4.0**, OKX terms unverified → **no new downloads**; existing snapshots are not redistributed. See [`quant/data/LICENSING.md`](quant/data/LICENSING.md).
+**源码适配已通过测试。新版服务部署、Finch 上架配置切换和平台真实调用仍待验收。** 托管浏览器界面还需配置认证网关。
 
-## Limitations
+## 已验证与仍待验证
 
-- No production credit calibration, no calibrated PD / expected loss / numeric limit, no SLA.
-- No live model evaluation (`ONLINE_MODEL=NOT_RUN`). Free-text extraction is now grounded: fields without support in the supplied text are dropped before validation. JSON intake has no source text and relies on caller-supplied fields; evidence status is disclosed separately (`evidenceStatus`, `basis: declared_only`, no independently verified evidence yet).
-- Quant: no statistically significant strategy; no real funds; testnet money is fake.
-- Not a general-purpose agent runtime, multi-agent cluster, or trading bot.
-
-## Documentation
-
-| | |
+| 层面 | 当前证据 |
 | --- | --- |
-| API & rules | [Public API](docs/public-api-v1.md) · [risk rules v0.2.1](docs/flowcredit-rules-v0.2.1.md) · [intake v0.3](docs/flowcredit-intake-v0.3.md) |
-| Finch | [Contract](docs/finch/CONTRACT.md) · [Submission](docs/finch/SUBMISSION.md) · [Listing copy](docs/finch/LISTING.md) · [Handoff guide](docs/finch/FINCH_HANDOFF_GUIDE.md) |
-| Releases | [external-alpha-v0.2.3](docs/releases/external-alpha-v0.2.3.md) · [v0.1.1](docs/releases/external-alpha-v0.1.1.md) |
-| Product | [Agent intro](docs/agent-intro.md) · [Enterprise PRD v0.1](docs/product/enterprise-prd-v0.1.md) · [Design Partner candidates](docs/product/design-partner-candidates-v0.1.md) |
-| Quant | [Quant stack](quant/README.md) · [Research memory](quant/research-memory/README.md) · [Licensing](quant/data/LICENSING.md) |
-| Contributions | [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Archive](docs/archive) |
+| 工程回归 | 改革合并时 CI 通过 333 项 Agent 测试、164 项量化测试 |
+| Finch 研究契约 | 6 项专项测试，覆盖认证、Schema、跨期版本和幂等重试 |
+| 持续研究 | 合成两期材料揭示与回放，7 项检查 |
+| 真实业务效果 | 独立分析师对照、节省工时和判断改善尚未测量 |
+| 风险评分 | 专家规则与稀疏历史标签，预测能力仍待验证 |
 
-## Origin
+上传账簿的真实性、完整性与主体归属仍需核对。公开集团财务的范围可能无法解释单项推理业务。历史数据的可用时点、事件覆盖和模型适用范围见 [模型卡](docs/model-card.md)。
 
-Originated at the Shenzhen–Hong Kong Hackathon and continued as a post-hackathon productization project. The private historical `DEMO.FlowCredit` repository preserves the original simulated interface; this repository is the current project.
+```bash
+npm test
+npm run test:quant
+npm run test:finch-research
+npm run eval:research -- --out /tmp/flowcredit-research-acceptance.json
+```
 
-<div align="center">
+## 代码与研究
 
-**MIT licensed** · Built with a bias toward evidence over enthusiasm.
+| 路径 | 内容 |
+| --- | --- |
+| [agent/src](agent/src) | 经营研究、账簿计算、研究历史与信用风险评估 |
+| [agent/console](agent/console) | 本地研究与信用评估页面 |
+| [agent/contracts](agent/contracts) | 机器可读契约与合成请求样例 |
+| [agent/eval](agent/eval) | 离线评测与跨期研究验收 |
+| [agent/core](agent/core) | 工具注册、模型网关、会话与检查点 |
+| [quant](quant/README.md) | 独立的确定性量化研究栈 |
+| [docs](docs) | API、Finch、模型边界与部署说明 |
 
-</div>
+已有信用风险 API 继续提供 TAI、CCI、风险等级及证据缺口。Quant 保留信号、成本回测和策略裁决的独立研究流程。
+
+FlowCredit 起于数字金融与 Web3 探索，持续围绕 AI 经营活动如何转化为经济价值展开。
+
+[MIT License](LICENSE)
