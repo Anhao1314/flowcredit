@@ -139,7 +139,7 @@ X-FlowCredit-Model-Required: true
 - 环境变量（由部署方在 gitignored `.env` 或平台 secret 中配置）：
 
 ```text
-DEEPSEEK_API_KEY=<private>
+DEEPSEEK_API_KEY  # 由平台 secret 注入
 DEEPSEEK_BASE_URL=https://api.deepseek.com
 # risk agent 可选模型；不设置时 risk-client 默认 deepseek-chat
 FC_AGENT_MODEL=deepseek-chat

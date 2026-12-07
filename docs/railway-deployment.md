@@ -31,7 +31,7 @@ FLOWCREDIT_API_KEY=<至少 16 字符，Finch Bearer>
 可选 LLM：
 
 ```text
-DEEPSEEK_API_KEY=<private>
+DEEPSEEK_API_KEY  # 由平台 secret 注入
 DEEPSEEK_BASE_URL=https://api.deepseek.com
 FC_AGENT_MODEL=deepseek-chat
 ```
