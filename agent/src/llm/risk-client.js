@@ -1,5 +1,5 @@
 /*
- * agent/src/risk-client.js — 业务风险 agent 模型客户端 v0.1.1
+ * agent/src/llm/risk-client.js — 业务风险 agent 模型客户端 v0.1.1
  *
  * 不做什么（硬约束）：
  *   1. 只做 env 解析与默认值（FC_AGENT_* → DEEPSEEK_* 兼容链），网关接线归
@@ -7,7 +7,7 @@
  *   2. 未配置 key 时 configured()=false，上层必须降级为确定性路径。
  */
 
-import { createAgentClientAdapter } from "../core/agent-client.js";
+import { createAgentClientAdapter } from "../../core/agent-client.js";
 
 export const AGENT_VERSION = "risk-agent/v0.1.0";
 

@@ -75,8 +75,72 @@ export function isHelpIntent(prompt) {
     || /你能做什么|你会什么|怎么用|如何使用|what can you do|how does this work|what is this/i.test(text);
 }
 
-function isInferenceContext(prompt, draft) {
-  if (draft.taskType === "inference" || draft.gpuModel || draft.gpuHours != null || draft.inputTokensM != null) return true;
+/** 明确要模板/字段说明，而不是单纯打招呼。只有这一类才返回完整 JSON 模板。 */
+export function isExplicitHelpRequest(prompt) {
+  const text = String(prompt || "").trim();
+  if (!text || text.length > 200) return false;
+  if (/^(?:help|帮助)[!！。.\s]*$/i.test(text)) return true;
+  return /R\s*(?:和|and|&)\s*C|怎么填|怎么给|字段.{0,4}怎么|模板|字段清单|格式|示例|JSON\s*(?:模板|示例|example)/i.test(text);
+}
+
+export function isCapabilityQuestion(prompt) {
+  return /你能做什么|你会什么|能干什么|怎么用|如何使用|what can you do|how does this work|what is this/i.test(String(prompt || ""));
+}
+
+/** 纯社交输入：只在整句就是寒暄/感谢/身份询问时命中，不吞掉带数据的消息。 */
+export function smallTalkKind(prompt) {
+  const text = String(prompt || "").trim();
+  if (!text || text.length > 60) return null;
+  if (/^(?:谢谢|多谢|感谢|thanks|thank\s+you|thx)[!！。.\s]*$/i.test(text)) return "thanks";
+  if (/^(?:你是谁|你是什么|介绍一下你自己|who\s+are\s+you|what\s+are\s+you)[?？!！。.\s]*$/i.test(text)) return "identity";
+  if (/^(?:你好|您好|hi|hello|hey|在吗|在不在|早上好|晚上好)[!！。?？\s]*$/i.test(text)) return "greeting";
+  return null;
+}
+
+function smallTalkMessage(kind, english) {
+  if (kind === "thanks") {
+    return english
+      ? "You're welcome. Send new figures anytime; this session keeps the draft we already have."
+      : "不客气。有新数据随时发我；同一会话里我会沿用已经收到的草稿。";
+  }
+  if (kind === "identity") {
+    return english
+      ? "I'm FlowCredit, a credit-risk agent for AI compute operators. The deterministic engine produces every score; the model only explains. Send operating data to start."
+      : "我是 FlowCredit，一个面向 AI 算力经营者的信用评估 agent。所有分数由确定性引擎产出，模型只做解释。发经营数据即可开始。";
+  }
+  return english
+    ? "Hi — I'm FlowCredit. Send an AI inference / GPU compute operator's operating data and I'll return TAI, CCI, grade and the exact evidence gaps. For example: \"revenue $120k, repayment 92%, 210 paying customers\"."
+    : "你好，我是 FlowCredit。发我一家 AI 推理 / GPU 算力公司的经营数据，我会用确定性引擎给出 TAI、CCI、等级和缺口。例如：「月收入 12 万美元，回款率 92%，付费客户 210」。";
+}
+
+function capabilityMessage(english) {
+  return english
+    ? [
+        "I do three things:",
+        "1. Assess an AI inference / GPU compute operator's counterparty risk (TAI / CCI / grade).",
+        "2. List missing fields and the next evidence to supply.",
+        "3. Recompute deterministic results from complete monthly data (same input, same output).",
+        "Send operating data to start; send \"help\" for the exact field template."
+      ].join("\n")
+    : [
+        "我能做三件事：",
+        "1. 评估 AI 推理 / GPU 算力公司的交易对手风险（TAI / CCI / 等级）。",
+        "2. 列出缺失字段和下一步该补的证据。",
+        "3. 对完整月度数据做确定性复算（同输入、同输出）。",
+        "直接发经营数据即可；发「help」看完整字段模板。"
+      ].join("\n");
+}
+
+const INFERENCE_DRAFT_FIELDS = Object.freeze([
+  "taskType", "gpuModel", "gpuHours", "inputTokensM", "outputTokensM", "validRatePct",
+  "revenueUsd", "computeSpendUsd", "repaymentRatePct", "overdue30Pct", "payingCustomers",
+  "top5ConcentrationPct", "customerHHI", "relatedPartyRevenuePct", "totalDebtUsd",
+  "cashAndCashEquivalentsUsd", "interestExpenseUsd", "monthlySeries", "R", "C"
+]);
+
+function isInferenceContext(prompt, draft = {}) {
+  // 已经携带的经营草稿本身就是上下文：即使本轮只问“那回款呢”，也不该退回寒暄。
+  if (INFERENCE_DRAFT_FIELDS.some(key => draft[key] != null)) return true;
   return /\bAI\b|推理|inference|大模型|GPU|token|算力/i.test(prompt);
 }
 
@@ -133,10 +197,24 @@ export function looksOutOfScope(prompt) {
 
 function buildChatGuidance(prompt, extraction) {
   const english = !/[\u4e00-\u9fff]/.test(prompt);
-  if (isHelpIntent(prompt)) return { status: "help", message: helpMessage(english) };
+  const inferencePrompt = /\bAI\b|推理|inference|大模型|GPU|token|算力/i.test(prompt);
+  // 只有明确要模板/字段说明时才展开完整 help；寒暄和能力询问各走短回复。
+  if (isExplicitHelpRequest(prompt)) return { status: "help", message: helpMessage(english) };
+  if (isCapabilityQuestion(prompt)) return { status: "help", message: capabilityMessage(english) };
+  const smallTalk = smallTalkKind(prompt);
+  if (smallTalk) return { status: "small-talk", message: smallTalkMessage(smallTalk, english) };
+  // 越界主题优先于“携带草稿”的上下文：同一会话里换到 Arweave/存储，也应明确拒绝。
+  if (!inferencePrompt && looksOutOfScope(prompt)) {
+    return { status: "unsupported-scope", message: scopeMessage(english, extraction) };
+  }
   if (!isInferenceContext(prompt, extraction.draft)) {
-    if (looksOutOfScope(prompt)) return { status: "unsupported-scope", message: scopeMessage(english, extraction) };
-    if (prompt.trim().length < 20 && !/\d/.test(prompt)) return { status: "help", message: helpMessage(english) };
+    if (prompt.trim().length < 20 && !/\d/.test(prompt)) {
+      // 模糊的业务问题给字段模板；纯语气词/寒暄给短问候。
+      if (/风险|公司|评估|看看|怎么样|业务|生意|credit|risk|company|assess/i.test(prompt)) {
+        return { status: "help", message: helpMessage(english) };
+      }
+      return { status: "small-talk", message: smallTalkMessage("greeting", english) };
+    }
     return null;
   }
   return null;
@@ -271,7 +349,9 @@ export function createChatPipeline({ cases = createAssessmentCases(), assess, in
     }
     const status = result.decisionStatus === "insufficient-evidence" ? "insufficient-evidence" : "assessed";
     const presentationInput = {
-      extractedDraft: extraction.draft, assessment: result,
+      // 展示用合并后的草稿：追问“那回款呢”时，报告里仍能看到上一轮给过的 92%。
+      // 响应里的 extractedDraft 仍只表示本轮从文本读到的字段。
+      extractedDraft: combinedDraft, assessment: result,
       missingByGroup: result.missingByGroup, requiredActions: result.requiredActions
     };
     const english = !/[\u4e00-\u9fff]/.test(request.prompt);
@@ -301,5 +381,10 @@ export function createChatPipeline({ cases = createAssessmentCases(), assess, in
     return { status: 200, body: data };
   }
 
-  return { buildChatPayload, validateChatRequest };
+  /** 只读：当前会话已合并的草稿，供确定性 intent 路由（what-if）使用。 */
+  function getCaseDraft(sessionId) {
+    return sessionId ? cases.get(sessionId)?.draft ?? null : null;
+  }
+
+  return { buildChatPayload, validateChatRequest, getCaseDraft };
 }

@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { extractJson } from "../src/harness.js";
+import { extractJson } from "../src/llm/annotation-brain.js";
 import { sanitizeExtractedDraftV03 } from "../src/intake-v03.js";
 import {
   ARTIFACT_VERSION, DATASET_VERSION, buildDeterministicSection, readDataset, runDeterministicCase, runEval, validateDataset

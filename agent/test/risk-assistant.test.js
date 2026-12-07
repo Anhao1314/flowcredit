@@ -7,7 +7,7 @@ import { createAssessmentCases } from "../src/assessment-cases.js";
 import { SessionStore } from "../src/session-store.js";
 import { createConnectorRegistry } from "../src/connectors/contract.js";
 import { createCsvConnector } from "../src/connectors/csv.js";
-import { HarnessBrain } from "../src/harness.js";
+import { HarnessBrain } from "../src/llm/annotation-brain.js";
 import { createAssessmentService } from "../src/assessment-service.js";
 import { createChatPipeline } from "../src/chat-pipeline.js";
 import { createRiskToolRegistry } from "../src/risk-tools.js";

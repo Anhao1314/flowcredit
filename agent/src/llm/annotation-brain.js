@@ -1,5 +1,5 @@
 /*
- * agent/src/harness.js — 可选模型层（REST，无 DSH SDK）
+ * agent/src/llm/annotation-brain.js — 可选模型层（REST，无 DSH SDK）
  *
  * 不做什么（硬约束）：
  *   1. 模型只能产出注记（分析/解释/复核）；权威字段永远由确定性引擎计算。
@@ -14,7 +14,7 @@
  * 该 SDK 已落后且引入 4 个依赖，v0.5.0 起替换为 OpenAI 兼容 REST（model-client.js）。
  */
 
-import { MODEL } from "./constants.js";
+import { MODEL } from "../constants.js";
 import { createModelClient } from "./model-client.js";
 
 export function extractJson(text) {

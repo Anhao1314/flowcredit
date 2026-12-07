@@ -61,8 +61,10 @@ FlowCredit 是面向 **AI 算力经营者**（推理 / GPU 云 / 矿业转型）
 
 | 路径 | 作用 |
 |---|---|
-| `agent/src/server.js` | HTTP 服务、路由、21 工具注册、`/chat` 前端、`/health` `/ready` |
-| `agent/src/risk-assistant.js` | 有界 agent 循环（MAX_STEPS=4、重试 1）、SSE 事件（thinking/delta/reset/toolStart/tool/done）、consent 门禁、失败降级 |
+| `agent/src/server.js` | HTTP 服务、路由、22 工具注册、`/chat` 前端、`/health` `/ready` |
+| `agent/src/harness/risk-agent.js` | 有界 agent 循环（MAX_STEPS=4、重试 1）、SSE 事件（thinking/delta/reset/toolStart/tool/done）、consent 门禁、失败降级 |
+| `agent/src/risk-assistant.js` | 兼容 facade：re-export `createRiskAssistant`、冻结常量与 `SYSTEM_PROMPT_RISK` |
+| `agent/src/llm/` | LLM 层：`risk-client`/`model-client`（DeepSeek 适配）、`risk-prompt`、`risk-model`、`annotation-brain`（评估注记，不是 agent harness） |
 | `agent/src/risk-tools.js` | 22 个确定性工具（见下） |
 | `agent/src/risk-core-v021.js` | 引擎 v0.2.1 主入口（TAI/CCI/等级/指纹） |
 | `agent/src/rules-v021.js` | 确定性规则与权重 |
@@ -101,7 +103,7 @@ FlowCredit 是面向 **AI 算力经营者**（推理 / GPU 云 / 矿业转型）
 | API | `flowcredit.api/v1.1` |
 | 引擎 | `flowcredit.risk_result/v0.2.1`；intake `v0.3.1`；capital structure `v0.2.0` |
 | 仓库发布 | `external-alpha-v0.2.3`（README 口径；线上部署版本以 deploy 文档为准，可能滞后） |
-| 测试 | 299 agent + 164 quant（按 `test()` 计数；`npm test` + `npm run test:quant`） |
+| 测试 | 365 agent + 164 quant（按 `test()` 计数；`npm test` + `npm run test:quant`） |
 | 工具 / 意图 | 22 工具；8 确定性 + 8 语义意图；52 例评测集 100% |
 | 前端 | `/chat` 位于 `agent/console/chat.html`（由 `agent/console/chat-build.js` 生成）；Codex 式实时执行轨迹、三场景按钮、裁决卡、追问 chips、流式 Markdown |
 | 研究面板 | 12 家上市公司 × 24 季度 PIT；13 因子；多重检验校正后 2 个存活（grossMarginPct、assetTurnoverX） |
@@ -238,7 +240,7 @@ open http://127.0.0.1:8790/chat
 ## 11. 建议的第一天动作
 
 1. 读：`README.md` → `docs/agent-intro.md` → `docs/model-card.md` → `docs/public-api-v1.md` → 本文件。
-2. 跑：`npm test` + `npm run test:quant`；确认 296 + 164 全绿。
+2. 跑：`npm test` + `npm run test:quant`；确认 365 + 164 全绿。
 3. 起服务：source `.env` → `FC_PORT=8790 node src/server.js`；`/health` 的 harness 为 true；打开 `/chat` 发一条完整评估。
 4. 查：`git status --short --branch`；`git log --oneline -5`；确认与 `origin/main` 同步。
 5. 动代码前：先读目标文件头部的「不做什么」；涉及引擎/规则/标签/意图的改动，先出计划等确认。

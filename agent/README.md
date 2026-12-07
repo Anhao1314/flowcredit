@@ -31,6 +31,22 @@ supplied evidence / free text
 - The model has **no tools** on the credit path: the deterministic result is computed first and supplied
   to the model as context.
 
+## LLM / harness layers
+
+The risk agent is split into two explicit layers; the public `risk-assistant.js` entry is a compatibility
+facade, so existing imports and endpoints do not change.
+
+- `src/llm/` — model-facing code only:
+  - `risk-client.js` / `model-client.js`: DeepSeek OpenAI-compatible clients and env resolution.
+  - `risk-prompt.js`: `SYSTEM_PROMPT_RISK` and system-message assembly.
+  - `risk-model.js`: chat/stream adapter, tool-argument parsing, usage aggregation, truncation,
+    retryable error classification.
+  - `annotation-brain.js`: the assessment annotation brain (analysis/review JSON), **not** the agent harness.
+- `src/harness/risk-agent.js` — bounded agent loop, consent/configured gates, tool dispatch,
+  sessions, audit, credit-case policy and SSE projection.
+- `src/risk-assistant.js` — re-exports `createRiskAssistant`, frozen limits and `SYSTEM_PROMPT_RISK`
+  from the two layers.
+
 ## Safety boundary
 
 - Reserved result fields are stripped before validation; schema validation fails closed.
@@ -112,8 +128,7 @@ The idempotency store is single-instance memory, bounded by `IDEMPOTENCY_TTL_MS`
 `POST /api/v1/agent/ask` and `POST /api/v1/agent/ask/stream` (Bearer-protected, additive to v1.1)
 run a bounded tool-calling loop over the same deterministic runtime:
 
-- Tools (all deterministic, whitelist-arg-validated): `assess_draft`, `what_if`, `validate_draft`,
-  `extract_from_text`, `import_csv`, `preset_draft`. Every tool result carries an
+- Tools: 22 deterministic tools (see `docs/agent-intro.md`); every tool result carries an
   `authoritative` block (TAI/CCI/riskGrade/decisionStatus + input/assessment fingerprints) —
   citations can only come from these fingerprints, never from model text.
 - `modelConsent=false` (default) never touches the transport: the answer is the deterministic
@@ -121,6 +136,9 @@ run a bounded tool-calling loop over the same deterministic runtime:
 - `modelConsent=true` + `DEEPSEEK_API_KEY` enables LLM orchestration (max 4 tool steps, retry
   budget 1); model errors/timeout/max-steps degrade to the deterministic pipeline answer.
 - Sessions: `sessionId` carries chat draft state (pipeline) and agent turn memory (30 min TTL).
+- Streaming: `POST /api/v1/agent/ask/stream` and `POST /api/v1/finch/stream` emit
+  `thinking`, `delta`, `reset`, `toolStart`, `toolProgress`, `tool`, `done`. Long tools
+  (SEC panel/replay/calibration) emit `toolProgress` every 2s so the client is not silent.
 - Audit: `~/.flowcredit-agent/audit/agent-audit.jsonl` — metadata only (question/answer hashed).
 
 ## Model layer (optional)
@@ -131,7 +149,8 @@ OpenAI-compatible REST, configured by env:
 | --- | --- | --- |
 | `DEEPSEEK_API_KEY` | empty | Enables extraction/explanation; empty = deterministic only |
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | Any OpenAI-compatible endpoint |
-| `DEEPSEEK_MODEL` (or `FC_MODEL`) | `deepseek-v4-flash` | Model name |
+| `FC_AGENT_MODEL` | `deepseek-chat` | Risk agent loop model (highest precedence) |
+| `DEEPSEEK_MODEL` (or `FC_MODEL`) | `deepseek-v4-flash` | Assessment annotation model; also fallback for the agent |
 
 The DSH SDK was removed in v0.4.1; do not reintroduce `@deepseek-ai/*` dependencies.
 

@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createModelClient } from "../src/model-client.js";
-import { HarnessBrain, extractJson } from "../src/harness.js";
+import { createModelClient } from "../src/llm/model-client.js";
+import { HarnessBrain, extractJson } from "../src/llm/annotation-brain.js";
 
 function scripted(responses, calls = []) {
   let index = 0;

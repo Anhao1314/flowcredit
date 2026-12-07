@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FlowCredit · 经营研究对话</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f7f8; --panel: #ffffff; --sidebar: #ffffff; --ink: #1a1a1e;
+    --muted: #6e6e73; --line: #e6e6ea; --accent: #2e5cf6; --accent-soft: #edf1fe;
+    --warn: #d99118; --danger: #dd4b4f; --good: #2e9e5b; --user-bubble: #e8e8ec;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink);
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  button, textarea { font: inherit; }
+  .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); height: 100vh; }
+  .sidebar { background: var(--sidebar); border-right: 1px solid var(--line); padding: 20px 16px;
+    display: flex; flex-direction: column; gap: 18px; min-height: 0; }
+  .brand { display: flex; gap: 10px; align-items: center; padding: 2px 6px 14px; border-bottom: 1px solid var(--line); }
+  .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: #fff;
+    display: grid; place-items: center; font: 700 12px var(--mono); letter-spacing: .02em; }
+  .brand h1 { font-size: 15px; margin: 0; letter-spacing: -.01em; }
+  .brand small { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
+  .new { width: 100%; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    border-radius: 10px; padding: 9px 12px; text-align: left; cursor: pointer; font-weight: 500; }
+  .new:hover { border-color: var(--accent); color: var(--accent); }
+  .side-label { color: var(--muted); font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; margin: 0 0 6px; }
+  .side-block { padding: 0 6px; }
+  .side-block p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .side-block .value { color: var(--ink); font-family: var(--mono); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .badge { border: 1px solid var(--line); background: var(--panel); border-radius: 999px;
+    padding: 1px 9px; font-size: 11.5px; color: var(--muted); }
+  .badge strong { color: var(--accent); font-weight: 600; }
+  .side-footer { margin-top: auto; padding: 12px 6px 2px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+  .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 16px 28px 13px; border-bottom: 1px solid var(--line); background: rgba(247,247,248,.92); }
+  .topbar h2 { font-size: 14px; margin: 0; font-weight: 600; }
+  .topbar p { margin: 1px 0 0; color: var(--muted); font-size: 11.5px; font-family: var(--mono); }
+  .mode { display: flex; align-items: center; gap: 3px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .mode button { border: 0; background: transparent; color: var(--muted); font-size: 11.5px;
+    padding: 5px 9px; border-radius: 7px; cursor: pointer; }
+  .mode button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .session-toggle { display: flex; align-items: center; gap: 5px; color: var(--muted);
+    font-size: 10.5px; margin-left: 5px; white-space: nowrap; cursor: pointer; }
+  .session-toggle input { accent-color: var(--accent); margin: 0; }
+  .status { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #9a9aa2; }
+  .dot.busy { background: var(--warn); animation: pulse 1.1s ease-in-out infinite; }
+  .dot.ok { background: var(--accent); }
+  .dot.error { background: var(--danger); }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .thread { flex: 1; overflow: auto; scroll-behavior: smooth; padding: 30px 24px 26px; }
+  .thread-inner { width: min(820px, 100%); margin: 0 auto; }
+  .welcome { padding: 32px 4px; }
+  .welcome h3 { font-size: 26px; line-height: 1.3; letter-spacing: -.02em; margin: 0 0 10px; font-weight: 600; }
+  .welcome p { color: var(--muted); margin: 0 0 22px; max-width: 620px; }
+  .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 620px; }
+  .quick { text-align: left; border: 1px solid var(--line); background: var(--panel);
+    border-radius: 11px; padding: 10px 12px; cursor: pointer; color: var(--ink); font-size: 13px; }
+  .quick:hover { border-color: var(--accent); color: var(--accent); }
+  .quick small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .turn { margin: 26px 0; }
+  .user { display: flex; justify-content: flex-end; gap: 10px; }
+  .user .bubble { background: var(--user-bubble); border-radius: 14px 14px 4px 14px; padding: 11px 15px;
+    max-width: 78%; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .user .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line);
+    display: grid; place-items: center; font: 600 10px var(--mono); color: var(--muted); flex: none; margin-top: 2px; }
+  .agent { border: 1px solid var(--line); background: var(--panel); border-radius: 16px; padding: 15px 17px; }
+  .agent-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .agent-head .mark { width: 22px; height: 22px; border-radius: 7px; font-size: 9px; }
+  .agent-head .name { font-weight: 600; font-size: 13px; }
+  .agent-head .model { margin-left: auto; color: var(--muted); font: 11px var(--mono); }
+  .thinking { border: 1px solid var(--line); border-radius: 10px; background: #fbfbfc; margin: 0 0 10px; }
+  .thinking summary { cursor: pointer; padding: 7px 11px; color: var(--muted); font-size: 12px; user-select: none; }
+  .thinking-lines { padding: 0 12px 10px; border-top: 1px solid var(--line); }
+  .think-line { color: var(--muted); font-size: 12.5px; line-height: 1.55; padding: 6px 0 0; white-space: pre-wrap; }
+  .think-line .src { font: 10px var(--mono); color: var(--accent); border: 1px solid var(--line);
+    border-radius: 999px; padding: 0 6px; margin-right: 6px; }
+  .tools { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+  .tool { display: flex; align-items: flex-start; gap: 9px; border: 1px solid var(--line);
+    border-radius: 9px; padding: 7px 10px; background: #fbfbfc; font-size: 12px; }
+  .tool-icon { width: 14px; height: 14px; flex: none; margin-top: 2px; border-radius: 50%; }
+  .tool.running .tool-icon { border: 2px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+  .tool.done .tool-icon { background: var(--good); }
+  .tool.error .tool-icon { background: var(--danger); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tool-main { min-width: 0; flex: 1; }
+  .tool-name { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+  .tool-args { color: var(--muted); font-family: var(--mono); font-size: 10.5px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+  .tool-status { color: var(--muted); font-size: 11px; white-space: nowrap; font-family: var(--mono); }
+  .tool.done .tool-status { color: var(--good); }
+  .tool.error .tool-status { color: var(--danger); }
+  .answer { font-size: 14.5px; line-height: 1.7; overflow-wrap: anywhere; }
+  .answer h1, .answer h2, .answer h3, .answer h4 { font-size: 14px; margin: 14px 0 6px; letter-spacing: -.01em; }
+  .answer p { margin: 0 0 9px; }
+  .answer ul, .answer ol { margin: 4px 0 10px; padding-left: 21px; }
+  .answer li { margin: 2px 0; }
+  .answer code { font-family: var(--mono); font-size: .9em; background: #f2f2f4; padding: 1px 5px; border-radius: 4px; }
+  .answer pre { background: #f2f2f4; border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px;
+    overflow: auto; font: 12px/1.55 var(--mono); }
+  .answer pre code { background: transparent; padding: 0; }
+  .answer blockquote { margin: 8px 0; padding: 4px 12px; border-left: 3px solid var(--line); color: var(--muted); }
+  .answer hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+  .answer .table-wrap { overflow: auto; margin: 8px 0; }
+  .answer table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .answer th, .answer td { border: 1px solid var(--line); padding: 5px 7px; text-align: left; vertical-align: top; }
+  .answer th { background: #f2f2f4; font-weight: 600; }
+  .cursor { display: inline-block; width: 7px; height: 15px; background: var(--accent);
+    vertical-align: -2px; margin-left: 2px; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .verdict { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .verdict-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .metric { border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; background: #fbfbfc; }
+  .metric span { display: block; color: var(--muted); font-size: 10.5px; }
+  .metric strong { display: block; font: 600 16px var(--mono); margin-top: 1px; }
+  .missing { margin-top: 9px; color: var(--muted); font-size: 12px; }
+  .missing .chips { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 4px; }
+  .missing .chip { border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; font-family: var(--mono); font-size: 10.5px; }
+  .fp { margin-top: 7px; color: var(--muted); font: 10.5px var(--mono); overflow-wrap: anywhere; }
+  .turn-meta { margin-top: 10px; color: var(--muted); font: 10.5px var(--mono); display: flex; gap: 10px; flex-wrap: wrap; }
+  .turn-error { margin-top: 10px; color: var(--danger); font-size: 12.5px; }
+  .composer { border-top: 1px solid var(--line); background: rgba(247,247,248,.96); padding: 13px 24px 17px; }
+  .composer-inner { width: min(820px, 100%); margin: 0 auto; }
+  .composer-box { border: 1px solid var(--line); background: var(--panel); border-radius: 13px; padding: 10px 12px; }
+  .composer-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  textarea { width: 100%; resize: none; border: 0; outline: 0; background: transparent; color: var(--ink);
+    min-height: 46px; max-height: 180px; line-height: 1.55; }
+  .composer-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 5px; }
+  .composer-actions .hint { color: var(--muted); font-size: 11px; }
+  .send { border: 0; border-radius: 9px; background: var(--accent); color: #fff; font-weight: 500;
+    padding: 7px 15px; cursor: pointer; min-width: 70px; }
+  .send:disabled { opacity: .5; cursor: default; }
+  .send.stop { background: var(--danger); }
+  .quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .quick-row button { border: 1px solid var(--line); background: transparent; color: var(--muted);
+    border-radius: 999px; padding: 2px 9px; font-size: 11.5px; cursor: pointer; }
+  .quick-row button:hover { border-color: var(--accent); color: var(--accent); }
+  @media (max-width: 780px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .topbar { padding: 14px 18px 12px; }
+    .thread { padding: 22px 16px; }
+    .composer { padding: 11px 16px 14px; }
+    .quick-grid { grid-template-columns: 1fr; }
+    .verdict-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">FC</div>
+      <div><h1>FlowCredit</h1><small>AI compute risk</small></div>
+    </div>
+    <button class="new" id="new" type="button">＋ 新对话</button>
+    <div class="side-block">
+      <p class="side-label">当前会话</p>
+      <div class="value" id="session-label">新建会话</div>
+    </div>
+    <div class="side-block">
+      <p class="side-label">运行层</p>
+      <div class="badges" id="runtime-badges">
+        <span class="badge"><strong>DeepSeek</strong> 编排</span>
+        <span class="badge">22 tools</span>
+        <span class="badge">确定性内核</span>
+      </div>
+    </div>
+    <div class="side-footer" id="side-note">
+      LLM 只做编排与解释；TAI / CCI / 等级 / 指纹由确定性引擎产出。
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2>经营研究对话</h2>
+        <p id="route-label">Finch P4 · /api/v1/finch（非流式）</p>
+      </div>
+      <div class="mode" role="group" aria-label="运行模式">
+        <button type="button" data-mode="finch" class="active">Finch P4</button>
+        <button type="button" data-mode="local">本地实时</button>
+        <label class="session-toggle" title="Finch P4 默认不转发自定义 header；勾选后模拟平台转发会话 id">
+          <input type="checkbox" id="session-toggle" /> 模拟 session
+        </label>
+      </div>
+      <div class="status"><span class="dot" id="dot"></span><span id="status">就绪</span></div>
+    </header>
+
+    <section class="thread" id="thread" role="log" aria-live="polite">
+      <div class="thread-inner" id="thread-inner"></div>
+    </section>
+
+    <footer class="composer">
+      <div class="composer-inner">
+        <form class="composer-box" id="form">
+          <textarea id="text" rows="2" placeholder="描述一家 AI 推理 / GPU 算力公司的经营数据，或直接问：收入增长有没有转化成回款？" required></textarea>
+          <div class="composer-actions">
+            <span class="hint">Enter 发送 · Shift+Enter 换行 · 模型不可用时不会静默降级</span>
+            <button class="send" id="send" type="submit">发送</button>
+          </div>
+        </form>
+        <div class="quick-row" id="quick-row"></div>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<script>
+(() => {
+  const threadInner = document.getElementById("thread-inner");
+  const thread = document.getElementById("thread");
+  const form = document.getElementById("form");
+  const text = document.getElementById("text");
+  const send = document.getElementById("send");
+  const status = document.getElementById("status");
+  const dot = document.getElementById("dot");
+  const sessionLabel = document.getElementById("session-label");
+  const quickRow = document.getElementById("quick-row");
+  const newButton = document.getElementById("new");
+  const routeLabel = document.getElementById("route-label");
+  const modeButtons = [...document.querySelectorAll("[data-mode]")];
+  const sessionToggle = document.getElementById("session-toggle");
+  const runtimeBadges = document.getElementById("runtime-badges");
+  const sideNote = document.getElementById("side-note");
+  let busy = false;
+  let activeAbort = null;
+  let mode = "finch";
+
+  const SESSION_KEY = "flowcredit.finch.session";
+  const readStore = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
+  const writeStore = (key, value) => { try { sessionStorage.setItem(key, value); } catch { /* private mode */ } };
+  let session = readStore(SESSION_KEY) || ("web-" + crypto.randomUUID());
+  writeStore(SESSION_KEY, session);
+  sessionLabel.textContent = session;
+
+  const STATUS = {
+    assessed: "已裁决", "insufficient-evidence": "证据不足", help: "使用说明",
+    "small-talk": "对话", "tool-result": "工具结果", "unsupported-scope": "超出范围",
+    "no-assessment": "没有可恢复的评估", "scenario-unavailable": "情景分析不可用",
+    "invalid-input": "输入未通过校验", "case-conflict": "评估已被更新"
+  };
+
+  const QUICK = [
+    ["查 CoreWeave 收入", "帮我查一下 CoreWeave 的收入"],
+    ["评估示例运营商", "这家 AI 推理公司月收入 120000 美元，回款率 92%，逾期率 5%，付费客户 210。"],
+    ["回款率降到 85%", "如果回款率降到 85% 会怎样？"],
+    ["回放历史表现", "回放一下历史表现"],
+    ["校准表", "校准一下评分和结果"],
+    ["预测裁判", "我们写的预测判分了吗"]
+  ];
+
+  function el(tag, className, textValue) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (textValue != null) node.textContent = textValue;
+    return node;
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+  }
+
+  function inline(value) {
+    let html = escapeHtml(value);
+    html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+    html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+    return html;
+  }
+
+  function isTableSeparator(line) {
+    return line.includes("|") && line.includes("-") && /^[\s|:-]+$/.test(line);
+  }
+
+  function splitTableRow(line) {
+    return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(cell => cell.trim());
+  }
+
+  /** 轻量 Markdown：标题/列表/代码块/引用/段落；全部先转义，安全渲染。 */
+  function renderMarkdown(src) {
+    const lines = String(src ?? "").split("\n");
+    const out = [];
+    let index = 0;
+    while (index < lines.length) {
+      const line = lines[index];
+      if (!line.trim()) { index += 1; continue; }
+      if (line.trim().startsWith("```")) {
+        const code = [];
+        index += 1;
+        while (index < lines.length && !lines[index].trim().startsWith("```")) { code.push(lines[index]); index += 1; }
+        index += 1;
+        out.push("<pre><code>" + escapeHtml(code.join("\n")) + "</code></pre>");
+        continue;
+      }
+      const heading = /^\s{0,3}(#{1,4})\s+(.*)$/.exec(line);
+      if (heading) {
+        const level = heading[1].length;
+        out.push("<h" + level + ">" + inline(heading[2]) + "</h" + level + ">");
+        index += 1;
+        continue;
+      }
+      if (/^\s*---+\s*$/.test(line)) { out.push("<hr>"); index += 1; continue; }
+      if (line.includes("|") && index + 1 < lines.length && isTableSeparator(lines[index + 1])) {
+        const header = splitTableRow(line);
+        index += 2;
+        const rows = [];
+        while (index < lines.length && lines[index].includes("|") && lines[index].trim()) {
+          rows.push(splitTableRow(lines[index]));
+          index += 1;
+        }
+        const thead = "<thead><tr>" + header.map(cell => "<th>" + inline(cell) + "</th>").join("") + "</tr></thead>";
+        const tbody = "<tbody>" + rows.map(row => "<tr>" + header.map((_, cellIndex) => "<td>" + inline(row[cellIndex] || "") + "</td>").join("") + "</tr>").join("") + "</tbody>";
+        out.push('<div class="table-wrap"><table>' + thead + tbody + "</table></div>");
+        continue;
+      }
+      const bullet = /^\s*[-*]\s+/.test(line);
+      const ordered = /^\s*\d+\.\s+/.test(line);
+      if (bullet || ordered) {
+        const tag = bullet ? "ul" : "ol";
+        const items = [];
+        while (index < lines.length && (bullet ? /^\s*[-*]\s+/.test(lines[index]) : /^\s*\d+\.\s+/.test(lines[index]))) {
+          items.push("<li>" + inline(lines[index].replace(bullet ? /^\s*[-*]\s+/ : /^\s*\d+\.\s+/, "")) + "</li>");
+          index += 1;
+        }
+        out.push("<" + tag + ">" + items.join("") + "</" + tag + ">");
+        continue;
+      }
+      if (/^\s*&gt;\s?/.test(escapeHtml(line))) {
+        const quote = [];
+        while (index < lines.length && /^\s*&gt;\s?/.test(escapeHtml(lines[index]))) {
+          quote.push(inline(lines[index].replace(/^\s*>\s?/, "")));
+          index += 1;
+        }
+        out.push("<blockquote>" + quote.join("<br>") + "</blockquote>");
+        continue;
+      }
+      const para = [];
+      while (index < lines.length && lines[index].trim() &&
+        !/^\s{0,3}#{1,4}\s+/.test(lines[index]) &&
+        !/^\s*[-*]\s+/.test(lines[index]) &&
+        !/^\s*\d+\.\s+/.test(lines[index]) &&
+        !lines[index].trim().startsWith("```") &&
+        !/^\s*---+\s*$/.test(lines[index]) &&
+        !/^\s*>\s?/.test(lines[index])) {
+        para.push(inline(lines[index]));
+        index += 1;
+      }
+      out.push("<p>" + para.join("<br>") + "</p>");
+    }
+    return out.join("");
+  }
+
+  function setStatus(label, kind) {
+    status.textContent = label;
+    dot.className = "dot" + (kind ? " " + kind : "");
+  }
+
+  function scrollToBottom() {
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function hideWelcome() {
+    const welcome = threadInner.querySelector(".welcome");
+    if (welcome) welcome.remove();
+  }
+
+  function renderWelcome() {
+    threadInner.replaceChildren();
+    const welcome = el("div", "welcome");
+    welcome.append(
+      el("h3", null, "把经营问题问清楚，把数字算明白。"),
+      el("p", null, "直接描述一家 AI 推理 / GPU 算力公司的经营数据，或选一个示例。模型只负责编排与解释；TAI / CCI / 等级与指纹由确定性引擎产出。")
+    );
+    const grid = el("div", "quick-grid");
+    for (const [label, prompt] of QUICK) {
+      const button = el("button", "quick", label);
+      button.type = "button";
+      button.append(el("small", null, prompt.length > 34 ? prompt.slice(0, 34) + "…" : prompt));
+      button.addEventListener("click", () => sendPrompt(prompt));
+      grid.append(button);
+    }
+    welcome.append(grid);
+    threadInner.append(welcome);
+  }
+
+  function renderQuickRow() {
+    quickRow.replaceChildren();
+    for (const [label, prompt] of QUICK.slice(0, 4)) {
+      const button = el("button", null, label);
+      button.type = "button";
+      button.addEventListener("click", () => sendPrompt(prompt));
+      quickRow.append(button);
+    }
+  }
+
+  function addUser(prompt) {
+    const row = el("div", "turn user");
+    const bubble = el("div", "bubble", prompt);
+    const avatar = el("div", "avatar", "你");
+    row.append(bubble, avatar);
+    threadInner.append(row);
+  }
+
+  function createTurn() {
+    const row = el("div", "turn agent");
+    const head = el("div", "agent-head");
+    head.append(el("div", "mark", "FC"), el("div", "name", "FlowCredit"));
+    const model = el("div", "model", "DeepSeek");
+    head.append(model);
+    const thinking = el("details", "thinking");
+    const summary = el("summary", null, "思考过程");
+    const thinkingLines = el("div", "thinking-lines");
+    thinking.append(summary, thinkingLines);
+    const tools = el("div", "tools");
+    const answer = el("div", "answer");
+    const verdict = el("div");
+    const meta = el("div", "turn-meta");
+    const error = el("div", "turn-error");
+    row.append(head, thinking, tools, answer, verdict, error, meta);
+    threadInner.append(row);
+    return { row, thinking, summary, thinkingLines, tools, answer, verdict, error, meta, model, thinkingCount: 0, toolRows: new Map(), answerText: "" };
+  }
+
+  function addThinking(turn, event) {
+    turn.thinkingCount += 1;
+    const line = el("div", "think-line");
+    if (event.source === "research") line.append(el("span", "src", "research"));
+    line.append(document.createTextNode(event.text || ""));
+    turn.thinkingLines.append(line);
+    turn.summary.textContent = "思考过程 · " + turn.thinkingCount + " 条";
+    turn.thinking.open = true;
+  }
+
+  function addTool(turn, event) {
+    const key = (event.step ?? 0) + ":" + (event.name ?? "tool");
+    if (turn.toolRows.has(key)) return turn.toolRows.get(key);
+    const row = el("div", "tool running");
+    const icon = el("span", "tool-icon");
+    const main = el("div", "tool-main");
+    main.append(el("div", "tool-name", event.name ?? "tool"));
+    main.append(el("div", "tool-args", event.argsPreview || ""));
+    const state = el("span", "tool-status", "running");
+    row.append(icon, main, state);
+    turn.tools.append(row);
+    const entry = { row, state };
+    turn.toolRows.set(key, entry);
+    scrollToBottom();
+    return entry;
+  }
+
+  function summarizeCall(call) {
+    if (!call) return "done";
+    if (!call.ok) return call.error?.code || "failed";
+    const r = call.result || {};
+    if (r.TAI != null || r.CCI != null) return "TAI " + (r.TAI ?? "n/a") + " · CCI " + (r.CCI ?? "n/a");
+    if (r.assessed && r.after) return "CCI " + (r.baseline?.CCI ?? "?") + " → " + (r.after?.CCI ?? "?");
+    if (r.summary) return "PASS " + r.summary.pass + " · FAIL " + r.summary.fail;
+    if (r.after?.riskGrade || r.after?.CCI) return "new CCI " + (r.after.CCI ?? "n/a");
+    if (r.coverage?.scored != null) return r.coverage.scored + " scored";
+    if (r.baseRate != null) return "base " + (r.baseRate * 100).toFixed(1) + "%";
+    if (Array.isArray(r.facts)) return r.facts.length + " facts";
+    if (r.company?.ticker) return r.company.ticker;
+    if (r.concept?.label) return r.concept.label;
+    if (Array.isArray(r.chains)) return r.chains.length + " chains";
+    return "done";
+  }
+
+  function completeTool(turn, call) {
+    const key = (call.step ?? 0) + ":" + (call.name ?? "tool");
+    const entry = turn.toolRows.get(key) || addTool(turn, { step: call.step, name: call.name, argsPreview: "" });
+    entry.row.classList.remove("running");
+    entry.row.classList.add(call.ok ? "done" : "error");
+    entry.state.textContent = summarizeCall(call);
+  }
+
+  function findAssessment(result) {
+    const calls = Array.isArray(result.toolCalls) ? result.toolCalls : [];
+    for (let index = calls.length - 1; index >= 0; index -= 1) {
+      const value = calls[index]?.result;
+      if (value && (value.TAI != null || value.CCI != null || value.authoritative)) return value;
+    }
+    return null;
+  }
+
+  function renderVerdict(turn, result) {
+    turn.verdict.replaceChildren();
+    const calls = Array.isArray(result.toolCalls) ? result.toolCalls : [];
+    const whatIf = [...calls].reverse().find(call => call.name === "what_if" && call.ok && call.result?.assessed);
+    if (whatIf) {
+      const before = whatIf.result.baseline || {};
+      const after = whatIf.result.after || {};
+      const card = el("div", "verdict");
+      const grid = el("div", "verdict-grid");
+      for (const [label, value] of [["CCI before", before.CCI ?? "n/a"], ["CCI after", after.CCI ?? "n/a"], ["Δ CCI", whatIf.result.delta?.CCI ?? "0"], ["状态", after.decisionStatus ?? "n/a"]]) {
+        const metric = el("div", "metric");
+        metric.append(el("span", null, label), el("strong", null, String(value)));
+        grid.append(metric);
+      }
+      card.append(grid);
+      turn.verdict.append(card);
+      return;
+    }
+    const assessment = findAssessment(result);
+    if (!assessment) return;
+    const card = el("div", "verdict");
+    const grid = el("div", "verdict-grid");
+    const metrics = [
+      ["TAI", assessment.TAI ?? "n/a"], ["CCI", assessment.CCI ?? "n/a"],
+      ["等级", assessment.riskGrade ?? assessment.grade ?? "n/a"],
+      ["状态", assessment.decisionStatus ?? result.assessmentTask?.status ?? "n/a"]
+    ];
+    for (const [label, value] of metrics) {
+      const metric = el("div", "metric");
+      metric.append(el("span", null, label), el("strong", null, String(value)));
+      grid.append(metric);
+    }
+    card.append(grid);
+    const missing = assessment.missingInputs || result.assessmentTask?.missingFields || [];
+    if (missing.length) {
+      const row = el("div", "missing");
+      row.append(document.createTextNode("缺口 " + missing.length + " 项"));
+      const chips = el("span", "chips");
+      for (const field of missing.slice(0, 8)) chips.append(el("span", "chip", field));
+      if (missing.length > 8) chips.append(el("span", "chip", "…"));
+      row.append(chips);
+      card.append(row);
+    }
+    const fp = assessment.assessmentFingerprint || assessment.authoritative?.assessmentFingerprint;
+    if (fp) {
+      const line = el("div", "fp", "assessmentFingerprint " + fp);
+      line.title = fp;
+      card.append(line);
+    }
+    turn.verdict.append(card);
+  }
+
+  function renderAnswer(turn, streaming) {
+    turn.answer.innerHTML = renderMarkdown(turn.answerText);
+    if (streaming) turn.answer.append(el("span", "cursor"));
+    scrollToBottom();
+  }
+
+  function finishTurn(turn, result, startedAt, stopped) {
+    const elapsed = Math.max(0, Math.round(performance.now() - startedAt));
+    if (!turn.answerText && result?.answer) turn.answerText = result.answer;
+    turn.answer.innerHTML = renderMarkdown(turn.answerText || (stopped ? "已停止生成。" : ""));
+    turn.thinking.open = false;
+    if (turn.thinkingCount) turn.summary.textContent = "思考过程 · " + turn.thinkingCount + " 条（已折叠）";
+    for (const entry of turn.toolRows.values()) {
+      if (entry.row.classList.contains("running")) {
+        entry.row.classList.remove("running");
+        entry.row.classList.add(stopped ? "error" : "done");
+        entry.state.textContent = stopped ? "stopped" : "done";
+      }
+    }
+    if (result) {
+      renderVerdict(turn, result);
+      const meta = [];
+      if (result.model) meta.push(result.model);
+      if (result.usage?.total_tokens) meta.push(result.usage.total_tokens + " tokens");
+      meta.push(elapsed + "ms");
+      if (result.intent) meta.push("intent " + result.intent);
+      turn.meta.replaceChildren(...meta.map(value => el("span", null, value)));
+      if (result.ok === false || result.harnessStatus === "unavailable") {
+        turn.error.textContent = result.note || result.code || "本轮未完成。";
+      }
+      if (result.ok && result.answer) setStatus(STATUS[result.status] ? "状态：" + STATUS[result.status] : "完成", "ok");
+      else if (stopped) setStatus("已停止", "error");
+      else setStatus("未完成", "error");
+    } else if (stopped) {
+      setStatus("已停止", "error");
+    } else {
+      setStatus("完成", "ok");
+    }
+  }
+
+  function renderDataVerdict(turn, data) {
+    turn.verdict.replaceChildren();
+    if (data.TAI == null && data.CCI == null && !data.riskGrade && !data.decisionStatus) return;
+    const card = el("div", "verdict");
+    const grid = el("div", "verdict-grid");
+    const metrics = [
+      ["TAI", data.TAI ?? "n/a"], ["CCI", data.CCI ?? "n/a"],
+      ["等级", data.riskGrade ?? "n/a"], ["状态", data.decisionStatus ?? data.status ?? "n/a"]
+    ];
+    for (const [label, value] of metrics) {
+      const metric = el("div", "metric");
+      metric.append(el("span", null, label), el("strong", null, String(value)));
+      grid.append(metric);
+    }
+    card.append(grid);
+    if (Array.isArray(data.missingInputs) && data.missingInputs.length) {
+      const row = el("div", "missing");
+      row.append(document.createTextNode("缺口 " + data.missingInputs.length + " 项"));
+      const chips = el("span", "chips");
+      for (const field of data.missingInputs.slice(0, 8)) chips.append(el("span", "chip", field));
+      if (data.missingInputs.length > 8) chips.append(el("span", "chip", "…"));
+      row.append(chips);
+      card.append(row);
+    }
+    if (data.nextStep) {
+      const note = el("div", "note", "下一步：" + data.nextStep);
+      card.append(note);
+    }
+    const fp = data.assessmentFingerprint || data.inputFingerprint;
+    if (fp) {
+      const line = el("div", "fp", "fingerprint " + fp);
+      line.title = fp;
+      card.append(line);
+    }
+    turn.verdict.append(card);
+  }
+
+  function finishFinch(turn, data, startedAt, httpStatus, bytes) {
+    const elapsed = Math.max(0, Math.round(performance.now() - startedAt));
+    turn.thinking.hidden = true;
+    turn.tools.hidden = true;
+    turn.model.textContent = "Finch P4";
+    turn.answer.innerHTML = renderMarkdown(data.answer || "Finch 返回了空回答。");
+    renderDataVerdict(turn, data);
+    const meta = ["Finch P4", "HTTP " + httpStatus, bytes + " B", elapsed + "ms"];
+    if (data.status) meta.push("status " + data.status);
+    turn.meta.replaceChildren(...meta.map(value => el("span", null, value)));
+    if (!data.answer) {
+      turn.error.textContent = "Finch 返回了空回答。";
+      setStatus("Finch · 空回答", "error");
+    } else {
+      setStatus("Finch · " + (STATUS[data.status] || "完成"), "ok");
+    }
+    scrollToBottom();
+  }
+
+  async function sendFinch(prompt, turn) {
+    const startedAt = performance.now();
+    busy = true;
+    send.disabled = true;
+    newButton.disabled = true;
+    text.value = "";
+    autoResize();
+    setStatus("Finch P4 调用中（非流式）…", "busy");
+    turn.model.textContent = "Finch P4";
+    try {
+      const headers = { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() };
+      // 真实 Finch P4 默认不会转发自定义 header；只有勾选时才模拟平台转发。
+      if (sessionToggle.checked) headers["X-FlowCredit-Session"] = session;
+      const response = await fetch("/api/v1/finch", {
+        method: "POST", headers,
+        body: JSON.stringify({ content: [{ type: "text", text: prompt }] })
+      });
+      const raw = await response.text();
+      let body = null;
+      try { body = JSON.parse(raw); } catch { /* keep raw */ }
+      if (!response.ok || !body || body.ok !== true) {
+        throw new Error(body?.error?.message || body?.error?.code || ("HTTP " + response.status));
+      }
+      finishFinch(turn, body.data || {}, startedAt, response.status, new TextEncoder().encode(raw).length);
+    } catch (error) {
+      turn.answer.innerHTML = renderMarkdown(turn.answerText || "");
+      turn.error.textContent = "Finch 调用失败：" + (error?.message || error);
+      setStatus("Finch 调用失败", "error");
+    } finally {
+      busy = false;
+      send.disabled = false;
+      newButton.disabled = false;
+      syncSendLabel();
+      text.focus();
+    }
+  }
+
+  function syncSendLabel() {
+    if (mode === "local" && busy) {
+      send.textContent = "停止";
+      send.classList.add("stop");
+    } else {
+      send.textContent = "发送";
+      send.classList.remove("stop");
+    }
+  }
+
+  function updateRuntimeBadges() {
+    const finch = mode === "finch";
+    runtimeBadges.replaceChildren();
+    const add = (name, value) => {
+      const badge = el("span", "badge");
+      if (name) badge.append(el("strong", null, name + " "));
+      badge.append(document.createTextNode(value));
+      runtimeBadges.append(badge);
+    };
+    if (finch) {
+      add("Finch P4", "非流式");
+      add(null, "确定性路由");
+      add(null, "22 tools");
+      sideNote.textContent = "Finch P4 是同步单次 JSON：没有 SSE、thinking 或工具轨迹；追问需要平台转发 session。";
+    } else {
+      add("DeepSeek", "编排");
+      add(null, "SSE 流");
+      add(null, "22 tools");
+      sideNote.textContent = "LLM 只做编排与解释；TAI / CCI / 等级 / 指纹由确定性引擎产出。";
+    }
+  }
+
+  function setMode(next) {
+    if (busy || next === mode) return;
+    mode = next;
+    for (const button of modeButtons) button.classList.toggle("active", button.dataset.mode === mode);
+    const finch = mode === "finch";
+    routeLabel.textContent = finch ? "Finch P4 · /api/v1/finch（非流式）" : "Local SSE · /api/v1/finch/stream（DeepSeek）";
+    sessionToggle.closest("label").style.display = finch ? "" : "none";
+    updateRuntimeBadges();
+    renderWelcome();
+    setStatus(finch ? "就绪 · Finch P4 非流式" : "就绪 · DeepSeek 本地实时", "ok");
+    syncSendLabel();
+  }
+
+  function parseSseBlock(block) {
+    const data = block.split("\n").filter(line => line.startsWith("data:"))
+      .map(line => line.slice(5).trim()).join("\n");
+    if (!data) return null;
+    try { return JSON.parse(data); } catch { return null; }
+  }
+
+  async function streamTurn(prompt, turn, startedAt) {
+    const controller = new AbortController();
+    activeAbort = controller;
+    const response = await fetch("/api/v1/finch/stream", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": crypto.randomUUID(),
+        "X-FlowCredit-Session": session,
+        "X-FlowCredit-Model-Consent": "true",
+        "X-FlowCredit-Model-Required": "true"
+      },
+      body: JSON.stringify({ content: [{ type: "text", text: prompt }] }),
+      signal: controller.signal
+    });
+    if (!response.ok || !response.body) {
+      let message = "HTTP " + response.status;
+      try { const body = await response.json(); message = body?.error?.message || body?.error?.code || message; } catch { /* not JSON */ }
+      throw new Error(message);
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let finalResult = null;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let split;
+      while ((split = buffer.indexOf("\n\n")) >= 0) {
+        const block = buffer.slice(0, split);
+        buffer = buffer.slice(split + 2);
+        const event = parseSseBlock(block);
+        if (!event) continue;
+        if (event.type === "thinking") addThinking(turn, event);
+        else if (event.type === "delta") { turn.answerText += event.text || ""; renderAnswer(turn, true); }
+        else if (event.type === "reset") { turn.answerText = ""; renderAnswer(turn, true); }
+        else if (event.type === "toolStart") addTool(turn, event);
+        else if (event.type === "toolProgress") {
+          const entry = turn.toolRows.get((event.step ?? 0) + ":" + (event.name ?? "tool"));
+          if (entry) entry.state.textContent = ((event.elapsedMs || 0) / 1000).toFixed(1) + "s";
+        }
+        else if (event.type === "tool") for (const call of event.calls || []) completeTool(turn, call);
+        else if (event.type === "done") { finalResult = event.result || null; if (finalResult?.answer) turn.answerText = finalResult.answer; renderAnswer(turn, false); }
+      }
+    }
+    return finalResult;
+  }
+
+  async function sendPrompt(prompt) {
+    if (busy || !prompt) return;
+    hideWelcome();
+    addUser(prompt);
+    const turn = createTurn();
+    if (mode === "finch") return sendFinch(prompt, turn);
+    const startedAt = performance.now();
+    busy = true;
+    send.disabled = true;
+    syncSendLabel();
+    setStatus("连接 DeepSeek…", "busy");
+    text.value = "";
+    autoResize();
+    scrollToBottom();
+    try {
+      const result = await streamTurn(prompt, turn, startedAt);
+      finishTurn(turn, result, startedAt, false);
+    } catch (error) {
+      if (error?.name === "AbortError") {
+        finishTurn(turn, null, startedAt, true);
+      } else {
+        turn.error.textContent = "请求失败：" + (error?.message || error);
+        finishTurn(turn, { ok: false, answer: turn.answerText, model: null }, startedAt, false);
+        setStatus("请求失败", "error");
+      }
+    } finally {
+      busy = false;
+      activeAbort = null;
+      send.disabled = false;
+      syncSendLabel();
+      text.focus();
+    }
+  }
+
+  function autoResize() {
+    text.style.height = "auto";
+    text.style.height = Math.min(text.scrollHeight, 180) + "px";
+  }
+
+  function resetConversation() {
+    if (busy) return;
+    session = "web-" + crypto.randomUUID();
+    writeStore(SESSION_KEY, session);
+    sessionLabel.textContent = session;
+    renderWelcome();
+    setStatus(mode === "finch" ? "就绪 · Finch P4 非流式" : "就绪 · DeepSeek 本地实时", "ok");
+    syncSendLabel();
+    text.value = "";
+    autoResize();
+    text.focus();
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (busy) { activeAbort?.abort(); return; }
+    const prompt = text.value.trim();
+    if (prompt) sendPrompt(prompt);
+  });
+  text.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  text.addEventListener("input", autoResize);
+  newButton.addEventListener("click", resetConversation);
+  for (const button of modeButtons) {
+    button.addEventListener("click", () => setMode(button.dataset.mode));
+  }
+  sessionToggle.addEventListener("change", () => {
+    if (!busy) resetConversation();
+  });
+  quickRow.addEventListener("click", event => { /* rendered buttons bind directly */ });
+
+  renderQuickRow();
+  updateRuntimeBadges();
+  renderWelcome();
+  setStatus("就绪 · Finch P4 非流式", "ok");
+  syncSendLabel();
+  text.focus();
+})();
+</script>
+</body>
+</html>

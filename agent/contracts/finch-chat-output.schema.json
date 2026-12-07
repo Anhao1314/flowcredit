@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:flowcredit:finch-chat:output:v1",
+  "title": "FlowCredit Finch Chat Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok",
+    "apiVersion",
+    "schemaVersion",
+    "requestId",
+    "timestamp",
+    "data"
+  ],
+  "properties": {
+    "ok": {
+      "const": true
+    },
+    "apiVersion": {
+      "const": "flowcredit.api/v1.1"
+    },
+    "schemaVersion": {
+      "const": "flowcredit.finch_chat/v0.1"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 19,
+      "maxLength": 19
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "answer"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "assessed",
+            "insufficient-evidence",
+            "help",
+            "small-talk",
+            "tool-result",
+            "unsupported-scope",
+            "no-assessment",
+            "scenario-unavailable",
+            "invalid-input",
+            "case-conflict"
+          ]
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60000
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "modelUsed": {
+          "type": "boolean"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "TAI": {
+          "type": "number"
+        },
+        "CCI": {
+          "type": "number"
+        },
+        "riskGrade": {
+          "type": "string"
+        },
+        "decisionStatus": {
+          "type": "string"
+        },
+        "readinessStatus": {
+          "type": "string"
+        },
+        "missingInputs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "nextStep": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputFingerprint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assessmentFingerprint": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -10,12 +10,12 @@
 import { SessionStore } from "../src/session-store.js";
 import { createConnectorRegistry } from "../src/connectors/contract.js";
 import { createCsvConnector } from "../src/connectors/csv.js";
-import { HarnessBrain } from "../src/harness.js";
+import { HarnessBrain } from "../src/llm/annotation-brain.js";
 import { createAssessmentService } from "../src/assessment-service.js";
 import { createChatPipeline } from "../src/chat-pipeline.js";
 import { createRiskToolRegistry } from "../src/risk-tools.js";
 import { createRiskAssistant } from "../src/risk-assistant.js";
-import { createRiskClient } from "../src/risk-client.js";
+import { createRiskClient } from "../src/llm/risk-client.js";
 import { getPresetV021 } from "../src/presets.js";
 
 const tag = process.argv.includes("--tag") ? process.argv[process.argv.indexOf("--tag") + 1] : "untagged";

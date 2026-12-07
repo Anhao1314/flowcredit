@@ -1,0 +1,195 @@
+# Finch Composer Contract — FlowCredit
+
+**版本**：`flowcredit.finch_chat/v0.1` · **日期**：2026-12-07
+**端点**：`POST /api/v1/finch` · **Schema 发现**：`GET /api/v1/finch/schema` · **人面入口**：`GET /finch-chat`
+**对应 Finch 文档**：Agent Integration Documentation（2026-11-20）的 Direct API（P4）与 Buyer chat composer 两节。
+
+> 本契约只做**输入归一化与输出投影**：不评分、不改引擎、不写权威字段。数字来自 `flowcredit.risk_result/v0.2.1`。
+
+---
+
+## 1. 为什么需要这个端点
+
+Finch 只有在输入 schema 是精确 composer 形状时才渲染聊天输入框：
+
+- 根对象**只有一个**属性 `content`
+- `content` 是非空数组，items 的 `oneOf` 里包含 `{"type":"text", ...}`
+
+既有 `/api/v1/assess` 的根是 `draft`，`/api/v1/research` 的根是 `company/period/question`，都不满足这一形状，Finch 会退化成 JSON 文本框。`/api/v1/finch` 提供 composer 形状，内部复用同一条确定性管线。
+
+## 2. 输入
+
+Schema：`agent/contracts/finch-chat-input.schema.json`（466 字节，2020-12，无 `$ref`）。
+
+```json
+{
+  "content": [
+    { "type": "text", "text": "请评估一家 AI 推理服务商，H100 4200 小时，月收入 100000 美元……" }
+  ]
+}
+```
+
+规则：
+
+- 只接受 `text` part；`image` / `file` / `video` 一律 400，不静默丢弃。
+- 根对象其他字段一律 400。
+- 多个 text part 按顺序用换行拼接。
+- 拼接后文本 1–10,000 字符（与 Finch 文档的 10,000 Unicode 字符上限一致）。
+- 请求体上限 64 KiB。
+- 认证：`AUTH_ENABLED=true` 时要求 `Authorization: Bearer <token>`。
+- 幂等：可选 `Idempotency-Key`（1–128 URL-safe 字符）；同键同 payload 重放原结果并返回 `Idempotency-Replayed: true`，同键不同 payload 返回 409。
+- 多轮会话：可选 `X-FlowCredit-Session` header（1–80 字符）。会话 id 放在 header 而不是 body，因为 composer 根对象只能有 `content`；body 里加 `sessionId` 会被 Finch 判定为非聊天形状。同一 session 下后续轮次自动合并草稿（30 分钟 TTL），并记住最近查询的公开公司（例如先查 CoreWeave，再问“那它的现金呢？”会沿用该公司并按指标过滤 SEC facts）。未带该 header 即单轮独立请求。
+- 会话 header 非法（空、超 80 字符）返回 400 `INVALID_SESSION`。
+
+## 3. 输出
+
+Schema：`agent/contracts/finch-chat-output.schema.json`（1,221 字节，2020-12，无 `$ref`）。
+
+```json
+{
+  "ok": true,
+  "apiVersion": "flowcredit.api/v1.1",
+  "schemaVersion": "flowcredit.finch_chat/v0.1",
+  "requestId": "fc-...",
+  "timestamp": "2026-12-07T00:00:00.000Z",
+  "data": {
+    "status": "insufficient-evidence",
+    "answer": "……",
+    "TAI": 93.8,
+    "CCI": 929,
+    "riskGrade": "A",
+    "decisionStatus": "insufficient-evidence",
+    "readinessStatus": "limited",
+    "missingInputs": ["monthlySeries", "……"],
+    "nextStep": "Complete history and cross-check inputs.",
+    "inputFingerprint": "sha256:…",
+    "assessmentFingerprint": "sha256:…"
+  }
+}
+```
+
+投影规则（`agent/src/finch-chat.js`）：
+
+| 字段 | 来源 | 缺失时 |
+|---|---|---|
+| `status` | chat pipeline 的 `status` | `invalid-input` |
+| `answer` | `answer`，回退 `message` | 固定占位句 |
+| `TAI` / `CCI` | 仅在 `Number.isFinite` 时写入 | 省略（压缩层丢弃 null） |
+| `riskGrade` / `decisionStatus` / `readinessStatus` | 非空字符串 | 省略 |
+| `missingInputs` | 去重、最多 40 项 | 省略 |
+| `nextStep` | 第一条有 `message` 的 `requiredActions` 原文 | 省略 |
+| `inputFingerprint` / `assessmentFingerprint` | 引擎输出 | 省略 |
+
+**不做**：不补 0、不补 null、不改写引擎文案、不新增结论。
+
+`data.status` 枚举：`assessed`、`insufficient-evidence`、`help`、`small-talk`、`tool-result`、`unsupported-scope`、`no-assessment`、`scenario-unavailable`、`invalid-input`、`case-conflict`。
+`data.tool` 可选，仅 `tool-result` 时出现（`lookup_public_company` / `what_if` / `replay_report` / `calibration_report` / `check_predictions` / `fetch_public_commitments` / `query_compute_knowledge` / `factor_report` / `build_scoring_model`）。
+`data.modelUsed` / `data.model` 可选，仅在模型编排开启且实际调用 DeepSeek 时出现。
+
+## 4. 响应上限
+
+- 契约上限 65,536 字节；超出返回 502 `RESPONSE_TOO_LARGE`。
+- 输出在发送前过一次本地 schema 校验；不通过返回 502 `CHAT_OUTPUT_INVALID`。
+- 实测：完整 19 字段 JSON 一轮返回 1,995 字节；自然语言一轮 1,954 字节。
+
+## 5. Finch P4 配置建议
+
+| 设置 | 值 |
+|---|---|
+| Delivery type | P4 Direct API（`direct_api_v1`） |
+| Invocation URL | `https://<host>/api/v1/finch` |
+| Health URL | `https://<host>/health`（匿名 GET，恰好 200） |
+| Schema 发现 | `https://<host>/api/v1/finch/schema` |
+| Authentication | Bearer（在 Finch 侧配置凭据） |
+| Content-Type | `application/json` |
+| Input schema | `agent/contracts/finch-chat-input.schema.json` |
+| Output schema | `agent/contracts/finch-chat-output.schema.json` |
+| 提示词上限 | 10,000 字符 |
+| 超时 | 服务端默认 30s（`INVOCATION_TIMEOUT_MS`），Finch 侧 `timeoutSeconds` 建议 ≥30 |
+
+> 现有信用评估 listing 使用的是 `/api/v1/assess` + `draft` 契约，与本 composer 契约**不同**。两者不能混用同一份 schema；切换时调用地址与两份 schema 必须同时更新，或注册独立的 research/chat listing。
+
+## 6. 尚未完成（部署前必须处理）
+
+1. **头像视频**：Finch 要求 MP4/WebM ≤ 20 MB，仓库内没有；需运营侧提供并上传后才能创建 version。
+2. **线上部署**：当前线上是 `external-alpha-v0.1.1`，本端点尚未部署。
+3. **实时合约测试**：必须对目标 draft version 跑通 Finch 的 live contract test；本研究契约里记录的仍是 pending。
+4. **限流/配额**：P4 无自动重试；服务端已有固定窗口限流，但未按 Finch 调用量做配额。
+
+## 7. 人面入口 `/finch-chat`
+
+- 快捷示例：查 CoreWeave 收入 / 评估示例运营商 / 回款率降到 85% / 回放历史表现 / 校准表。
+- 会话 id 与会话记录存在浏览器 `sessionStorage`；刷新页面保留当前会话，点「新对话」清空并换新 session。
+- `Enter` 发送，`Shift+Enter` 换行；发送中禁用输入与按钮。
+- 工具结果会显示 `工具` 徽章；评估结果继续显示 TAI/CCI/等级/缺口/指纹。
+- 页面只调用同源 `/api/v1/finch`，与 Finch composer 请求形状一致。
+
+## 9. 模型编排（DeepSeek）
+
+`/finch-chat` 页面**固定走 DeepSeek**，发送：
+
+```http
+X-FlowCredit-Model-Consent: true
+X-FlowCredit-Model-Required: true
+```
+
+- `Required: true` 表示**禁止回退**：DeepSeek 未配置、调用失败或没有实际发生模型调用时，返回 503/502 错误，不返回确定性答案。
+- 直接调用 `/api/v1/finch` 的 API 客户端仍默认确定性；只有带 `X-FlowCredit-Model-Consent: true` 才走 agent 循环，带 `X-FlowCredit-Model-Required: true` 才强制不可回退。
+- 开启后，本轮交给 `harness/risk-agent.js`（有界 4 步、22 工具、consent 门禁），模型通过 DeepSeek 的 OpenAI-compatible API 做工具选择与解释。
+- 环境变量（由部署方在 gitignored `.env` 或平台 secret 中配置）：
+
+```text
+DEEPSEEK_API_KEY=<private>
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+# risk agent 可选模型；不设置时 risk-client 默认 deepseek-chat
+FC_AGENT_MODEL=deepseek-chat
+```
+
+- 输出新增可选字段：`data.modelUsed`（boolean）与 `data.model`（模型名）。权威数字仍从工具调用的 `authoritative` 搬运，不从模型文本解析。
+- Finch P4 是否转发这两个自定义 header 未验证；不转发时平台侧保持确定性路径。
+
+## 10. 实时对话反馈（SSE）
+
+`POST /api/v1/finch/stream` 是同一 composer 输入的流式版本，用于本地 / 托管对话页：
+
+```http
+POST /api/v1/finch/stream
+X-FlowCredit-Model-Consent: true
+X-FlowCredit-Model-Required: true
+X-FlowCredit-Session: <session>
+Content-Type: application/json
+```
+
+事件（`data: {...}\n\n`）：
+
+| 事件 | 内容 |
+|---|---|
+| `thinking` | 路由说明、研究注记、模型 reasoning（有来源时带 `source`） |
+| `toolStart` | `step/name/argsPreview`，工具开始执行 |
+| `toolProgress` | 长工具每 2s 的 `elapsedMs`，避免 SEC 面板/回放/校准期间静默 |
+| `tool` | 该轮工具结果与指纹 |
+| `delta` | 模型回答的增量文本 |
+| `reset` | 工具轮前的临时文本作废 |
+| `done` | 最终 `result`（含 toolCalls/assessmentTask/usage/model） |
+
+- 心跳：每 10s `: ping`。
+- 取消：客户端关闭连接 → 服务端 `AbortController` 中止模型调用。
+- 模型必须：`Model-Required: true` 时若 DeepSeek 未配置/失败，返回 503/502，不静默回退。
+- 实测：回放入口 `thinking` → `toolStart(build_research_panel)` → 2s/4s `toolProgress` → `tool` → `replay_report` → `delta`。
+- **Finch P4 注意**：P4 文档只定义同步单次 JSON，不含 SSE；`/api/v1/finch/stream` 面向自托管对话页。要在 Finch 内做实时反馈，需要 P1/P2 会话协议或平台侧流式能力。
+
+## 11. 本地验证
+
+```bash
+cd agent && npm start                     # 8787
+curl -s http://127.0.0.1:8787/finch-chat  # 人面对话框
+
+curl -s -X POST http://127.0.0.1:8787/api/v1/finch \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: demo-1' \
+  -d '{"content":[{"type":"text","text":"请评估一家 AI 推理服务商：H100 4200 小时，月收入 100000 美元，算力支出 58000 美元，回款率 96%，逾期率 2%，付费客户 168，前五大客户 36%。"}]}'
+```
+
+完整 19 字段 JSON 应得到 TAI 93.8 / CCI 929 / Grade A / decision `insufficient-evidence`（readiness `limited`）。
+
+测试：`node --test test/finch-chat.test.js`（8 例，覆盖 schema 形状、黄金数字、非法输入、鉴权、幂等、多轮会话、schema 端点、页面可达）。

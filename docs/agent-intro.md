@@ -22,6 +22,16 @@
 
 **核心机制**：LLM 收集事实、选择工具、解释结果；所有数字（TAI / CCI / Risk Grade / decision）由确定性引擎 `computeRiskV021` 唯一产出；每一条回答都带指纹引用（`assessmentFingerprint` / `inputFingerprint`），可反查、可审计；模型失败/超步/未授权时优雅降级为同一条确定性管线，绝不编造。
 
+**代码分层**：
+
+| 层 | 位置 | 职责 |
+|---|---|---|
+| LLM 层 | `agent/src/llm/` | DeepSeek client、`SYSTEM_PROMPT_RISK`、工具调用协议、stream/usage/truncation、评估注记 brain；不执行工具、不写会话/审计 |
+| Harness 层 | `agent/src/harness/risk-agent.js` | 有界循环、consent 门禁、22 工具调度、会话、审计、credit case 策略、SSE 投影 |
+| 确定性内核 | `agent/src/risk-core-v021.js`、`risk-tools.js` | TAI/CCI/等级/指纹与全部工具结果；模型不可覆盖 |
+
+`agent/src/risk-assistant.js` 是兼容 facade，保留原导出。
+
 ## 2. 它能做什么（22 个确定性工具）
 
 | 工具 | 能力 |
@@ -113,7 +123,7 @@ agent 调 `what_if` → 卡片：**CCI 929 → 914 · ΔCCI −15 · Grade A→A
 
 ## 7. 质量与治理
 
-- **测试**：agent 180 / quant 164，全绿；离线评估 68/68 字段、18/18 用例
+- **测试**：agent 365 / quant 164，全绿；离线评估 68/68 字段、18/18 用例
 - **Prompt 探针**：7 场景实测 0 失败（步数 10→7、注入拒绝 0 伪造数字）——`npm run prompt-probe`
 - **审计**：每次回答落一条仅元数据 JSONL（问题/回答只存哈希，`~/.flowcredit-agent/`）
 - **模型失败降级**、**consent 门禁**、**封闭工具注册表**均有测试锁定

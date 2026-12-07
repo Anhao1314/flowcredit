@@ -156,14 +156,38 @@ test("a vague prompt returns help instead of a fake assessment", async () => {
   }, { env: NO_MODEL_ENV });
 });
 
-test("first-contact greeting returns help instead of a fake assessment", async () => {
+test("first-contact greeting is short and does not dump the full template", async () => {
+  await withServer(async base => {
+    const { data } = await chat(base, { prompt: "你好" }).then(response => response.json());
+    assert.equal(data.status, "small-talk");
+    assert.ok(data.message.length < 300, "greeting stays short");
+    assert.match(data.message, /FlowCredit/);
+    assert.doesNotMatch(data.message, /支持的字段|JSON 示例/);
+    assert.equal((data.parsedFields ?? []).length, 0);
+    assert.equal((data.missingInputs ?? []).length, 0);
+    assert.equal(data.assessment ?? null, null);
+  }, { env: NO_MODEL_ENV });
+});
+
+test("a capability question gets three concrete capabilities, not the field template", async () => {
   await withServer(async base => {
     const { data } = await chat(base, { prompt: "你好，你能做什么？" }).then(response => response.json());
     assert.equal(data.status, "help");
-    assert.match(data.message, /支持的字段/);
-    assert.match(data.message, /JSON 示例/);
+    assert.match(data.message, /三件事/);
+    assert.match(data.message, /TAI \/ CCI/);
+    assert.doesNotMatch(data.message, /支持的字段|JSON 示例/);
     assert.equal((data.parsedFields ?? []).length, 0);
     assert.equal((data.missingInputs ?? []).length, 0);
+    assert.equal(data.assessment ?? null, null);
+  }, { env: NO_MODEL_ENV });
+});
+
+test("an explicit help request still returns the full field template", async () => {
+  await withServer(async base => {
+    const { data } = await chat(base, { prompt: "帮助" }).then(response => response.json());
+    assert.equal(data.status, "help");
+    assert.match(data.message, /支持的字段/);
+    assert.match(data.message, /JSON 示例/);
     assert.equal(data.assessment ?? null, null);
   }, { env: NO_MODEL_ENV });
 });

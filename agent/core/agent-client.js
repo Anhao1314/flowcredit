@@ -6,7 +6,7 @@
  *      {chat, chatStream, model, baseUrl, configured} 形状；未配置时由 gateway 抛
  *      HARNESS_UNCONFIGURED，上层必须降级为确定性结果。
  *   2. 本文件不读环境变量、不决定默认模型/超时——env 解析留在各业务面的薄封装
- *      （agent/src/risk-client.js 与 quant/agent/client.js），保持各自兼容策略。
+ *      （agent/src/llm/risk-client.js 与 quant/agent/client.js），保持各自兼容策略。
  *   3. 不缓存、不落盘、不重试；SSE 由 gateway 实现，信号透传。
  */
 
@@ -19,8 +19,9 @@ import { createModelGateway } from "./model-gateway.js";
 export function createAgentClientAdapter({ apiKey, baseUrl, model, timeoutMs = 30_000, maxTokens = 800, transport } = {}) {
   const gateway = createModelGateway({ apiKey, baseUrl, model, timeoutMs, maxTokens, transport });
   return Object.freeze({
-    chat: ({ messages, tools = [] }) => gateway.chat({ messages, tools }),
-    chatStream: ({ messages, tools = [], signal = null, onDelta = null }) => gateway.chatStream({ messages, tools, signal, onDelta }),
+    chat: ({ messages, tools = [], signal = null }) => gateway.chat({ messages, tools, signal }),
+    chatStream: ({ messages, tools = [], signal = null, onDelta = null, onThinking = null }) =>
+      gateway.chatStream({ messages, tools, signal, onDelta, onThinking }),
     model: gateway.model,
     baseUrl: gateway.baseUrl,
     configured: gateway.configured

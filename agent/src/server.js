@@ -6,7 +6,7 @@ import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { MODEL, RELEASE_VERSION } from "./constants.js";
 import { RULE_VERSION_V021 } from "./rules-v021.js";
-import { HarnessBrain } from "./harness.js";
+import { HarnessBrain } from "./llm/annotation-brain.js";
 import { SafeLogger } from "./logger.js";
 import { SessionStore } from "./session-store.js";
 import { PRODUCT_VERSION_V03, INTAKE_SCHEMA_V03 } from "./intake-v03.js";
@@ -26,6 +26,11 @@ import { readJsonBody } from "../core/http-util.js";
 import { createAssessmentService, withTimeout } from "./assessment-service.js";
 import { createChatPipeline } from "./chat-pipeline.js";
 import { researchSchemas, validateFinchResearchOutput } from "./finch-research-contract.js";
+import {
+  FINCH_CHAT_MAX_CHARS, FINCH_CHAT_PATH, FINCH_CHAT_SCHEMA_PATH, FINCH_CHAT_STREAM_PATH, FINCH_CHAT_VERSION,
+  finchChatSchemas, projectAgentResponse, projectChatResponse, readComposerPrompt, validateFinchChatOutput
+} from "./finch-chat.js";
+import { routeFinchIntent } from "./finch-intents.js";
 import { createResearchHistory } from "./research-history.js";
 import { RESEARCH_PATH, RESEARCH_VERSION, studyBusinessQuestion, validateResearchRequest } from "./business-research.js";
 import { createRiskToolRegistry } from "./risk-tools.js";
@@ -39,19 +44,22 @@ import { loadCreditEventsFile, DEFAULT_CREDIT_EVENTS_FILE } from "./research/cre
 import { loadGovernanceEventsFile, DEFAULT_GOVERNANCE_EVENTS_FILE } from "./research/governance-events.js";
 import { loadComputeGraphFile, DEFAULT_COMPUTE_GRAPH_FILE } from "./knowledge/compute-graph.js";
 import { createAssessmentCases } from "./assessment-cases.js";
+import { createFinchContext } from "./finch-context.js";
 import { createRiskAssistant } from "./risk-assistant.js";
-import { createRiskClient } from "./risk-client.js";
+import { createRiskClient } from "./llm/risk-client.js";
 import { createRiskAuditLogger } from "./audit-risk.js";
 
 const AGENT_ASK_PATH = "/api/v1/agent/ask";
 const AGENT_STREAM_PATH = "/api/v1/agent/ask/stream";
 const CHAT_PAGE_PATH = "/chat";
+const FINCH_CHAT_PAGE_PATH = "/finch-chat";
 const FINCH_ASSESS_PATH = "/api/finch/assess";
 const FINCH_AGENT_PATH = "/api/finch/agent";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const SITE_ROOT = resolve(process.env.FC_SITE_ROOT || "/site");
 const CHAT_HTML_PATH = process.env.FC_CHAT_HTML || join(ROOT, "console", "chat.html");
+const FINCH_CHAT_HTML_PATH = process.env.FC_FINCH_CHAT_HTML || join(ROOT, "console", "finch-chat.html");
 const RUNTIME_ROOT = resolve(process.env.FC_RUNTIME_ROOT || join(ROOT, "..", "..", "fc-agent", "runtime"));
 const BODY_LIMIT = 64 * 1024;
 const sessions = new SessionStore();
@@ -241,6 +249,92 @@ async function serveResearch(req, res, requestId, context) {
   return sendJson(res, 200, data, requestId, { ...canonical, maxBytes: FINCH_RESPONSE_MAX_BYTES });
 }
 
+/**
+ * Finch composer 的 SSE 版本：{content:[{type:"text"}]} → agent harness 事件流。
+ * 页面用它实现 Codex 式实时 trace；非流式 /api/v1/finch 保持不变。
+ */
+async function serveFinchChatStream(req, res, requestId, context) {
+  const body = await readJson(req);
+  const parsed = readComposerPrompt(body);
+  if (!parsed.ok) {
+    return sendJson(res, 400, {
+      errorCode: "INVALID_INPUT", error: "Request does not match the Finch chat input schema.", errorDetails: parsed.errors
+    }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
+  }
+  const rawSession = req.headers["x-flowcredit-session"];
+  let sessionId = null;
+  if (rawSession != null) {
+    if (typeof rawSession !== "string" || !rawSession.trim() || rawSession.length > 80) {
+      return sendJson(res, 400, {
+        errorCode: "INVALID_SESSION", error: "X-FlowCredit-Session must be a non-empty string of at most 80 characters."
+      }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
+    }
+    sessionId = rawSession.trim();
+  }
+  const modelConsent = /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-consent"] || ""));
+  const modelRequired = /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-required"] || ""));
+  if (!modelConsent) {
+    return sendJson(res, 400, {
+      errorCode: "MODEL_CONSENT_REQUIRED", error: "Streaming chat requires X-FlowCredit-Model-Consent: true."
+    }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
+  }
+  if (modelRequired && !(typeof context.riskClient?.configured === "function" && context.riskClient.configured())) {
+    return sendJson(res, 503, {
+      errorCode: "MODEL_REQUIRED_UNAVAILABLE", error: "DeepSeek API 未配置或不可用；当前请求要求必须走模型编排。"
+    }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
+  }
+  if (typeof context.riskAgent?.askRiskStream !== "function") {
+    return sendJson(res, 503, {
+      errorCode: "STREAM_UNAVAILABLE", error: "Agent streaming is not available on this server."
+    }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
+  }
+
+  const controller = new AbortController();
+  res.once("close", () => controller.abort());
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store",
+    "Connection": "keep-alive", "X-Accel-Buffering": "no"
+  });
+  let ended = false;
+  const writeEvent = payload => {
+    if (ended) return;
+    try { res.write(`data: ${JSON.stringify(payload)}\n\n`); }
+    catch { ended = true; }
+  };
+  const heartbeat = setInterval(() => {
+    if (ended) return;
+    try { res.write(": ping\n\n"); }
+    catch { ended = true; }
+  }, 10_000);
+  heartbeat.unref?.();
+  try {
+    await withTimeout(
+      context.riskAgent.askRiskStream({
+        prompt: parsed.prompt, modelConsent: true, sessionId,
+        onEvent: event => writeEvent(event), signal: controller.signal
+      }),
+      Math.max(context.security.invocationTimeoutMs, 120_000), "INVOCATION_TIMEOUT"
+    );
+  } catch (error) {
+    controller.abort();
+    writeEvent({
+      type: "done",
+      result: {
+        ok: false, harnessStatus: "unavailable",
+        code: error.code === "INVOCATION_TIMEOUT" ? "INVOCATION_TIMEOUT" : "STREAM_ERROR",
+        answer: "", toolCalls: [], steps: 0, citations: [], usage: null,
+        assessmentTask: { caseId: sessionId, status: "failed" },
+        sessionId, agentVersion: "risk-agent/v0.1.0", model: null,
+        note: "流式请求失败：" + String(error?.message || error)
+      }
+    });
+  }
+  clearInterval(heartbeat);
+  ended = true;
+  res.end();
+  return null;
+}
+
 async function serveChat(req, res, requestId, context) {
   const canonical = { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: PRODUCT_VERSION_V03 };
   const body = await readJson(req);
@@ -249,6 +343,136 @@ async function serveChat(req, res, requestId, context) {
     return sendJson(res, result.status, result.body, requestId, canonical);
   }
   return sendJson(res, 200, result.body, requestId, { ...canonical, maxBytes: FINCH_RESPONSE_MAX_BYTES, meta: responseMeta(result.body) });
+}
+
+/**
+ * Finch composer 入口：{content:[{type:"text",text}]} → 确定性 chat → 投影后的 data。
+ * 无模型调用；幂等键作用在归一化后的 prompt 上。输出再过一次 schema，防止投影漂移。
+ */
+async function serveFinchChat(req, res, requestId, context) {
+  const body = await readJson(req);
+  const parsed = readComposerPrompt(body);
+  if (!parsed.ok) {
+    return sendJson(res, 400, {
+      errorCode: "INVALID_INPUT", error: "Request does not match the Finch chat input schema.", errorDetails: parsed.errors
+    }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
+  }
+  // 多轮会话走 header，不写进 body：composer 根对象只能有 content，body 加字段会被 Finch 判定为非聊天形状。
+  const rawSession = req.headers["x-flowcredit-session"];
+  let sessionId = null;
+  if (rawSession != null) {
+    if (typeof rawSession !== "string" || !rawSession.trim() || rawSession.length > 80) {
+      return sendJson(res, 400, {
+        errorCode: "INVALID_SESSION", error: "X-FlowCredit-Session must be a non-empty string of at most 80 characters."
+      }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
+    }
+    sessionId = rawSession.trim();
+  }
+  // 模型编排必须显式同意；header 而不是 body，保持 composer 形状不变。
+  const modelConsent = /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-consent"] || ""));
+  const modelRequired = /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-required"] || ""));
+  const operation = async () => {
+    if (modelConsent) {
+      if (modelRequired && !(typeof context.riskClient?.configured === "function" && context.riskClient.configured())) {
+        return { error: true, status: 503, message: "DeepSeek API 未配置或不可用；当前请求要求必须走模型编排。" };
+      }
+      try {
+        const result = await withTimeout(
+          context.riskAgent.askRisk({ prompt: parsed.prompt, modelConsent: true, sessionId }),
+          Math.max(context.security.invocationTimeoutMs, 60_000),
+          "INVOCATION_TIMEOUT"
+        );
+        if (modelRequired && (!result.model || result.harnessStatus === "unconfigured")) {
+          return { error: true, status: 503, message: "DeepSeek 模型调用没有发生，请求被拒绝；没有回退到确定性路径。" };
+        }
+        return { error: false, data: projectAgentResponse(result) };
+      } catch (error) {
+        if (modelRequired) {
+          return {
+            error: true,
+            status: error?.code === "INVOCATION_TIMEOUT" ? 504 : 502,
+            message: "DeepSeek 模型调用失败：" + String(error?.message || error)
+          };
+        }
+        return {
+          error: false,
+          data: projectAgentResponse({
+            ok: false,
+            answer: error?.code === "INVOCATION_TIMEOUT"
+              ? "模型编排超时，没有返回回答。可以关掉模型编排后走确定性路径。"
+              : "模型编排失败：" + String(error?.message || error)
+          })
+        };
+      }
+    }
+    // 未同意模型：先走确定性意图路由，公开财务 / what-if / 回放 / 校准；未命中再回退 chat guidance。
+    let routed = null;
+    const contextCompany = sessionId ? context.finchContext.getCompany(sessionId) : null;
+    try {
+      routed = await withTimeout(
+        routeFinchIntent(parsed.prompt, {
+          draft: sessionId ? context.chatPipeline.getCaseDraft(sessionId) : null,
+          tools: context.riskTools,
+          research: context.research,
+          company: contextCompany
+        }),
+        Math.max(context.security.invocationTimeoutMs, 120_000),
+        "INVOCATION_TIMEOUT"
+      );
+    } catch (error) {
+      if (error?.code === "INVOCATION_TIMEOUT") {
+        return {
+          error: false,
+          data: projectChatResponse({
+            status: "tool-result",
+            answer: "这个研究请求超过了当前对话的超时预算，没有返回统计结果。请缩小范围，或改用研究契约异步执行。"
+          })
+        };
+      }
+      routed = null;
+    }
+    if (routed?.company && sessionId) context.finchContext.setCompany(sessionId, routed.company);
+    if (routed) return { error: false, data: projectChatResponse(routed) };
+    const chat = await withTimeout(
+      context.chatPipeline.buildChatPayload({ prompt: parsed.prompt, ...(sessionId ? { sessionId } : {}) }, requestId),
+      context.security.invocationTimeoutMs, "INVOCATION_TIMEOUT"
+    );
+    if (chat.status !== 200) {
+      return { error: true, status: chat.status, message: chat.body?.error?.message || "Request failed." };
+    }
+    return { error: false, data: projectChatResponse(chat.body) };
+  };
+  const key = idempotencyKey(req);
+  const result = key
+    ? await context.idempotency.execute("finch-chat-v1:" + key, finchRequestFingerprint(body), operation)
+    : { value: await operation(), replayed: false };
+  if (key) res.setHeader("Idempotency-Replayed", String(result.replayed));
+  const outcome = result.value;
+  if (outcome.error) {
+    return sendJson(res, outcome.status, { errorCode: "CHAT_FAILED", error: outcome.message }, requestId,
+      { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
+  }
+  const output = {
+    ok: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION,
+    requestId, timestamp: new Date().toISOString(), data: outcome.data
+  };
+  if (!validateFinchChatOutput(output).valid) {
+    return sendJson(res, 502, {
+      errorCode: "CHAT_OUTPUT_INVALID", error: "Finch chat response did not match its published schema."
+    }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
+  }
+  const text = JSON.stringify(output);
+  if (Buffer.byteLength(text) > FINCH_RESPONSE_MAX_BYTES) {
+    return sendJson(res, 502, {
+      errorCode: "RESPONSE_TOO_LARGE", error: "Finch chat response exceeds the contract size limit."
+    }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
+  }
+  res.writeHead(200, {
+    "Content-Type": "application/json; charset=utf-8", "Content-Length": Buffer.byteLength(text),
+    "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"
+  });
+  res.end(text);
+  return output;
 }
 
 async function serveAssessment(req, res, requestId, context, { publicApi = false } = {}) {
@@ -433,6 +657,20 @@ async function route(req, res, requestId, context = {}) {
   if (req.method === "GET" && url.pathname === "/fc/ai/v0.3/schema") {
     return sendJson(res, 200, INTAKE_SCHEMA_V03, requestId);
   }
+  if (req.method === "GET" && url.pathname === FINCH_CHAT_PAGE_PATH) {
+    // Finch composer 同构页：与 POST /api/v1/finch 同源，不经过代理。
+    try {
+      const html = readFileSync(FINCH_CHAT_HTML_PATH);
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"
+      });
+      res.end(html);
+      return null;
+    } catch {
+      return sendJson(res, 503, { ok: false, errorCode: "FINCH_CHAT_PAGE_NOT_INSTALLED", error: "Finch chat page is not installed." }, requestId, agentCanonical());
+    }
+  }
   if (req.method === "GET" && url.pathname === CHAT_PAGE_PATH) {
     // 独立对话页（第一公民人面入口）：文件缺失 → 503 指引挂载/设置 FC_CHAT_HTML。
     try {
@@ -473,6 +711,18 @@ async function route(req, res, requestId, context = {}) {
   if (req.method === "GET" && url.pathname === RESEARCH_PATH + "/schema") {
     return sendJson(res, 200, { invocationPath: RESEARCH_PATH, schemas: researchSchemas() },
       requestId, { ...agentCanonical(), schemaVersion: "flowcredit.research-schema/v1" });
+  }
+  if (req.method === "GET" && url.pathname === FINCH_CHAT_SCHEMA_PATH) {
+    return sendJson(res, 200, {
+      invocationPath: FINCH_CHAT_PATH, promptMaxChars: FINCH_CHAT_MAX_CHARS,
+      schemas: finchChatSchemas()
+    }, requestId, { ...agentCanonical(), schemaVersion: "flowcredit.finch-chat-schema/v1" });
+  }
+  if (req.method === "POST" && url.pathname === FINCH_CHAT_STREAM_PATH) {
+    return serveFinchChatStream(req, res, requestId, context);
+  }
+  if (req.method === "POST" && url.pathname === FINCH_CHAT_PATH) {
+    return serveFinchChat(req, res, requestId, context);
   }
   if (req.method === "GET" && url.pathname.startsWith(RESEARCH_PATH + "/")) {
     const id = url.pathname.slice((RESEARCH_PATH + "/").length);
@@ -568,6 +818,9 @@ export function createFlowCreditServer(options = {}) {
     assessmentRunner: options.assessmentRunner
   });
   const cases = createAssessmentCases({ directory: (options.env || process.env).FC_ASSESSMENT_CASE_DIR || null });
+  const finchContext = options.finchContext || createFinchContext({
+    ...(options.now ? { now: options.now } : {})
+  });
   const chatPipeline = createChatPipeline({
     cases, invocationTimeoutMs: security.invocationTimeoutMs,
     assess: (body, requestId) => assessmentService.assess(body, requestId)
@@ -605,10 +858,11 @@ export function createFlowCreditServer(options = {}) {
     ...(options.now ? { now: options.now } : {})
   });
   const riskClient = options.riskAgentClient || createRiskClient({ env: options.env || process.env });
+  const riskTools = createRiskToolRegistry({ connectors, secEdgar, filings, hkex, priceFeed, research, predictionLedger, computeGraph, governanceEvents });
   const riskAgent = options.riskAssistant || createRiskAssistant({
     cases,
     client: riskClient,
-    registry: createRiskToolRegistry({ connectors, secEdgar, filings, hkex, priceFeed, research, predictionLedger, computeGraph, governanceEvents }),
+    registry: riskTools,
     audit: options.riskAudit || createRiskAuditLogger(),
     deterministicChat: ({ prompt, sessionId, requestId, signal }) =>
       chatPipeline.buildChatPayload({ prompt, ...(sessionId ? { sessionId } : {}) }, requestId, { signal })
@@ -689,6 +943,7 @@ export function createFlowCreditServer(options = {}) {
 
   }
   const context = { security, idempotency, assessmentRunner: options.assessmentRunner, assessmentService, chatPipeline, riskAgent,
+    riskClient, riskTools, research, finchContext,
     studyBusinessQuestion: runBusinessResearch, researchHistory };
   const server = createServer(async (req, res) => {
     const requestId = `fc-${randomUUID().replaceAll("-", "").slice(0, 16)}`;

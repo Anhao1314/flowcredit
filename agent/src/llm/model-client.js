@@ -1,4 +1,4 @@
-import { createModelGateway, ModelGatewayError } from "../core/model-gateway.js";
+import { createModelGateway, ModelGatewayError } from "../../core/model-gateway.js";
 
 /** Credit compatibility adapter: plain JSON annotations, no domain tools. */
 export function createModelClient(options = {}) {

@@ -25,7 +25,7 @@ import { extractNaturalLanguageDraft } from "../src/nl-draft-v01.js";
 import { sanitizeExtractedDraftV03, validateDraftV03 } from "../src/intake-v03.js";
 import { computeRiskV021 } from "../src/risk-core-v021.js";
 import { buildChatPresentation } from "../src/chat-response-v02.js";
-import { extractJson } from "../src/harness.js";
+import { extractJson } from "../src/llm/annotation-brain.js";
 
 export const DATASET_VERSION = "fc-agent-eval/v1";
 export const ARTIFACT_VERSION = "fc-agent-eval-artifact/v1";
