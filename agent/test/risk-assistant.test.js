@@ -493,3 +493,11 @@ test("a stale case revision cannot overwrite a newer draft", () => {
   assert.equal(cases.save("concurrent", revision, { revenueUsd: 10, computeSpendUsd: 6 }), false);
   assert.equal(cases.get("concurrent").draft.computeSpendUsd, 8);
 });
+
+test("ordinary intake with an insufficient-information condition remains assessable", async () => {
+  const { assistant } = buildAssistant([]);
+  const prompt = "请评估 AI 推理服务商，月收入 10 万美元，算力支出 5.8 万美元。如果信息不足，请明确告诉我还缺哪些数据。";
+  const result = await assistant.askRisk({ prompt, modelConsent: false });
+  assert.ok(result.toolCalls.some(call => call.name === "assess_draft"));
+  assert.notEqual(result.code, "SCENARIO_NOT_DELIVERED");
+});

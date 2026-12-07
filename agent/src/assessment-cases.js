@@ -30,7 +30,7 @@ export function mergeCaseDraft(previous, supplied) {
 }
 
 export function isHypotheticalPrompt(prompt) {
-  return /如果|假如|假设|降到|升到|涨到|跌到|会怎样|会怎么样|what\s+if|what\s+happens\s+if|drop\s+to|rise\s+to|fall\s+to/i.test(prompt);
+  return /如果|假如|假设|降到|升到|涨到|跌到|会怎样|会怎么样|what\s+if|what\s+happens\s+if|drop\s+to|rise\s+to|fall\s+to/i.test(prompt.replace(/如果(?=(?:信息|资料|数据|证据)(?:不足|不全|缺失))/g, ""));
 }
 
 export function createAssessmentCases({ directory = null } = {}) {
