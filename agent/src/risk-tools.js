@@ -16,6 +16,7 @@ import { PRODUCT_VERSION_V03, INTAKE_SCHEMA_V03, sanitizeExtractedDraftV03, vali
 import { normalizeEvidenceV021 } from "./normalize-v021.js";
 import { computeRiskV021, computeCapitalStructure } from "./risk-core-v021.js";
 import { extractNaturalLanguageDraft } from "./nl-draft-v01.js";
+import { mergeCaseDraft } from "./assessment-cases.js";
 import { summarizeEvidenceStatus } from "./evidence-status.js";
 import { buildMonthlyDraftFromCsv } from "./connectors/csv.js";
 import { buildEvidencePack } from "./connectors/evidence-pack.js";
@@ -83,11 +84,9 @@ function assessDraftPure(draft, { connectors }) {
  *   nowMs       CSV attestation 时间注入（确定性测试可固定）
  */
 /** SEC facts → 月度口径 draft 片段（仅供资本结构层；不补 token/GPU/回款/客户数据）。 */
-function latestFact(facts, field, periodEnd = null) {
-  const all = (facts || []).filter(fact => fact.field === field);
-  const pool = periodEnd ? all.filter(fact => fact.periodEnd === periodEnd) : [];
-  const use = pool.length ? pool : all;
-  return use.slice().sort((a, b) => String(b.periodEnd).localeCompare(String(a.periodEnd)) || String(b.filed || "").localeCompare(String(a.filed || "")))[0] || null;
+function latestFact(facts, field) {
+  return (facts || []).filter(fact => fact.field === field)
+    .sort((a, b) => String(b.periodEnd).localeCompare(String(a.periodEnd)) || String(b.filed || "").localeCompare(String(a.filed || "")))[0] || null;
 }
 
 function publicDraftFromLookup(lookup) {
@@ -103,15 +102,13 @@ function publicDraftFromLookup(lookup) {
     periodEnd,
     revenueUsd: Math.round(revenue.value / months)
   };
-  const gross = latestFact(lookup.facts, "grossProfitUsd", revenue.periodEnd);
-  const cost = latestFact(lookup.facts, "costOfRevenueUsd", revenue.periodEnd);
-  if (gross) draft.computeSpendUsd = Math.round((revenue.value - gross.value) / months);
-  else if (cost) draft.computeSpendUsd = Math.round(cost.value / months);
-  const debt = latestFact(lookup.facts, "debtUsd", revenue.periodEnd);
-  const cash = latestFact(lookup.facts, "cashUsd", revenue.periodEnd);
-  const interest = latestFact(lookup.facts, "interestExpenseUsd", revenue.periodEnd);
-  const operating = latestFact(lookup.facts, "operatingIncomeUsd", revenue.periodEnd);
-  const equity = latestFact(lookup.facts, "equityUsd", revenue.periodEnd);
+  const samePeriod = lookup.facts.filter(fact => fact.periodEnd === revenue.periodEnd &&
+    fact.form === revenue.form);
+  const debt = latestFact(samePeriod, "debtUsd");
+  const cash = latestFact(samePeriod, "cashUsd");
+  const interest = latestFact(samePeriod, "interestExpenseUsd");
+  const operating = latestFact(samePeriod, "operatingIncomeUsd");
+  const equity = latestFact(samePeriod, "equityUsd");
   if (debt) draft.totalDebtUsd = debt.value;
   if (cash) draft.cashAndCashEquivalentsUsd = cash.value;
   if (interest) draft.interestExpenseUsd = Math.round(interest.value / months);
@@ -123,7 +120,7 @@ function publicDraftFromLookup(lookup) {
       months,
       basis: `${revenue.form} ${revenue.periodEnd}`,
       monthlyRevenue: draft.revenueUsd,
-      computeSpendSource: gross ? "revenue − gross profit" : cost ? "cost of revenue" : "not available",
+      computeSpendSource: "not available",
       sources: lookup.sources
     }
   };
@@ -302,9 +299,7 @@ export function createRiskToolRegistry({ connectors, secEdgar = null, filings = 
         const warnings = [...extraction.warnings];
         // 会话草稿续传（agent 循环）：上一轮已评估字段作为基座，本轮文本字段覆盖。
         // carryDraft 由服务端注入（会话存储），模型无权构造或改写。
-        const merged = args.carryDraft && typeof args.carryDraft === "object" && !Array.isArray(args.carryDraft)
-          ? { ...args.carryDraft, ...extraction.draft }
-          : extraction.draft;
+        const merged = mergeCaseDraft(args.carryDraft, extraction.draft);
         const outcome = assessDraftPure(merged, { connectors });
         if (!outcome.ok) {
           return {
@@ -353,7 +348,11 @@ export function createRiskToolRegistry({ connectors, secEdgar = null, filings = 
           const lookup = await secEdgar.lookupPublicCompany({ query: args.query.trim() });
           const built = publicDraftFromLookup(lookup);
           if (!built) return { ok: false, code: "SEC_REVENUE_NOT_FOUND", message: "SEC facts did not contain a revenue concept" };
-          const capital = computeCapitalStructure(built.draft);
+          // Without reported operating income this overlay cannot calculate interest coverage.
+          const capital = computeCapitalStructure({
+            ...built.draft,
+            interestExpenseUsd: built.draft.operatingIncomeUsd == null ? undefined : built.draft.interestExpenseUsd
+          });
           const validation = validateDraftV03({ ...built.draft });
           return {
             ok: true,

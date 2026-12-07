@@ -1,0 +1,48 @@
+{
+  "company": "Synthetic Inference",
+  "period": "2026-09-30",
+  "question": "收入增长有没有转化成回款？",
+  "modelConsent": false,
+  "operatingData": {
+    "currency": "USD",
+    "periodEnd": "2026-09-30",
+    "previousPeriodEnd": "2026-08-31",
+    "revenue": [
+      {
+        "customer": "A",
+        "unit": "GPU-hour",
+        "previousQuantity": 10,
+        "currentQuantity": 15,
+        "previousUnitPriceCents": 100,
+        "currentUnitPriceCents": 120
+      }
+    ],
+    "collections": {
+      "asOf": "2026-09-30",
+      "invoices": [
+        {
+          "id": "i1",
+          "customer": "A",
+          "issuedOn": "2026-09-01",
+          "dueOn": "2026-09-20",
+          "amountCents": 1000
+        }
+      ],
+      "payments": [
+        {
+          "invoiceId": "i1",
+          "receivedOn": "2026-09-24",
+          "amountCents": 400
+        }
+      ]
+    },
+    "capacity": {
+      "capacityHours": 100,
+      "committedPaymentCents": 5000,
+      "sellingPricePerHourCents": 120,
+      "variableCostPerHourCents": 20,
+      "signedDemandHours": 35,
+      "paymentDueOn": "2026-10-05"
+    }
+  }
+}

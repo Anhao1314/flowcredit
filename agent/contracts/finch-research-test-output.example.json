@@ -1,0 +1,117 @@
+{
+  "ok": true,
+  "apiVersion": "flowcredit.api/v1.1",
+  "schemaVersion": "flowcredit.business-research/v0.1",
+  "requestId": "fc-0000000000000000",
+  "timestamp": "2026-12-07T00:00:00Z",
+  "data": {
+    "company": "Synthetic Inference",
+    "period": "2026-09-30",
+    "question": "收入增长有没有转化成回款？",
+    "status": "partial-analysis",
+    "answer": "**当前判断**\n已按提交的经营记录完成下列计算。记录归属与覆盖范围仍需核对，账单回款也只覆盖本次提交的账单。\n\n**可用证据**\n暂无匹配的公开事实。\n\n**可计费收入**（2026-08-31 → 2026-09-30）变化 USD 8.00，其中同客户同单位的用量贡献 USD 5.00、单价贡献 USD 3.00、新增或流失客户与计价组合贡献 USD 0.00。\n\n**到期账单回款** 截至 2026-09-30，到期本金 USD 10.00，对应已收 USD 4.00，超过到期日的未收 USD 6.00，当日到期的未收 USD 0.00，未到期的未收 USD 0.00。\n\n**算力采购承诺** 已签需求 35 小时，付款日 2026-10-05，可交付的已签需求 35 小时。按提交的价格与变动成本，该情景净贡献为 −USD 15.00。覆盖固定承诺需要 50 小时。\n\n**经营解释与待验证条件**\n- 部分收入对应的账单尚未到期（现有材料削弱）提交账单截至截止日的未到期未收余额为 0 美分。\n- 到期后未收形成资金占用（现有材料支持）提交账单截至截止日的逾期未收余额为 600 美分。\n- 算力采购预付款占用现金（待验证）产能及贡献测算描述采购成本和需求覆盖，实际付款时点及金额仍待核对。\n\n**会改变判断的材料**\n对应期间 GPU 合同的预付或保底付款条款、到期日和实际银行支出。",
+    "assessment": "已按提交的经营记录完成下列计算。记录归属与覆盖范围仍需核对，账单回款也只覆盖本次提交的账单。",
+    "evidence": [],
+    "operatingLedgers": {
+      "currency": "USD",
+      "periodEnd": "2026-09-30",
+      "basis": "submitted-operating-data",
+      "previousPeriodEnd": "2026-08-31",
+      "revenue": {
+        "previousRevenueCents": 1000,
+        "currentRevenueCents": 1800,
+        "changeCents": 800,
+        "volumeEffectCents": 500,
+        "priceEffectCents": 300,
+        "customerMixEffectCents": 0,
+        "rows": [
+          {
+            "customer": "A",
+            "unit": "GPU-hour",
+            "previousQuantity": 10,
+            "currentQuantity": 15,
+            "previousUnitPriceCents": 100,
+            "currentUnitPriceCents": 120,
+            "previousRevenueCents": 1000,
+            "currentRevenueCents": 1800,
+            "changeCents": 800,
+            "volumeEffectCents": 500,
+            "priceEffectCents": 300,
+            "customerMixEffectCents": 0
+          }
+        ]
+      },
+      "collections": {
+        "asOf": "2026-09-30",
+        "dueInvoiceCents": 1000,
+        "collectedOnDueInvoicesCents": 400,
+        "overdueCents": 600,
+        "unmaturedCents": 0,
+        "totalCollectedCents": 400,
+        "currentDueCents": 0,
+        "rows": [
+          {
+            "id": "i1",
+            "customer": "A",
+            "issuedOn": "2026-09-01",
+            "dueOn": "2026-09-20",
+            "amountCents": 1000,
+            "receivedCents": 400,
+            "outstandingCents": 600,
+            "status": "overdue"
+          }
+        ]
+      },
+      "capacity": {
+        "capacityHours": 100,
+        "committedPaymentCents": 5000,
+        "sellingPricePerHourCents": 120,
+        "variableCostPerHourCents": 20,
+        "signedDemandHours": 35,
+        "paymentDueOn": "2026-10-05",
+        "contributionPerHourCents": 100,
+        "breakEvenHours": 50,
+        "breakEvenFeasible": true,
+        "deliverableSignedDemandHours": 35,
+        "signedDemandShortfallHours": 0,
+        "signedDemandUtilizationRatio": {
+          "numerator": 35,
+          "denominator": 100
+        },
+        "signedDemandContributionCents": 3500,
+        "signedDemandNetCents": -1500,
+        "maxCapacityNetCents": 5000
+      }
+    },
+    "hypotheses": [
+      {
+        "id": "unmatured-invoices",
+        "label": "部分收入对应的账单尚未到期",
+        "status": "weakened",
+        "reason": "提交账单截至截止日的未到期未收余额为 0 美分。",
+        "nextEvidence": "本期和一个可比期间的账单到期日、实际回款及收入确认范围。"
+      },
+      {
+        "id": "overdue-invoices",
+        "label": "到期后未收形成资金占用",
+        "status": "supported",
+        "reason": "提交账单截至截止日的逾期未收余额为 600 美分。",
+        "nextEvidence": "同口径已到期账单在两个期间的回款明细，用于区分余额增长和回款速度下降。"
+      },
+      {
+        "id": "capacity-prepayment",
+        "label": "算力采购预付款占用现金",
+        "status": "unknown",
+        "reason": "产能及贡献测算描述采购成本和需求覆盖，实际付款时点及金额仍待核对。",
+        "nextEvidence": "对应期间 GPU 合同的预付或保底付款条款、到期日和实际银行支出。"
+      }
+    ],
+    "nextEvidence": {
+      "id": "capacity-prepayment",
+      "request": "对应期间 GPU 合同的预付或保底付款条款、到期日和实际银行支出。",
+      "selectedBy": "deterministic"
+    },
+    "alternativeExplanation": "现金变化可能来自新账单尚未到期、到期后收款变慢，或算力采购预付款。现有材料需要区分这几种解释。",
+    "decisionChangingFact": "对应期间 GPU 合同的预付或保底付款条款、到期日和实际银行支出。"
+  }
+}

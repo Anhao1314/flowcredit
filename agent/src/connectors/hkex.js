@@ -162,13 +162,18 @@ export function createHkexConnector({ transport, userAgent, timeoutMs = 15_000, 
     };
   }
 
-  /** 文档下载：sha256 + 字节数（不解析内容）。 */
-  async function fetchDocument({ fileLink } = {}) {
+  async function loadDocument({ fileLink } = {}) {
     if (!fileLink) throw hkexError("DOC_LINK_REQUIRED", "fileLink is required");
     const url = fileLink.startsWith("http") ? fileLink : HKEX_BASE + fileLink;
-    if (!isAllowedHkexUrl(url)) throw hkexError("HKEX_HOST_NOT_ALLOWED", "URL is outside the HKEX allowlist");
     const bytes = await fetchBytes(url);
-    return { ok: true, url, sha256: sha256Of(bytes), bytes: bytes.length, retrievedAt: new Date(now()).toISOString(), note: "PDF 已存档（哈希可审计）；内容文本提取是独立工程项，本连接器不解析。" };
+    const metadata = { ok: true, url, sha256: sha256Of(bytes), bytes: bytes.length, retrievedAt: new Date(now()).toISOString() };
+    return { bytes, metadata };
+  }
+
+  /** 文档下载：sha256 + 字节数（不解析内容）。 */
+  async function fetchDocument(options) {
+    const { metadata } = await loadDocument(options);
+    return { ...metadata, note: "已取得 PDF 字节与摘要；下载操作不解析文本。" };
   }
 
   /**
@@ -177,11 +182,10 @@ export function createHkexConnector({ transport, userAgent, timeoutMs = 15_000, 
    * 中文不可提取——stats.cjkChars=0 时调用方必须如实声明"数字不可用"。
    */
   async function extractDocumentText({ fileLink } = {}) {
-    const downloaded = await fetchDocument({ fileLink });
+    const { bytes, metadata: downloaded } = await loadDocument({ fileLink });
     let extraction;
     try {
-      const buf = Buffer.from(await (await fetch(downloaded.url, { headers: { "User-Agent": agentHeader } })).arrayBuffer());
-      extraction = await extractPdfText(buf);
+      extraction = await extractPdfText(bytes);
     } catch (error) {
       return { ...downloaded, extraction: { ok: false, code: error.code || "PDF_EXTRACT_FAILED", message: String(error.message || error) } };
     }

@@ -131,7 +131,11 @@ header{display:flex;align-items:center;gap:10px;padding:14px 24px;border-bottom:
 @keyframes avatar-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .msg-row{display:flex;gap:9px;align-items:flex-start;width:100%}
 .msg-row .msg{max-width:78%;min-width:0}
-body.has-messages .quick-chips{display:none}
+body.has-messages #chips{display:none}
+#research-form label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+#research-form .research-data{font-size:12px;width:100%;color:var(--text)}
+#research-form textarea{width:100%;box-sizing:border-box;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font:inherit}
+#research-form input{font:inherit;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);max-width:100%}
 /* Markdown 渲染（答案专用；用户消息仍按纯文本） */
 .md{white-space:normal}
 .md p{margin:0 0 8px}
@@ -199,32 +203,44 @@ const html = `<!doctype html>
 <body>
 <header>
   <div class="brand"><span id="brand-avatar"></span>FlowCredit</div>
-  <div class="brand-sub">Business Risk Intelligence · 评估 AI 推理 / GPU 算力运营商</div>
+  <div class="brand-sub">AI 算力经营研究</div>
   <span class="mode-label" id="mode-label">确定性模式 · 无模型调用</span>
 </header>
 <div class="thread" id="thread">
   <div class="empty" id="empty">
     <div class="wordmark"><span id="empty-avatar"></span>FlowCredit<span class="dot"></span></div>
-    <div class="wordmark-sub">评估一家 AI 推理 / GPU 算力运营商的交易对手风险</div>
+    <div class="wordmark-sub">从一家公司的一个经营问题开始</div>
   </div>
 </div>
+<form id="research-form" class="quick-chips">
+  <label>公司 <input name="company" required maxlength="120" placeholder="CoreWeave"></label>
+  <label>报告期末 <input name="period" type="date" required title="报告期末"></label>
+  <label>经营问题 <input name="question" required maxlength="2000" placeholder="收入增长了，现金为何更紧？"></label>
+  <details class="research-data"><summary>附上经营账簿（JSON）</summary>
+    <textarea name="operatingData" rows="4" maxlength="40000" aria-label="经营账簿 JSON" placeholder="粘贴 USD 分口径的经营账簿 JSON"></textarea>
+  </details>
+  <label title="向模型发送问题和候选补证项，原始账簿不发送"><input name="modelConsent" type="checkbox"> 允许模型选择下一项补证</label>
+  <span id="research-status" role="status"></span>
+  <button class="quick-chip" type="button" id="research-resume">载入上次研究</button>
+  <button class="quick-chip" type="button" id="research-new">新建研究</button>
+  <button class="quick-chip" type="submit">提交本期材料</button>
+</form>
 <div class="quick-chips" id="chips">
-  <button class="quick-chip" data-fq="Anthropic 算力承诺">Anthropic 算力承诺</button>
-  <button class="quick-chip" data-fq="示例运营商评估">示例运营商评估</button>
-  <button class="quick-chip" data-fq="NVIDIA 公开财务">NVIDIA 公开财务</button>
+  <button class="quick-chip" type="button" data-company="CoreWeave" data-question="收入增长有没有转化成经营现金流？">收入与现金流</button>
+  <button class="quick-chip" type="button" data-company="CoreWeave" data-question="新增算力承诺会给现金流带来什么压力？">算力承诺与现金压力</button>
 </div>
 <div class="composer-wrap">
   <div class="composer">
-    <textarea id="input" rows="2" placeholder="描述你的 AI 推理 / GPU 算力业务，或直接粘贴 JSON…"></textarea>
+    <textarea id="input" rows="2" placeholder="信用风险评估：描述业务或粘贴结构化数据…"></textarea>
     <div class="composer-row">
-      <label class="consent-pill" title="开启后由模型编排工具与解释；所有数字仍由确定性引擎产出"><input type="checkbox" id="consent"> Agent 编排</label>
+      <label class="consent-pill" title="仅用于下面的信用评估输入。经营研究从上方表单发起。"><input type="checkbox" id="consent"> 信用评估使用 Agent</label>
       <span class="model-label" id="consent-label">确定性模式 · 无模型调用</span>
       <button id="send" class="send-circle" disabled title="发送">↑</button>
     </div>
   </div>
 </div>
 <div class="hint">
-  Enter 发送 · Shift+Enter 换行 · 对话与草稿仅保存在本机浏览器
+  Enter 发送 · Shift+Enter 换行 · 聊天记录保存在本机浏览器
   <button class="finch-reset" id="reset" type="button">清空会话</button>
 </div>
 <script>
@@ -238,6 +254,47 @@ const html = `<!doctype html>
   var consent = document.getElementById("consent");
   var consentLabel = document.getElementById("consent-label");
   var modeLabel = document.getElementById("mode-label");
+  var researchIdentity = null;
+  try { researchIdentity = JSON.parse(localStorage.getItem("fc.research.identity.v1") || "null"); } catch {}
+  var researchStatus = document.getElementById("research-status");
+  function saveResearchIdentity(value) {
+    researchIdentity = value;
+    try {
+      if (value) localStorage.setItem("fc.research.identity.v1", JSON.stringify(value));
+      else localStorage.removeItem("fc.research.identity.v1");
+    } catch {}
+    researchStatus.textContent = value ? "研究版本 " + value.revision : "新研究";
+  }
+  function researchResult(data) {
+    if (data.researchId) saveResearchIdentity({ id: data.researchId, revision: data.revision });
+  }
+  document.getElementById("research-new").addEventListener("click", function() {
+    if (busy) return;
+    saveResearchIdentity(null);
+    document.getElementById("research-form").reset();
+  });
+  document.getElementById("research-resume").addEventListener("click", async function() {
+    if (busy || !researchIdentity) return;
+    busy = true;
+    updateSend();
+    try {
+      var response = await fetch("/api/v1/research/" + encodeURIComponent(researchIdentity.id));
+      var envelope = await response.json();
+      if (!response.ok) throw new Error(envelope.error && envelope.error.message || "历史记录无法载入");
+      var data = envelope.data || envelope;
+      var last = data.history[data.history.length - 1];
+      var form = document.getElementById("research-form");
+      form.elements.company.value = last.company;
+      form.elements.question.value = last.question;
+      form.elements.period.value = last.period;
+      form.elements.operatingData.value = "";
+      saveResearchIdentity({ id: researchIdentity.id, revision: data.revision });
+      append({ role: "assistant", text: "已载入上次研究的判断与待验证条件。请提交完整的本期账簿。\\n\\n" + last.answer });
+    } catch (error) {
+      append({ role: "assistant", text: error.message });
+    } finally { finishTurn(); }
+  });
+  saveResearchIdentity(researchIdentity);
   var STORE = "fc.chat.v1";
   var SESSION = "fc.chat.session.v1";
   var CONSENT = "fc.chat.consent.v1";
@@ -279,7 +336,12 @@ const html = `<!doctype html>
 
   function newSessionId() {
     if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return "chat-" + crypto.randomUUID();
-    return "chat-" + Date.now();
+    if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+      return "chat-" + Array.from(crypto.getRandomValues(new Uint8Array(16)), function(byte) {
+        return byte.toString(16).padStart(2, "0");
+      }).join("");
+    }
+    return null;
   }
   try {
     if (demoMode) {
@@ -290,7 +352,7 @@ const html = `<!doctype html>
     if (!Array.isArray(messages)) messages = [];
     if (demoMode) messages = [];
     sessionId = demoMode ? newSessionId() : (localStorage.getItem(SESSION) || newSessionId());
-    if (!localStorage.getItem(SESSION) || demoMode) localStorage.setItem(SESSION, sessionId);
+    if (sessionId && (!localStorage.getItem(SESSION) || demoMode)) localStorage.setItem(SESSION, sessionId);
   } catch (e) { messages = []; sessionId = newSessionId(); }
   if (demoMode) document.body.setAttribute("data-demo", "1");
 
@@ -330,6 +392,13 @@ const html = `<!doctype html>
     out.push([ms + " ms", ""]);
     return out;
   }
+  function showAssessmentTask(diag, data) {
+    var states = { "waiting-for-evidence": ["评估待补资料", "badge-warn"], completed: ["评估已完成", "badge-good"],
+      failed: ["评估未完成", "badge-bad"], cancelled: ["评估已中止", "badge-warn"] };
+    var state = data.assessmentTask && states[data.assessmentTask.status];
+    if (state) diag.unshift(state);
+    return diag;
+  }
   function agentDiag(data, ms) {
     var out = [
       ["agent " + (data.steps ?? 0) + "步/" + (data.toolCalls || []).length + "工具", data.harnessStatus === "ok" ? "badge-good" : "badge-warn"],
@@ -339,7 +408,7 @@ const html = `<!doctype html>
     if (data.truncated) out.push(["truncated", "badge-warn"]);
     if (data.status) out.push(["status " + data.status, data.status === "insufficient-evidence" ? "badge-warn" : ""]);
     out.push([ms + " ms", ""]);
-    return out;
+    return showAssessmentTask(out, data);
   }
   function escapeHtml(value) {
     return String(value == null ? "" : value)
@@ -1288,6 +1357,56 @@ const html = `<!doctype html>
     updateSend();
     send();
   }
+  document.getElementById("research-form").addEventListener("submit", async function(event) {
+    event.preventDefault();
+    if (busy) return;
+    var form = event.currentTarget;
+    var payload = Object.fromEntries(new FormData(form));
+    for (var key of Object.keys(payload)) payload[key] = payload[key].trim();
+    payload.modelConsent = payload.modelConsent === "on";
+    if (!payload.company || !payload.period || !payload.question) return;
+    try {
+      if (payload.operatingData) payload.operatingData = JSON.parse(payload.operatingData);
+      else delete payload.operatingData;
+    } catch {
+      append({ role: "assistant", text: "经营账簿 JSON 格式有误，请更正后重试。" });
+      return;
+    }
+    if (!researchIdentity) {
+      if (typeof crypto.randomUUID !== "function") {
+        append({ role: "assistant", text: "当前浏览器无法创建研究标识，请使用支持安全随机标识的浏览器。" });
+        return;
+      }
+      saveResearchIdentity({ id: crypto.randomUUID(), revision: 0 });
+    }
+    payload.researchId = researchIdentity.id;
+    payload.expectedRevision = researchIdentity.revision;
+    busy = true;
+    updateSend();
+    append({ role: "user", text: payload.company + " · " + payload.period + "\\n\\n" + payload.question });
+    try {
+      var response = await fetch("/api/v1/research", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      var body = await response.json();
+      var data = body.data || body;
+      if (!response.ok) {
+        var details = body.error && Array.isArray(body.error.details) ? body.error.details : [];
+        var detailText = details.map(function(detail) { return detail.path + " " + detail.message; }).join(" · ");
+        throw new Error(detailText || (body.error && body.error.message) || "HTTP " + response.status);
+      }
+      if (!data.answer) throw new Error("本次研究未返回交付物");
+      researchResult(data);
+      var sources = Array.from(new Set((data.evidence || []).map(function(fact) { return fact.sourceUrl; })
+        .filter(function(url) { return typeof url === "string" && url.startsWith("https://data.sec.gov/"); })));
+      var citations = sources.map(function(url, index) { return "[SEC 申报数据 " + (index + 1) + "](" + url + ")"; });
+      append({ role: "assistant", text: data.answer + (citations.length ? "\\n\\n资料来源：" + citations.join(" · ") : "") });
+    } catch (error) {
+      append({ role: "assistant", text: "研究未完成：" + error.message });
+    } finally {
+      finishTurn();
+    }
+  });
   function send() {
     var prompt = input.value.trim();
     if (!prompt || busy) return;
@@ -1323,7 +1442,7 @@ const html = `<!doctype html>
         answer = data && (data.answer || data.message)
           ? (data.answer || data.message)
           : (body && body.error ? "ERROR " + (body.error.code || "UNKNOWN") + ": " + (body.error.message || "") : "（无 answer 字段，HTTP " + result.status + "）");
-        diag = data ? diagnostic(data, Date.now() - started) : [["HTTP " + result.status, "badge-bad"]];
+        diag = data ? showAssessmentTask(diagnostic(data, Date.now() - started), data) : [["HTTP " + result.status, "badge-bad"]];
         if (data && data.sessionId) sessionId = data.sessionId;
       }
       append({ role: "assistant", text: answer, diag: diag });
@@ -1339,24 +1458,13 @@ const html = `<!doctype html>
     persist();
   }
 
-  var samples = {
-    "示例运营商评估": "公司名称：Acme Inference（示例）。这是一家示例公司（非真实主体）。我们是一家 AI 推理服务商，评估周期 2026-08-01 到 2026-08-31，主卡 H100。近六个月：3月 token 72M、有效率 92%、收入 94000 美元、支出 55000 美元；4月 75M、93%、96000、56000；5月 77M、93%、97000、56500；6月 79M、94%、99000、57500；7月 81M、94%、101000、59000；8月 80M、94%、100000、58000。本月输入 token 64M、输出 16M、有效率 94%。GPU 4200 小时。月收入 100000 美元，算力支出 58000 美元。回款率 96%，30 天逾期 2%，付费客户 168 家，前五大占 36%。经营 720 天，数据覆盖率 100%。申报序列 R 是 64,65,63,67,68,66,70,71；可信序列 C 是 62,63,62,65,66,65,68,69。",
-    "官方模板": "请帮我评估一家 AI 推理服务商的交易对手风险。这家公司主要使用 H100 GPU，最近一个月 GPU 使用量约 4200 小时，月收入约 10 万美元，算力支出约 5.8 万美元。历史还款率约 96%，30 天以上逾期率约 2%，目前有 168 个付费客户，前 5 大客户贡献约 36% 的收入。请根据这些信息给出风险评估，如果信息不足，请明确告诉我还缺哪些数据，不要自行编造",
-    "纯 JSON 字段": '{"taskType":"inference","gpuModel":"h100-equivalent","periodStart":"2026-08-01","periodEnd":"2026-08-31","inputTokensM":64,"outputTokensM":16,"validRatePct":94,"gpuHours":4200,"revenueUsd":100000,"computeSpendUsd":58000,"repaymentRatePct":96,"overdue30Pct":2,"payingCustomers":168,"top5ConcentrationPct":36,"operatingHistoryDays":720,"dataCoveragePct":100,"monthlySeries":[{"period":"2026-03","rawTokensM":72,"validRatePct":92,"revenueUsd":94000,"computeSpendUsd":55000},{"period":"2026-04","rawTokensM":75,"validRatePct":93,"revenueUsd":96000,"computeSpendUsd":56000},{"period":"2026-05","rawTokensM":77,"validRatePct":93,"revenueUsd":97000,"computeSpendUsd":56500},{"period":"2026-06","rawTokensM":79,"validRatePct":94,"revenueUsd":99000,"computeSpendUsd":57500},{"period":"2026-07","rawTokensM":81,"validRatePct":94,"revenueUsd":101000,"computeSpendUsd":59000},{"period":"2026-08","rawTokensM":80,"validRatePct":94,"revenueUsd":100000,"computeSpendUsd":58000}],"R":[64,65,63,67,68,66,70,71],"C":[62,63,62,65,66,65,68,69]}',
-    "问候": "你好，你能做什么？",
-    "Anthropic 算力承诺": "查一下 Anthropic 的公开算力承诺和流动性：总承诺、12 个月内到期、流动性、保守覆盖度分别是多少？这些数字意味着什么？",
-    "NVIDIA 公开财务": "查一下 NVIDIA 的公开财务：收入、毛利、经营利润、现金和债务，并说明这些数据能支持什么、不能支持什么。",
-    "查一家上市算力公司": "查一下 CoreWeave 的公开财务：收入、毛利、经营利润、现金和债务，并说明这些数据能支持什么、不能支持什么。",
-    "算力体系的接缝风险": "用算力知识图谱解释：需求断裂和资本到期墙这两个接缝风险分别是什么？它们怎么传导到算力运营商的偿债能力？",
-    "Arweave 范围外": "Arweave 过去 30 天存储收入 1,200,000 美元，付费用户 4,800 个，协议收入环比增长 12%"
-  };
   chips.addEventListener("click", function(event) {
-    var btn = event.target.closest("button[data-fq]");
-    if (!btn) return;
-    var key = btn.getAttribute("data-fq");
-    input.value = samples[key] || key;
-    input.focus();
-    updateSend();
+    var button = event.target.closest("button[data-company]");
+    if (!button) return;
+    var form = document.getElementById("research-form");
+    form.elements.company.value = button.dataset.company;
+    form.elements.question.value = button.dataset.question;
+    form.elements.period.focus();
   });
   input.addEventListener("input", updateSend);
   input.addEventListener("keydown", function(event) {
@@ -1383,6 +1491,8 @@ const html = `<!doctype html>
     if (busy) stopStream(); else send();
   });
   reset.addEventListener("click", function() {
+    document.getElementById("research-form").reset();
+    saveResearchIdentity(null);
     messages = [];
     sessionId = newSessionId();
     // 只移除消息节点，保留空状态元素（原实现清空 innerHTML 会把 #empty 一起删掉）

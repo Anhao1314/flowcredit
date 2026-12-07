@@ -167,7 +167,8 @@ test("assess_public_company builds a monthly-equivalent draft and computes the c
   const result = await registry.get("assess_public_company").execute({ query: "CRWV" });
   assert.equal(result.ok, true);
   assert.equal(result.draft.revenueUsd, Math.round(3600000000 / 3));
-  assert.equal(result.draft.computeSpendUsd, Math.round((3600000000 - 2478000000) / 3));
+  assert.equal(result.draft.computeSpendUsd, undefined);
+  assert.ok(result.missingInputs.includes("computeSpendUsd"));
   assert.equal(result.draft.interestExpenseUsd, 40000000);
   assert.equal(result.draft.totalDebtUsd, 47505000000);
   assert.equal(result.draft.cashAndCashEquivalentsUsd, 4122000000);
@@ -179,4 +180,23 @@ test("assess_public_company builds a monthly-equivalent draft and computes the c
   assert.ok(result.missingInputs.includes("gpuHours"));
   assert.equal(result.facts.some(fact => fact.field === "interestExpenseUsd"), true);
   assert.equal(result.facts.some(fact => fact.field === "equityUsd"), true);
+});
+
+test("assess_public_company excludes mismatched forms and periods from the capital overlay", async () => {
+  const connectors = createConnectorRegistry([createCsvConnector()]);
+  const facts = [
+    { field: "revenueUsd", value: 300, periodEnd: "2026-09-30", form: "10-Q" },
+    { field: "grossProfitUsd", value: 100, periodEnd: "2026-09-30", form: "10-Q" },
+    { field: "cashUsd", value: 50, periodEnd: "2026-09-30", form: "10-Q" },
+    { field: "debtUsd", value: 900, periodEnd: "2026-06-30", form: "10-Q" },
+    { field: "debtUsd", value: 800, periodEnd: "2026-09-30", form: "10-K" }
+  ];
+  const secEdgar = { lookupPublicCompany: async () => ({ company: { name: "Example" }, facts }) };
+  const registry = createRiskToolRegistry({ connectors, secEdgar });
+  const result = await registry.get("assess_public_company").execute({ query: "example" });
+  assert.equal(result.ok, true);
+  assert.equal(result.draft.cashAndCashEquivalentsUsd, 50);
+  assert.equal(result.draft.totalDebtUsd, undefined);
+  assert.equal(result.draft.computeSpendUsd, undefined);
+  assert.equal(result.capitalStructure, null);
 });

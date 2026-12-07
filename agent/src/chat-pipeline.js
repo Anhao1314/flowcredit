@@ -9,10 +9,23 @@
 import { PRODUCT_VERSION_V03, INTAKE_SCHEMA_V03, sanitizeExtractedDraftV03 } from "./intake-v03.js";
 import { NL_DRAFT_PARSER_VERSION, NL_DRAFT_FIELDS, extractNaturalLanguageDraft } from "./nl-draft-v01.js";
 import { buildChatPresentation, buildChatUserMessage, buildChatUserMessageEnglish } from "./chat-response-v02.js";
+import { buildEvidencePack } from "./connectors/evidence-pack.js";
+import { assessmentTask, createAssessmentCases, isHypotheticalPrompt, mergeCaseDraft } from "./assessment-cases.js";
 import { withTimeout } from "./assessment-service.js";
 
 const CHAT_REQUEST_FIELDS = Object.freeze(["prompt", "sessionId"]);
 const CHAT_PROMPT_MAX_CHARS = INTAKE_SCHEMA_V03.maxTextLength;
+
+export function evidencePackText(prompt) {
+  const trimmed = prompt.trim();
+  const fenced = /```(?:json)?\s*([\s\S]*?)\s*```/i.exec(trimmed);
+  const candidate = fenced ? fenced[1] : trimmed;
+  return candidate.startsWith("{") && /"version"\s*:\s*"evidence-pack\//.test(candidate) ? candidate : null;
+}
+
+export function isAssessmentResume(prompt) {
+  return /^(?:继续评估|恢复评估|resume assessment|continue assessment)[。.!！]?$/i.test(prompt.trim());
+}
 
 export function validateChatRequest(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -131,17 +144,64 @@ function buildChatGuidance(prompt, extraction) {
 
 /**
  * deps:
- *   sessions            SessionStore（chat:${sessionId} 草稿续传 + v03 会话由 assess 服务写）
+ *   cases               Shared draft store for the deterministic and model-enabled entry points
  *   assess              assessmentService.assess(body, requestId)
  *   invocationTimeoutMs 调用超时预算
  */
-export function createChatPipeline({ sessions, assess, invocationTimeoutMs }) {
-  async function buildChatPayload(body, requestId) {
+export function createChatPipeline({ cases = createAssessmentCases(), assess, invocationTimeoutMs }) {
+  async function buildChatPayload(body, requestId, { signal } = {}) {
     const request = validateChatRequest(body);
     if (!request.valid) {
       return { status: 400, body: { errorCode: "INVALID_INPUT", error: "Request does not match the FlowCredit chat input schema.", errorDetails: request.errors } };
     }
-    const extraction = extractNaturalLanguageDraft(request.prompt);
+    signal?.throwIfAborted();
+    const current = cases.get(request.sessionId);
+    const resume = isAssessmentResume(request.prompt);
+    if (resume && !current) {
+      return { status: 200, body: {
+        status: "no-assessment", answer: "没有找到可恢复的评估。请先提交公司名称、评估月份和当月总收入。",
+        sessionId: request.sessionId, assessment: null,
+        assessmentTask: { caseId: request.sessionId, status: "waiting-for-evidence", code: "CASE_NOT_FOUND" }
+      } };
+    }
+    const pack = evidencePackText(request.prompt);
+    if (!pack && !resume && !request.prompt.trim().startsWith("{") && isHypotheticalPrompt(request.prompt)) {
+      return { status: 200, body: {
+        status: "scenario-unavailable", answer: "当前入口没有运行情景分析。请启用 Agent 编排后再提交假设条件。",
+        sessionId: request.sessionId, assessment: null,
+        assessmentTask: { caseId: request.sessionId, status: "failed", code: "SCENARIO_NOT_DELIVERED" }
+      } };
+    }
+    let evidenceReceipt = null;
+    let combinedDraft;
+    let extraction;
+    if (pack) {
+      try {
+        if (!current) {
+          const error = new Error("请先提交这笔评估的经营数据，再补交证据包。");
+          error.code = "CASE_DRAFT_REQUIRED";
+          throw error;
+        }
+        const receipt = buildEvidencePack({ draft: current.draft, packText: pack });
+        const seen = new Set();
+        combinedDraft = { ...receipt.draft, evidence: receipt.draft.evidence.filter(record => {
+          const key = JSON.stringify([record.field, record.sourceDomain, record.referenceHash]);
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }) };
+        evidenceReceipt = { digest: receipt.digest, attachedFields: receipt.attached, mismatched: receipt.mismatched, ignoredFields: receipt.ignored };
+        extraction = { draft: {}, matchedFields: [], warnings: [] };
+      } catch (error) {
+        return { status: 200, body: {
+          status: "invalid-input", answer: error.message, assessment: null, sessionId: request.sessionId,
+          assessmentTask: { caseId: request.sessionId, status: "waiting-for-evidence", code: error.code ?? "EVIDENCE_PACK_FAILED" }
+        } };
+      }
+    } else {
+      extraction = extractNaturalLanguageDraft(request.prompt);
+      combinedDraft = mergeCaseDraft(current?.draft, extraction.draft);
+    }
     const draftId = `nl-${requestId}`;
     const jsonError = extraction.warnings.find(warning => /JSON input could not be parsed|JSON object contained no supported intake fields/.test(warning));
     if (jsonError) {
@@ -157,10 +217,7 @@ export function createChatPipeline({ sessions, assess, invocationTimeoutMs }) {
         assessment: null, sessionId: request.sessionId || null
       } };
     }
-    const sessionKey = request.sessionId ? `chat:${request.sessionId}` : null;
-    const carried = sessionKey ? sessions.get(sessionKey) : null;
-    const combinedDraft = { ...(carried && carried.draft ? carried.draft : {}), ...extraction.draft };
-    const guidance = buildChatGuidance(request.prompt, { ...extraction, draft: combinedDraft });
+    const guidance = pack || resume ? null : buildChatGuidance(request.prompt, { ...extraction, draft: combinedDraft });
     if (guidance) {
       return { status: 200, body: {
         status: guidance.status, message: guidance.message, answer: guidance.message,
@@ -204,8 +261,14 @@ export function createChatPipeline({ sessions, assess, invocationTimeoutMs }) {
       }
       return { status: assessment.status, body: { ...assessment.body, draftId, extractedDraft: extraction.draft, parserVersion: NL_DRAFT_PARSER_VERSION } };
     }
+    signal?.throwIfAborted();
     const result = assessment.body;
-    if (sessionKey) sessions.set(sessionKey, { draft: combinedDraft });
+    if ((pack || extraction.matchedFields.length) && !cases.save(request.sessionId, current?.revision ?? 0, combinedDraft)) {
+      return { status: 200, body: {
+        status: "case-conflict", answer: "这笔评估刚被更新，请根据最新材料重试本次补充。", assessment: null,
+        sessionId: request.sessionId, assessmentTask: { caseId: request.sessionId, status: "failed", code: "CASE_CONFLICT" }
+      } };
+    }
     const status = result.decisionStatus === "insufficient-evidence" ? "insufficient-evidence" : "assessed";
     const presentationInput = {
       extractedDraft: extraction.draft, assessment: result,
@@ -213,6 +276,11 @@ export function createChatPipeline({ sessions, assess, invocationTimeoutMs }) {
     };
     const english = !/[\u4e00-\u9fff]/.test(request.prompt);
     let message = english ? buildChatUserMessageEnglish(presentationInput) : buildChatUserMessage(presentationInput);
+    if (evidenceReceipt) {
+      const attached = evidenceReceipt.attachedFields.join("、") || "无";
+      const conflicts = evidenceReceipt.mismatched.map(item => item.field).join("、");
+      message = `已记录文档证据字段：${attached}。${conflicts ? ` 与申报不一致、未采信的字段：${conflicts}。` : ""}\n\n${message}`;
+    }
     if (extraction.warnings.length) {
       const notes = [...new Set(extraction.warnings)].map(warning => `- ${warning}`).join("\n");
       message += english ? `\n\nParser notes:\n${notes}` : `\n\n解析提示：\n${notes}`;
@@ -226,7 +294,9 @@ export function createChatPipeline({ sessions, assess, invocationTimeoutMs }) {
       TAI: result.TAI, CCI: result.CCI, riskGrade: result.riskGrade, verdict: result.verdict,
       evidenceStrength: result.evidenceStrength, suggestedCreditBand: result.suggestedCreditBand,
       missingInputs: result.missingInputs, missingByGroup: result.missingByGroup, requiredActions: result.requiredActions,
-      sessionId: request.sessionId || result.sessionId, assessmentId: result.assessmentId
+      sessionId: request.sessionId || result.sessionId, assessmentId: result.assessmentId,
+      assessmentTask: assessmentTask(request.sessionId, result),
+      ...(evidenceReceipt ? { evidenceReceipt } : {})
     };
     return { status: 200, body: data };
   }

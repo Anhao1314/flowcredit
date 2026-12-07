@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { createAssessmentCases } from "../src/assessment-cases.js";
 import { SessionStore } from "../src/session-store.js";
 import { createConnectorRegistry } from "../src/connectors/contract.js";
 import { createCsvConnector } from "../src/connectors/csv.js";
@@ -14,11 +18,11 @@ const connectors = createConnectorRegistry([createCsvConnector()]);
 
 const HEALTHY_CSV_NOTE = "synthetic fixture";
 
-function buildPipeline() {
+function buildPipeline(cases) {
   const sessions = new SessionStore();
   const service = createAssessmentService({ brain: new HarnessBrain({}), connectors, sessions, invocationTimeoutMs: 30_000 });
   const pipeline = createChatPipeline({
-    sessions, connectors, invocationTimeoutMs: 30_000,
+    cases, invocationTimeoutMs: 30_000,
     assess: (body, requestId) => service.assess(body, requestId)
   });
   return { sessions, pipeline };
@@ -61,16 +65,16 @@ function createMemoryAudit() {
   return { events, nowMs: () => Date.now(), write(event) { events.push(event); return true; } };
 }
 
-function buildAssistant(scenarios, { configured = true, secEdgar = null } = {}) {
-  const { sessions, pipeline } = buildPipeline();
+function buildAssistant(scenarios, { configured = true, secEdgar = null, cases = createAssessmentCases() } = {}) {
+  const { sessions, pipeline } = buildPipeline(cases);
   const audit = createMemoryAudit();
   const client = createScriptedClient(scenarios, { configured });
   const assistant = createRiskAssistant({
-    client,
+    client, cases,
     registry: createRiskToolRegistry({ connectors, secEdgar }),
     audit,
-    deterministicChat: ({ prompt, sessionId, requestId }) =>
-      pipeline.buildChatPayload({ prompt, ...(sessionId ? { sessionId } : {}) }, requestId)
+    deterministicChat: ({ prompt, sessionId, requestId, signal }) =>
+      pipeline.buildChatPayload({ prompt, ...(sessionId ? { sessionId } : {}) }, requestId, { signal })
   });
   return { assistant, client, audit, sessions, pipeline };
 }
@@ -123,7 +127,7 @@ test("agent loop: scripted model runs assess_draft then explains; citations carr
   assert.equal(result.citations.length, 1);
   assert.match(result.citations[0].assessmentFingerprint, /^sha256:[0-9a-f]{64}$/);
   assert.equal(result.citations[0].tool, "assess_draft");
-  assert.match(result.answer, /Grade A/);
+  assert.match(result.answer, /Risk Grade：A/);
 });
 
 test("session memory: the follow-up prompt includes prior turns, never tool payloads", async () => {
@@ -138,7 +142,7 @@ test("session memory: the follow-up prompt includes prior turns, never tool payl
   await assistant.askRisk({ prompt: "换个角度再解释一次", modelConsent: true, sessionId: "sess-mem-1" });
   const messages = client.calls[before].messages;
   assert.equal(messages[0].role, "system");
-  assert.ok(messages.some(message => message.role === "assistant" && message.content === "Grade A answer"));
+  assert.ok(messages.some(message => message.role === "assistant" && /Risk Grade：A/.test(message.content)));
   assert.ok(!messages.some(message => JSON.stringify(message).includes("assessmentFingerprint")), "tool payloads never enter memory");
 });
 
@@ -257,7 +261,7 @@ test("stream path emits delta/tool/done with identical authority semantics", asy
   const { assistant } = buildAssistant(scenarios);
   const events = [];
   const result = await assistant.askRiskStream({ prompt: "评估 healthy", modelConsent: true, sessionId: "sess-stream-1", onEvent: event => events.push(event) });
-  assert.deepEqual(events.map(event => event.type), ["thinking", "delta", "reset", "toolStart", "thinking", "thinking", "thinking", "tool", "done"], "toolStart precedes tool for live rendering; research notes follow the tool result");
+  assert.deepEqual(events.map(event => event.type), ["thinking", "toolStart", "thinking", "thinking", "thinking", "tool", "done"], "toolStart precedes tool for live rendering; research notes follow the tool result");
   const researchEvents = events.filter(event => event.type === "thinking" && event.source === "research");
   assert.equal(researchEvents.length, 3, "assessment emits three research notes");
   assert.ok(researchEvents.every(event => event.text.startsWith("研究底稿｜")), "research notes are provenance-labeled");
@@ -301,7 +305,7 @@ test("finish_reason=length marks the answer as truncated with a visible note", a
   const { assistant } = buildAssistant([
     { message: { role: "assistant", content: "半句结论（模型输出达到上限" }, finishReason: "length" }
   ]);
-  const result = await assistant.askRisk({ prompt: OFFICIAL_CN, modelConsent: true });
+  const result = await assistant.askRisk({ prompt: "解释一下算力券", modelConsent: true });
   assert.equal(result.truncated, true);
   assert.match(result.answer, /已截断/);
   assert.match(result.answer, /半句结论/);
@@ -368,27 +372,124 @@ test("session draft carry merges follow-up supplements into the first-turn draft
   assert.equal(second.toolCalls[0].result.merged.inputTokensM, 64, "new text fields override the carried draft");
 });
 
-test("attach_evidence persists the attested draft into the session for follow-up turns", async () => {
+test("a submitted evidence pack is attached deterministically and carried into the next agent turn", async () => {
   const pack = JSON.stringify({
     version: "evidence-pack/v0.1", asOf: "2026-08-31T00:00:00Z",
     sourceDomain: "billing", coveragePct: 98,
     fields: { repaymentRatePct: 96, overdue30Pct: 2 }
   });
-  const { assistant } = buildAssistant([
-    { message: { tool_calls: [{ id: "c1", function: { name: "attach_evidence", arguments: JSON.stringify({ draft: getPresetV021("healthy"), pack }) } }] } },
-    { message: { content: "证据已接入。" }, finishReason: "stop" },
-    { message: { tool_calls: [{ id: "c2", function: { name: "assess_prompt", arguments: JSON.stringify({ text: "补充：本月输入 token 64M、输出 token 16M。" }) } }] } },
+  const { assistant, client } = buildAssistant([
+    { message: { tool_calls: [{ id: "c2", function: { name: "assess_prompt", arguments: "{}" } }] } },
     { message: { content: "已合并重评。" }, finishReason: "stop" }
   ]);
   const sessionId = "sess-evidence-carry-1";
-  const first = await assistant.askRisk({ prompt: "这是我们的账单导出证据包，请接入", modelConsent: true, sessionId });
-  assert.equal(first.toolCalls[0].name, "attach_evidence");
-  assert.equal(first.toolCalls[0].result.attached, true);
+  await assistant.askRisk({ prompt: JSON.stringify(getPresetV021("healthy")), modelConsent: false, sessionId });
+  const first = await assistant.askRisk({ prompt: pack, modelConsent: true, sessionId });
+  assert.deepEqual(first.evidenceReceipt.attachedFields, ["repaymentRatePct", "overdue30Pct"]);
+  assert.equal(client.calls.length, 0);
 
   const second = await assistant.askRisk({ prompt: "补充：本月输入 token 64M、输出 token 16M。", modelConsent: true, sessionId });
   const merged = second.toolCalls[0].result.merged;
-  assert.equal(merged.repaymentRatePct, 96, "evidence-carried draft must survive into the follow-up turn");
-  assert.equal(merged.inputTokensM, 64, "new text fields still override the carried draft");
+  assert.equal(merged.repaymentRatePct, 96);
+  assert.equal(merged.inputTokensM, 64);
   const attested = merged.evidence.filter(record => record.attestation?.connector === "evidence-pack-v1");
-  assert.equal(attested.length, 2, "attested evidence must survive into the session draft");
+  assert.equal(attested.length, 2);
+});
+
+test("a prose-only response to an assessment request is a pending task in JSON and SSE", async () => {
+  const prompt = "请评估这家 AI 算力运营商本月的信用风险，并说明还缺哪些证据。";
+  for (const entry of ["askRisk", "askRiskStream"]) {
+    const events = [];
+    const { assistant, audit } = buildAssistant([
+      { delta: "资料已收到。", message: { content: "资料已收到。" }, finishReason: "stop" }
+    ]);
+    const result = await assistant[entry]({ prompt, modelConsent: true, onEvent: event => events.push(event) });
+    assert.equal(result.assessmentTask.status, "waiting-for-evidence");
+    assert.ok(result.assessmentTask.missingFields.includes("revenueUsd"));
+    assert.equal(audit.events[0].run.phase, "waiting");
+    assert.doesNotMatch(result.answer, /资料已收到/);
+    assert.ok(!events.some(event => event.type === "delta"));
+    if (entry === "askRiskStream") assert.deepEqual(events.at(-1).result.assessmentTask, result.assessmentTask);
+  }
+});
+
+test("the same case survives policy changes, a restart, and conflicting follow-up evidence", async t => {
+  const directory = mkdtempSync(join(tmpdir(), "flowcredit-assessment-case-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const sessionId = "chat-622ebca5-1aae-4829-b9e7-0fcf6eea963a";
+  const initial = { taskType: "inference", revenueUsd: 100000 };
+  const intake = { message: { tool_calls: [{ id: "c1", function: { name: "assess_prompt", arguments: "{}" } }] } };
+  const narrative = { message: { content: "私有脚本回复：CCI 9999，已经完成。" } };
+  const first = buildAssistant([], { cases: createAssessmentCases({ directory }) });
+  const submitted = await first.pipeline.buildChatPayload({ prompt: JSON.stringify(initial), sessionId }, "first");
+  assert.equal(submitted.body.assessmentTask.caseId, sessionId);
+
+  const restartedStore = createAssessmentCases({ directory });
+  const restarted = buildAssistant([intake, narrative], { cases: restartedStore });
+  const resumed = await restarted.assistant.askRiskStream({ prompt: "继续评估", sessionId, modelConsent: true });
+  assert.equal(resumed.assessmentTask.assessmentFingerprint, submitted.body.assessmentTask.assessmentFingerprint);
+  const supplemented = await restarted.assistant.askRiskStream({
+    prompt: '{"computeSpendUsd":58000}', sessionId, modelConsent: true
+  });
+  assert.deepEqual(supplemented.toolCalls[0].result.merged, { ...initial, computeSpendUsd: 58000 });
+  assert.doesNotMatch(supplemented.answer, /9999/);
+
+  const pack = JSON.stringify({ version: "evidence-pack/v0.1", asOf: "2026-12-01T00:00:00Z", sourceDomain: "billing",
+    fields: { computeSpendUsd: 58000, revenueUsd: 103000 }, note: "raw-pack-note" });
+  const attached = await restarted.pipeline.buildChatPayload({ prompt: pack, sessionId }, "pack");
+  assert.deepEqual(attached.body.evidenceReceipt.attachedFields, ["computeSpendUsd"]);
+  assert.equal(attached.body.evidenceReceipt.mismatched[0].field, "revenueUsd");
+  assert.equal(restartedStore.get(sessionId).draft.revenueUsd, 100000);
+  const caseFile = join(directory, readdirSync(directory)[0]);
+  assert.doesNotMatch(readFileSync(caseFile, "utf8"), /raw-pack-note|私有脚本回复|9999/);
+
+  const next = buildAssistant([], { cases: createAssessmentCases({ directory }) });
+  const replay = await next.assistant.askRisk({ prompt: "恢复评估", sessionId, modelConsent: false });
+  assert.equal(replay.assessmentTask.assessmentFingerprint, attached.body.assessmentTask.assessmentFingerprint);
+  assert.equal(replay.assessmentTask.status, "waiting-for-evidence");
+  assert.equal((await next.pipeline.buildChatPayload({ prompt: "继续评估", sessionId: "different-case" }, "other")).body.assessmentTask.code, "CASE_NOT_FOUND");
+  await next.pipeline.buildChatPayload({ prompt: '{"computeSpendUsd":59000}', sessionId }, "corrected");
+  assert.ok(!restartedStore.get(sessionId).draft.evidence.some(record => record.field === "computeSpendUsd"));
+});
+
+test("a model failure after assessment delivers the existing tool result and saves the case", async () => {
+  const cases = createAssessmentCases();
+  const { assistant, client } = buildAssistant([
+    { message: { tool_calls: [{ id: "c1", function: { name: "assess_prompt", arguments: "{}" } }] } },
+    { throw: Object.assign(new Error("fixture outage"), { code: "MODEL_HTTP_ERROR" }) }
+  ], { cases });
+  const sessionId = "outage-case";
+  const result = await assistant.askRisk({ prompt: '{"taskType":"inference","revenueUsd":100000}', sessionId, modelConsent: true });
+  assert.equal(client.calls.length, 3);
+  assert.equal(result.harnessStatus, "unavailable");
+  assert.equal(result.assessmentTask.status, "waiting-for-evidence");
+  assert.equal(result.assessmentTask.assessmentFingerprint, result.toolCalls[0].assessmentFingerprint);
+  assert.equal(result.toolCalls.length, 1);
+  assert.equal(cases.get(sessionId).draft.revenueUsd, 100000);
+});
+
+test("a cancelled SSE turn does not save a staged case draft", async () => {
+  const cases = createAssessmentCases();
+  const signal = new AbortController();
+  const { assistant, audit } = buildAssistant([
+    { message: { tool_calls: [{ id: "c1", function: { name: "assess_prompt", arguments: "{}" } }] } },
+    { message: { content: "已处理。" } }
+  ], { cases });
+  const sessionId = "cancelled-case";
+  const result = await assistant.askRiskStream({
+    prompt: '{"taskType":"inference","revenueUsd":100000}', sessionId, modelConsent: true, signal: signal.signal,
+    onEvent: event => { if (event.type === "tool") signal.abort(); }
+  });
+  assert.equal(result.assessmentTask.status, "cancelled");
+  assert.equal(cases.get(sessionId), null);
+  assert.equal(audit.events[0].run.phase, "cancelled");
+});
+
+test("a stale case revision cannot overwrite a newer draft", () => {
+  const cases = createAssessmentCases();
+  assert.equal(cases.save("concurrent", 0, { revenueUsd: 10 }), true);
+  const { revision } = cases.get("concurrent");
+  assert.equal(cases.save("concurrent", revision, { revenueUsd: 10, computeSpendUsd: 8 }), true);
+  assert.equal(cases.save("concurrent", revision, { revenueUsd: 10, computeSpendUsd: 6 }), false);
+  assert.equal(cases.get("concurrent").draft.computeSpendUsd, 8);
 });

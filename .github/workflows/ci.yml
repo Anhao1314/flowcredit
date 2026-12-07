@@ -39,6 +39,8 @@ jobs:
         run: npm run verify:finch-submission
       - name: Offline agent evaluation
         run: npm run eval:agent
+      - name: Research evidence reveal acceptance
+        run: npm run eval:research -- --out /tmp/flowcredit-research-acceptance.json
       - name: Quant isolation lint
         run: npm run check:quant
       - name: Quant tests

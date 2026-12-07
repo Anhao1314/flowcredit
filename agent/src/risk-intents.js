@@ -16,6 +16,7 @@
  *      是本层的验收口径：阈值/语料变更必须重跑评估并留存结果。
  */
 
+import { isHypotheticalPrompt } from "./assessment-cases.js";
 import { isHelpIntent, looksOutOfScope } from "./chat-pipeline.js";
 import { REQUIRED_DECISION_FIELDS_V021, CAPITAL_FIELD_KEYS } from "./rules-v021.js";
 
@@ -108,7 +109,6 @@ const INTAKE_KEYS = new Set([
 ]);
 
 const EVIDENCE_PACK_PATTERN = /"version"\s*:\s*"evidence-pack\/v[0-9.]+"/;
-const WHAT_IF_PATTERN = /如果|假如|假设|降到|升到|涨到|跌到|会怎样|会怎么样|what\s+if|what\s+happens\s+if|drop\s+to|rise\s+to|fall\s+to/i;
 const SMALL_TALK_PATTERN = /^(?:你好|您好|hi|hello|hey|谢谢|多谢|thanks|thank\s+you|早|早上好|晚上好)[!！。.\s]*$/i;
 const CSV_HEADER_TOKENS = /period|month|input_tokens_m|output_tokens_m|valid_rate_pct|revenue_usd|compute_spend_usd|repayment_rate_pct|overdue_30_pct|gpu/i;
 
@@ -209,7 +209,7 @@ export function classifyDeterministicIntent(prompt) {
     const keys = countIntakeKeys(parsed);
     if (keys >= 2) return { intent: "facts", confidence: "deterministic", evidence: `json intake keys=${keys}` };
   }
-  if (WHAT_IF_PATTERN.test(text) && text.length <= 800) return { intent: "what-if", confidence: "deterministic", evidence: "hypothetical keywords" };
+  if (isHypotheticalPrompt(text) && text.length <= 800) return { intent: "what-if", confidence: "deterministic", evidence: "hypothetical keywords" };
   if (SMALL_TALK_PATTERN.test(text)) return { intent: "small-talk", confidence: "deterministic", evidence: "greeting only" };
   if (looksOutOfScope(text)) return { intent: "out-of-scope", confidence: "deterministic", evidence: "out-of-domain keywords" };
   if (!numericHeavy(text)) {
