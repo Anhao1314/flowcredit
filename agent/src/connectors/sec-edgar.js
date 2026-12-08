@@ -98,13 +98,22 @@ export function createSecEdgarConnector({ transport, userAgent, timeoutMs = 8_00
   const doFetch = transport || (typeof globalThis.fetch === "function" ? globalThis.fetch.bind(globalThis) : null);
   const agentHeader = userAgent || process.env.SEC_EDGAR_USER_AGENT || DEFAULT_USER_AGENT;
   const cache = new Map(); // url -> { expiresAt, text }
+  const inflight = new Map(); // url -> Promise<string>；并发 miss 只发一次请求
 
   async function fetchText(url) {
     if (!isAllowedSecUrl(url)) throw secError("SEC_HOST_NOT_ALLOWED", "URL is outside the SEC EDGAR allowlist");
     const cached = cache.get(url);
     if (cached && cached.expiresAt > now()) return cached.text;
+    // The panel queries tickers concurrently; without in-flight dedupe every caller
+    // downloads the ~9.5 MB company_tickers.json again.
+    if (inflight.has(url)) return inflight.get(url);
     if (!doFetch) throw secError("SEC_TRANSPORT_MISSING", "no fetch implementation available");
+    const pending = fetchOnce(url).finally(() => inflight.delete(url));
+    inflight.set(url, pending);
+    return pending;
+  }
 
+  async function fetchOnce(url) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     // 不 unref：请求未结束时定时器必须保持事件循环存活（CI 上 unref 会让超时用例挂起）。

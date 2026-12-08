@@ -58,7 +58,16 @@ export function buildEvidenceConflicts({ declaredDraft = {}, publicDraft = {}, b
     const published = publicDraft?.[field];
     if (!Number.isFinite(declared) || !Number.isFinite(published) || published === 0) continue;
     const declaredPeriodEnd = typeof declaredDraft?.periodEnd === "string" ? declaredDraft.periodEnd : declaredPeriod;
-    if (declaredPeriodEnd && basisPeriod && declaredPeriodEnd !== basisPeriod) {
+    if (!declaredPeriodEnd || !basisPeriod) {
+      conflicts.push({
+        field, label, kind: "period-unknown",
+        declared, public: published, declaredPeriod: declaredPeriodEnd || null, publicPeriod: basisPeriod,
+        selected: "declared",
+        reason: "缺少申报期间或公开期间，无法判断是否同一期间；保留双方值，未按数值冲突处理。"
+      });
+      continue;
+    }
+    if (declaredPeriodEnd !== basisPeriod) {
       conflicts.push({
         field, label, kind: "period-mismatch",
         declared, public: published, declaredPeriod: declaredPeriodEnd, publicPeriod: basisPeriod,

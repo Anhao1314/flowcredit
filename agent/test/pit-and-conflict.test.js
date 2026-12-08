@@ -76,6 +76,13 @@ test("numeric conflicts need the same period and a material gap", () => {
     basis: "10-Q 2026-09-30"
   });
   assert.equal(close.length, 0, "a <=5% gap is not a conflict");
+
+  const unknownPeriod = buildEvidenceConflicts({
+    declaredDraft: { revenueUsd: 100_000 },
+    publicDraft: { revenueUsd: 1_220_000_000 },
+    basis: "10-Q 2026-09-30"
+  });
+  assert.equal(unknownPeriod[0].kind, "period-unknown", "a missing declared period is not a numeric conflict");
 });
 
 test("a missing declared or public value is not a conflict", () => {
