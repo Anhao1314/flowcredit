@@ -1,51 +1,60 @@
-# AGENTS.md — FlowCredit 演示站协作规范
+# AGENTS.md — FlowCredit 协作规范
 
-本文件约束在此仓库工作的协助者（AI 或人）。README.md 是项目说明；本文件是改动铁律。与任务书冲突时以任务书为准。
+适用于整个仓库。目标是 **Make AI Economics Verifiable.** FlowCredit 是 AI-native Economic Research Agent：以经营问题、来源证据与确定性计算为基础，研究 AI 经济活动、现金流与风险。本文是当前协作入口；[早期静态演示站规范](docs/archive/legacy-static-site-guidelines.md) 仅供历史追溯，不再指导当前源码。
 
-## 1. 项目本质
-- 零构建静态站：原生 HTML/CSS/JS，普通 script 按序加载（data→state→ui→intake-v03→view-landing→view-ingest→view-audit→view-report→view-workspace→view-account→ai-ledger→view-ai→view-ai-live→app），无 module/defer/CDN/npm。
-- fetch 唯一豁免：view-ai-live.js 允许同源 `/fc/ai/*` 的版本化 config/schema/run/extract/assess/ask 调用，必须带 try/catch、短超时、探测失败静默退出；其余所有文件仍禁 fetch。
-- 双击 index.html 以 file:// 离线可跑；UI 文案全英文；无 emoji（允许 → ← ✓ · σ ± 等符号）；图标只用 App.ui.icon 内联 SVG；数字 mono + tabular-nums。
+## 1. 先确认任务与真实基线
 
-## 1.1 对外措辞纪律（合规红线）
+- 先读 [README](README.md)、[文档索引](docs/README.md)，核对实际分支、commit、工作区和相关源码。不要把历史交接、聊天记录或测试数量当作当前状态。
+- 先明确用户问题、资源、授权与验收；优先复用现有能力，以最小可证伪实验检验假设。允许反驳预设方案、保留失败及停止。
+- 文档整理不等于架构重构；移动源码前必须核对 imports、运行时加载路径、测试 glob、Docker COPY、CI 和公开契约。
 
-- 业务定位：AI 信用风控（风险评估）系统，不是审计机构；用户可见文案禁用 audit / 审计 / auditor / 审阅意见 等表述，统一用 risk assessment / 风控评估 / 评估结论 / 复核。
-- 免责口径：「非审计意见、不构成法定审计」类注记必须保留（报告 D 节与全局页脚）。
-- 工程标识例外：路由 #/audit、文件名 view-audit.js、id run-audit / reset-audit / audit-report-btn、状态字段 auditStage / auditDone 属内部标识，只允许出现在代码与文档技术段，禁止进入用户可见文案。
+## 2. 目录与依赖
 
-## 1.2 实时 AI 会话态原则
+| 路径 | 职责 |
+| --- | --- |
+| [agent/src](agent/src/README.md) | 经营研究、信用评估、连接器、Agent/LLM 与固定工作流 |
+| [agent/core](agent/core/README.md) | 零业务共享基础设施；不反向依赖产品，不持有领域权威 |
+| [agent/research](agent/research/README.md) | 版本化研究输入、信用/治理事件、预测账本、意图评估集 |
+| [agent/contracts](agent/contracts/README.md) | 稳定 API、Finch Schema 与样例 |
+| [agent/eval](agent/eval/README.md) · [agent/test](agent/test/README.md) | 离线实验与回归验证 |
+| [agent/console](agent/console/README.md) | 浏览器界面 |
+| [agent/scripts](agent/scripts/README.md) | 工程验证、手动诊断及配置工具 |
+| [quant](quant/README.md) | 独立量化研究；遵守现有隔离规则 |
+| [deploy](deploy/README.md) · [docs](docs/README.md) | 部署配置、规范、历史资料 |
 
-- 页面实时 AI（view-ai-live.js + 本仓库 agent/ 源码构建的本机侧车）只更新会话内存，绝不写 ai-ledger.js；ai-ledger.js 与 git 提交链仅由离线批跑生成。
-- 侧车源码、配置和测试统一位于本仓库 `agent/` 子目录；API 密钥、node_modules、会话、运行日志和其他 runtime 数据必须位于仓库外 `/Users/yimingyang/fc-agent/`，不得提交。
+`agent/core` 不依赖 `agent/src` 或 Quant 业务；Quant 不导入 `agent/src`，以 `npm run check:quant` 及其实际规则为准。
 
-## 2. 核心冻结区（默认一字不改；任务书明确点名才动）
-- 文件：assets/js/data.js、assets/js/ui.js、assets/js/app.js、assets/js/state.js、assets/js/view-landing.js。
-- v0.3 任务书对 app.js 的唯一例外：导航可见标签改为 New Assessment，并只读 FC_INTAKE 进度；路由、状态机、ID、计时和事件绑定继续冻结。
-- 内容：SUBJECTS / ANCHOR_W / STRESS_FRAMES / 全部公式与 mock 数值 / 路由 hash（landing|workspace|ingest|audit|report|account）/ 状态机语义 / 元素 id / 事件绑定 / 演示节奏（audit 350ms 步进、stress 约 2s 时序、ring 600ms、动画 200–350ms）。
-- id 清单（保留）：run-audit / reset-audit / anchor-btn / anchor-btn-label / verify-btn / stress-btn / recover-btn / go-p1 / ring-slot / line-slot / chain-log。
-- L1 口径：Raw Token = d.l0.compute.Raw（healthy 80.0M / sybil 108.0M）；rawNT_M 是「已乘 w_model/w_task 后的 NT」（96.0M / 108.0M），只用于 L2「毛 NT」，绝不顶替 Raw Token。
-- Merkle：哈希输入 = 各叶摘要 + 时间戳 + 递增 nonce，每次 Anchor root 不同；anchor 保存最新 root；chainLogs 只增（switchSubject 时清空）。
+## 3. 不可弱化的权威边界
 
-## 3. 派生数值纪律
-- 页面一律调用 App.fn 现算（cci/pd/validNT_M/efficiency/scuOf/creditLine/vetoed/deviation/ntM/stressMeta），禁止写死 795/320/90.2/36.7/2.3/85.0 等结果字面量。
-- 回归基线：CCI 795/320 · PD 2.3/85.0 · ValidNT 90.2/36.7 · Efficiency 22857/514286 · SCU 3570/86.1 · Credit 20000/0 · Deviation +3%/+186% · stress 帧 1.85/1.05/1.35 与 20000/12000/18000。
+- LLM 只能在明确授权下执行编排、证据请求、解释等受控任务；不写 TAI、CCI、等级、decision 等权威结果，不编造账簿数字。固定工作流不是自由规划器，步骤与工具以注册表为准。
+- 不生成违约概率、预期损失、信用额度、自动批准结论或股价/市值预测；不提供法定审计意见。Agent 不拥有真实资金交易或下单权限；paper/testnet 不等于实盘。
+- 公开来源与用户申报分离；缺失、冲突、范围不一致或不可验证的证据必须明确，不把缺失当零、不擅自插值、不把上传当独立验证。研究期与资料可用时点必须区分。
+- 版本化规则、阈值、权重、标签模式及 Schema 的改动需有理由、相应版本/兼容性审查、基线重算和人工评审。历史预测 FAIL、冻结案例、负结果与原始实验工件不可为了通过验收而改写。
+- 保持既有鉴权、幂等、超时、预算、授权及降级边界；不得删除或弱化文件头部已有的硬约束。
+- 风险评估、经营研究、脚本模型测试、真实模型效果、真实用户价值及部署验收是不同证据层，不得互相替代。
 
-## 4. 句柄纪律（硬规则）
-- setTimeout/setInterval/requestAnimationFrame 一律经 App.fn.timeout/raf 登记 state.timer；页面局部动画用 App.fn.addClearHook 注册复位。
-- switchSubject、路由切换、resetAll/Reset/Recover 必须先 clearTimers()；跨页不得残留回调或半绘动画；stress 飞行中切页回 idle，终态 recover 保留。
-- 风险横幅只在 #/report 视图；landing 入场动画只在真正进入 #/landing 时播一次。
+## 4. 安全、资源与发布
 
-## 5. 样式纪律
-- 颜色只用 :root token（--teal/--blue/--amber/--red/--green/--text/--text2/--text3/--line/--card/--card2/--mono），不新增品牌色。
-- 新组件样式追加到 styles.css 末尾（可用注释分段，如 P0 enterprise components）；同特异性后写覆盖前写。
-- 不删除仍被 JS 使用的类名/选择器；删死 CSS 前须提供全仓零引用证据（index.html + assets/js 扫描）且避开动态拼接类（如 dot- + state）。
-- 动画 200–350ms（ring 600ms）；prefers-reduced-motion 下静态完整；≤420px 无横向滚动；flex/grid 用 auto-fit minmax。
+- 不读取、打印、提交或擅自修改真实根目录 `.env`、凭证、私有客户数据、会话和日志；只查看公开配置模板。真实配置由维护者在仓库外或已忽略的本地环境管理。
+- 付费模型调用、大规模数据下载、真实资金、权限变化、生产部署、Finch listing 切换、破坏性操作与冻结证据变更需要明确的独立授权。开发任务不自动包含发布授权。
+- 使用普通提交和 fast-forward；禁止 force push、force-with-lease、远端历史改写，冲突时停止并报告。正式 release/tag 需要独立确认和完整 release gate；不移动历史 tag。
+- 用户授权的普通文档提交不等同发布新版本。历史环境路径、平台状态与测试数不得无验证地当作当前事实。
 
-## 6. 修改流程与提交
-- 完成后自检：node --check 全部前端 JS；CSS 花括号配平；静态扫描仅 view-ai-live.js 可含 fetch 与 /fc/ai/（且必须有门控判定），其余文件无 fetch/外链/module/emoji。
-- 回归断言脚本放系统临时目录（不入库）；涉及渲染需 stub window/document 后按序加载 JS。
-- Autosync 可作为日常开发阶段的可选 commit / push 辅助工具，但不独占 commit / push 权限；autosync 缺失或未运行不得阻塞已经完整验证的正式发布。
-- 全部必要 Release Gate 通过后，维护者或获得明确授权的 coding agent 可以创建正式 release commit；该提交必须代表已经复核和验证的工作区。
-- Release tag 只能创建在已经验证且工作区 clean 的 release commit 上，不得因当前修改尚未提交而将 tag 指向旧提交；创建 tag 需要人工确认或任务明确授权。
-- 明确授权的普通 release commit / tag 可以 push；禁止 force push、force-with-lease 和任何远端历史改写。普通 push 被拒绝时停止并报告远端差异，不自动 rebase 或 merge。
-- 交付说明列出：改动文件清单、每文件改动点、冻结区零改动核对、验收结果。
+## 5. 验收
+
+Node.js 版本以 [agent/package.json](agent/package.json) 为准（22.19+ 的 22 系列或 24+）。从 `agent/` 运行：
+
+```bash
+npm ci
+npm run check
+npm run validate:public-api
+npm run validate:finch-contract
+npm run test:finch-research
+npm run eval:research -- --out /tmp/flowcredit-research-acceptance.json
+npm run check:quant
+npm run test:quant
+```
+
+按任务选择最相关的测试；发布另走 `npm run verify:release` 与现有 CI。测试和构建可能生成工件，提交前检查 diff，不混入无关变动。离线验收无需付费 API；在线模型、实时数据与用户评测必须单列结果。未运行、受阻或未证明的项目明确标注。
+
+交付必须记录基线、改动文件、验证结果、未验证边界，以及是否发生部署或平台配置变化。

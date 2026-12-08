@@ -11,6 +11,8 @@ Finch Direct API integration lives here; the deterministic engine owns every sco
 Shared primitives (model gateway, tool registry, run records, audit events, checkpoints, sessions) live in
 [`core/`](core/README.md). Product adapters stay outside core.
 
+[Source map](src/README.md) · [Research inputs](research/README.md) · [Maintenance scripts](scripts/README.md) · [Console](console/README.md) · [Tests](test/README.md)
+
 ## Architecture
 
 ```

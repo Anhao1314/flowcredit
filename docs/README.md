@@ -2,7 +2,7 @@
 
 [中文首页](../README.md) · [English](../README.en.md)
 
-本页按使用目的组织文档，而不是按文件的创建时间排列。当前源码入口与历史发布资料分开阅读。此索引基于远端代码快照 `e4dc3cb0`；后续以实际代码及 CI 为准。
+本页按使用目的组织文档，而不是按文件的创建时间排列。当前源码入口与历史发布资料分开阅读。此索引按当前远端目录整理；后续以实际代码及 CI 为准。
 
 ## 🚀 使用与接入
 
@@ -23,7 +23,9 @@
 | [Connectors](../agent/src/connectors/README.md) | 数据来源与连接器边界 |
 | [Compute knowledge graph](compute-knowledge-graph.md) | 算力知识结构 |
 | [Contributing](../CONTRIBUTING.md) | 开发与验证 |
-| [Agent handoff, 2026-11-30](agent-handoff.md) | 历史交接；新能力以源码、首页和工作流文档为准 |
+| [AGENTS](../AGENTS.md) | 当前开发协作规范与不可弱化的边界 |
+| [源码地图](../agent/src/README.md) | 按领域定位核心文件 |
+| [维护脚本](../agent/scripts/README.md) · [前端](../agent/console/README.md) | 验证、诊断与生成文件的职责 |
 
 ### Code map
 
@@ -40,6 +42,7 @@
 
 ## 🔬 研究、验证与限制
 
+- [研究输入](../agent/research/README.md) · [测试目录](../agent/test/README.md)：版本化记录与回归测试入口。
 - [模型卡](model-card.md)：历史信用事件、样本限制、校准与适用边界。
 - [风险规则 v0.2.1](flowcredit-rules-v0.2.1.md)：版本化规则。
 - [Agent evaluation](../agent/eval/README.md)：离线确定性及脚本模型评测。
@@ -51,6 +54,7 @@
 
 ## 🔌 发布与部署
 
+- [部署配置索引](../deploy/README.md)：区分两个 Docker/Railway 构建上下文。
 - [部署说明](external-alpha-deployment.md) · [部署清单](public-deployment-checklist.md) · [Railway](railway-deployment.md)
 - [既有 Finch 信用评估契约](finch/CONTRACT.md) · [提交材料](finch/SUBMISSION.md) · [测试指南](finch/TESTING.md)
 - [发布记录](releases) · [变更日志](../CHANGELOG.md) · [安全政策](../SECURITY.md)
@@ -59,6 +63,6 @@
 
 ## 🗃️ 历史资料与探索
 
-[Roadmap](roadmap.md) · [Product proposals](product) · [Pitch](pitch/README.md) · [Archive](archive)
+[Roadmap](roadmap.md) · [Product proposals](product) · [Pitch](pitch/README.md) · [Archive](archive/README.md)
 
 这些资料保留历史假设、规划与旧版设计，不自动代表当前能力。原始研究工件、版本化规则和契约不因文档整理而移动或重写。

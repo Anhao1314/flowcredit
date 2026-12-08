@@ -2,6 +2,12 @@
 
 本文件记录 FlowCredit 的主要功能、规则与工程变更。
 
+## 2026-12-09 — Repository file organization
+
+- 更新根 `AGENTS.md`，对齐当前 Agent/Quant 双栈；早期静态站规范及两份历史交接原文按日期归档，原交接入口保留导航。
+- 增加源码、研究输入、脚本、前端、测试、部署与归档目录索引；记录双构建上下文及生成文件的维护边界。
+- 文档整理不移动运行时代码、Schema、研究数据、实验工件或部署配置；不构成版本发布。
+
 ## 2026-12-09 — Repository documentation refresh
 
 - 中英文首页以 AI-native Economic Research Agent 为定位，统一经营研究、公开公司研究、信用评估、历史量化研究与独立 Quant 的导航。
