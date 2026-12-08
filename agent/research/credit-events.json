@@ -12,7 +12,7 @@
       "ticker": "CIFR",
       "eventType": "listing-deficiency",
       "eventDate": "2022-12-15",
-      "source": "SEC 8-K Item 3.01 Notice of Delisting or Failure to Satisfy a Continued Listing Rule, accession 0001083301-22-000070, filed 2022-12-21（事件核实流水线 2026-11-20 对文档正文核实：\"On December 15, 2022, Cipher Mining Inc. ...\"）",
+      "source": "SEC 8-K Item 3.01 Notice of Delisting or Failure to Satisfy a Continued Listing Rule, accession 0001193125-22-310098, filed 2022-12-21（事件核实流水线 2026-12-08 对文档正文复核：listing-deficiency, eventDate 2022-12-15；sha256 4002f306d8b8b60412fc670856505657735445e27b948307fb6982bfb61beb82。原条目误引 TeraWulf 的 accession 0001083301-22-000070，已更正）",
       "note": "Cipher Mining 在矿业寒冬中收到纳斯达克合规通知（2022-12-15）；后经补救未实际退市。严格信用事件标签不计数；仅进入广义困境标签 labelDistressEvent。"
     },
     {
