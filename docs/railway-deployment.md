@@ -89,7 +89,7 @@ curl -s -X POST https://<domain>/api/web/finch \
 # 200：公网页面用的同源代理路径，不需要 Bearer；只走确定性路由
 
 curl -s https://<domain>/api/v1/workflows
-# 200：列出 5 条冻结工作流（公开目录）
+# 200：列出 6 条冻结工作流（公开目录）
 
 curl -s -X POST https://<domain>/api/v1/workflows/company-quick-assessment \
   -H 'Authorization: Bearer <FLOWCREDIT_API_KEY>' \

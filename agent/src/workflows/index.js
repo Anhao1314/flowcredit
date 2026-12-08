@@ -22,6 +22,9 @@ import {
 import {
   PREDICTION_REFEREE, PREDICTION_REFEREE_ID, runPredictionReferee
 } from "./prediction-referee.js";
+import {
+  DATA_HEALTH, DATA_HEALTH_ID, runDataHealth
+} from "./data-health.js";
 
 export const WORKFLOW_VERSION = "flowcredit.workflow/v0.1";
 
@@ -30,7 +33,8 @@ export const WORKFLOWS = Object.freeze([
   PUBLIC_COMPANY_DEEP_DIVE,
   FULL_CREDIT_ASSESSMENT,
   QUANT_RESEARCH,
-  PREDICTION_REFEREE
+  PREDICTION_REFEREE,
+  DATA_HEALTH
 ]);
 
 const RUNNERS = Object.freeze({
@@ -38,7 +42,8 @@ const RUNNERS = Object.freeze({
   [PUBLIC_COMPANY_DEEP_DIVE_ID]: runPublicCompanyDeepDive,
   [FULL_CREDIT_ASSESSMENT_ID]: runFullCreditAssessment,
   [QUANT_RESEARCH_ID]: runQuantResearch,
-  [PREDICTION_REFEREE_ID]: runPredictionReferee
+  [PREDICTION_REFEREE_ID]: runPredictionReferee,
+  [DATA_HEALTH_ID]: runDataHealth
 });
 
 export function listWorkflows() {

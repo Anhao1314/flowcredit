@@ -14,6 +14,7 @@ import { extractNaturalLanguageDraft } from "./nl-draft-v01.js";
 import { runCompanyDiscovery } from "./workflows/company-discovery.js";
 import { runPublicCompanyDeepDive } from "./workflows/public-company-deep-dive.js";
 import { runQuantResearch } from "./workflows/quant-research.js";
+import { runDataHealth } from "./workflows/data-health.js";
 
 const PERCENT = new Set(["validRatePct", "repaymentRatePct", "overdue30Pct", "top5ConcentrationPct", "dataCoveragePct"]);
 
@@ -399,6 +400,12 @@ export async function routeFinchIntent(prompt, { draft = null, tools, research, 
     return result.ok
       ? { ...result, tool: "quant-research" }
       : { status: "tool-result", tool: "quant-research", answer: result.message || "量化研究未完成。" };
+  }
+  if (/数据健康|覆盖检查|数据覆盖|面板健康|数据缺口|data\s*health/i.test(prompt)) {
+    const result = await runDataHealth({ periods: 24 }, { tools });
+    return result.ok
+      ? { ...result, tool: "data-health" }
+      : { status: "tool-result", tool: "data-health", answer: result.message || "数据健康检查未完成。" };
   }
   const asksAssessment = /评估|信用风险|交易对手|偿债|杠杆|风险|solvency|credit\s*risk|assess/i.test(prompt);
   const extractedUser = extractNaturalLanguageDraft(prompt).draft || {};

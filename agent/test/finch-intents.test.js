@@ -220,6 +220,15 @@ test("quant-research workflow runs the full research chain in the chat path", as
   assert.match(envelope.data.answer, /校准表/);
 });
 
+test("data-health workflow reports coverage gaps in the chat path", async () => {
+  const { status, envelope } = await request("检查研究面板的数据覆盖");
+  assert.equal(status, 200);
+  assert.equal(validateOutput(envelope), true, ajv.errorsText(validateOutput.errors));
+  assert.equal(envelope.data.tool, "data-health");
+  assert.match(envelope.data.answer, /数据健康检查/);
+  assert.match(envelope.data.answer, /DD 覆盖/);
+});
+
 test("a session remembers the public company for follow-up questions", async () => {
   const session = "company-context-" + Date.now();
   const first = await request("帮我查一下 CoreWeave 的收入", { session });

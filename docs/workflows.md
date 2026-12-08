@@ -14,6 +14,7 @@
 | `full-credit-assessment` | 完整信用评估 | `assess_prompt` 或 `validate_draft` + `assess_draft` | TAI/CCI/grade/decision + 缺口 + 指纹 |
 | `quant-research` | 量化研究裁决 | `build_research_panel` → `factor_report`（含因子诊断）→ `build_scoring_model` → `replay_report` → `calibration_report` | 面板、因子诊断（IC、多重检验校正、Δ\|IC\| vs DD、不可算分量）、评分草案、回放、校准 |
 | `prediction-referee` | 预测裁判 | `check_predictions` | PASS/FAIL/PENDING/UNVERIFIABLE；FAIL 永久记录 |
+| `data-health` | 数据健康检查 | `build_research_panel` | 公司/观测/季度覆盖、DD 覆盖、标签覆盖、价格失败、特征缺口 |
 
 注册表：`agent/src/workflows/index.js`。
 
@@ -26,6 +27,7 @@
   - 粘贴经营数据 → `full-credit-assessment`（会话评估路径）
   - `跑一下量化研究` → `quant-research`
   - `我们写的预测判分了吗` → `prediction-referee`（会话预测路径）
+  - `检查研究面板的数据覆盖` → `data-health`
 
 ## 3. API
 
@@ -74,6 +76,13 @@ curl -s -X POST https://<domain>/api/v1/workflows/prediction-referee \
   -d '{"ticker":"ANT"}'
 ```
 
+```bash
+curl -s -X POST https://<domain>/api/v1/workflows/data-health \
+  -H "Authorization: Bearer $FLOWCREDIT_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"periods":24}'
+```
+
 错误：
 
 - 未知工作流：`404 WORKFLOW_NOT_FOUND`
@@ -97,4 +106,4 @@ cd agent
 node --test test/workflows.test.js test/workflows-api.test.js test/finch-intents.test.js
 ```
 
-当前全量：**390 agent tests + 164 quant tests**。
+当前全量：**392 agent tests + 164 quant tests**。

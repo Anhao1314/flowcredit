@@ -23,7 +23,16 @@ function fakeTools(overrides = {}) {
       filing: { form: "10-Q", filed: "2026-11-05" }
     }),
     query_governance_events: async () => ({ ok: true, events: [{ eventDate: "2026-10-01", person: "Jane Doe", role: "CFO", type: "appointment" }] }),
-    build_research_panel: async () => ({ ok: true, panelId: "rp-test", stats: { companies: 12, observations: 96 }, labelStatus: "proxy-market" }),
+    build_research_panel: async () => ({
+      ok: true, panelId: "rp-test", labelStatus: "proxy-market",
+      resolved: [{ ticker: "CRWV", name: "CoreWeave", cik: 1 }],
+      failures: [{ ticker: "BAD", code: "COMPANY_NOT_FOUND", message: "not found" }],
+      marketFailures: [{ ticker: "CRWV", code: "PRICE_MISSING", message: "no closes" }],
+      stats: {
+        companies: 12, observations: 96, quarters: 8, ddCoverage: 0, labeledObservations: 96,
+        featureCoverage: { grossMarginPct: 90, commitmentCoverageX: 0 }
+      }
+    }),
     factor_report: async () => ({
       ok: true, labelStatus: "proxy-market",
       benchmark: { factor: "dd", periods: 6, meanIc: 0.14, tStat: 1.4 },
@@ -62,10 +71,10 @@ function fakeTools(overrides = {}) {
   };
 }
 
-test("workflow registry exposes the five frozen workflows", () => {
+test("workflow registry exposes the six frozen workflows", () => {
   const ids = listWorkflows().map(item => item.id);
   assert.deepEqual(ids, [
-    "company-quick-assessment", "public-company-deep-dive", "full-credit-assessment", "quant-research", "prediction-referee"
+    "company-quick-assessment", "public-company-deep-dive", "full-credit-assessment", "quant-research", "prediction-referee", "data-health"
   ]);
   for (const workflow of listWorkflows()) assert.equal(workflow.inputSchema.type, "object");
 });
@@ -136,6 +145,19 @@ test("prediction referee reports pass/fail/pending/unverifiable without rewritin
   assert.match(result.answer, /PASS 1/);
   assert.match(result.answer, /pending/);
   assert.match(result.answer, /FAIL 是永久记录/);
+});
+
+test("data health reports coverage gaps without filling missing values", async () => {
+  const tools = fakeTools();
+  const result = await runWorkflow("data-health", { periods: 24 }, { tools });
+  assert.equal(result.ok, true);
+  assert.equal(result.workflow, "data-health");
+  assert.match(result.answer, /数据健康检查/);
+  assert.match(result.answer, /DD 覆盖：0\/96/);
+  assert.match(result.answer, /特征覆盖不足/);
+  assert.match(result.answer, /commitmentCoverageX：0\/96/);
+  assert.match(result.answer, /价格\/市值失败/);
+  assert.match(result.answer, /不是 0 风险/);
 });
 
 test("unknown workflow and invalid input fail closed", async () => {

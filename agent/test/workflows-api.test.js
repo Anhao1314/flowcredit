@@ -66,7 +66,7 @@ test("workflow catalog is public and lists the frozen workflows", async () => {
   assert.equal(status, 200);
   assert.equal(envelope.ok, true);
   assert.deepEqual(envelope.data.workflows.map(item => item.id), [
-    "company-quick-assessment", "public-company-deep-dive", "full-credit-assessment", "quant-research", "prediction-referee"
+    "company-quick-assessment", "public-company-deep-dive", "full-credit-assessment", "quant-research", "prediction-referee", "data-health"
   ]);
 });
 
