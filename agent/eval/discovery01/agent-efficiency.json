@@ -1,25 +1,507 @@
 {
+  "datasetVersion": "discovery01.agent-efficiency/v1",
   "generatedAt": "2026-12-09T00:00:00.000Z",
-  "evidence": "OFFLINE_DETERMINISTIC",
-  "note": "Derived from existing 02C/02D run records. Local model has zero marginal vendor price; no USD cost or user value is asserted.",
+  "source": "agent/eval/reform02c/*.json + agent/eval/reform02d/*.json (read-only)",
+  "method": "Derived only: usage.total_tokens, ms, row counts; quality labels copied from REPORT.md. No model calls, no imputation, no USD conversion.",
+  "evidenceTier": "REAL_MODEL_LOCAL (A/C/M); OFFLINE_DETERMINISTIC (B). Tokens/ms measured; quality labels human-read from the existing reports.",
+  "definitions": {
+    "deliveredNotReplaced": "rows where a substantive model answer reached the user (report wording \"交付\")",
+    "usable": "PASS + PARTIAL as documented in the reports",
+    "correct": "PASS only",
+    "ratiosAreAmortized": "total experiment tokens/ms divided by the count of usable/correct rows, not the tokens spent on a single row"
+  },
+  "authoritativeFiles": [
+    {
+      "file": "agent/eval/reform02c/runs-local-before.json",
+      "condition": "02C-before",
+      "commit": "dcee707",
+      "status": "authoritative"
+    },
+    {
+      "file": "agent/eval/reform02c/runs-local.json",
+      "condition": "02C-after",
+      "commit": "ac7d60c",
+      "status": "authoritative for 02C after (text + tokens)"
+    },
+    {
+      "file": "agent/eval/reform02d/runs-c0.json",
+      "condition": "02D C0",
+      "commit": "5ccbe79",
+      "status": "DUPLICATE: runs array and generatedAt byte-identical to 02C-after; excluded"
+    },
+    {
+      "file": "agent/eval/reform02d/runs-c0b.json",
+      "condition": "02D C0 180s rerun",
+      "commit": "5ccbe79",
+      "status": "authoritative for C0 latency; C text identical to 02C-after"
+    },
+    {
+      "file": "agent/eval/reform02d/runs-c1.json",
+      "condition": "02D C1",
+      "commit": "3da5a5e",
+      "status": "authoritative for C1"
+    },
+    {
+      "file": "agent/eval/reform02c/runs-b1-0d6d951.json",
+      "condition": "B1 exact 0d6d951",
+      "commit": "0d6d951",
+      "status": "authoritative for the B1 exact-commit claim only (1 row)"
+    },
+    {
+      "file": "agent/eval/reform02d/runs-new-c1.json",
+      "condition": "02D new tasks",
+      "commit": "3da5a5e",
+      "status": "authoritative for N1/N5/N6/N8"
+    },
+    {
+      "file": "agent/eval/reform02d/runs-new-n8.json",
+      "condition": "N8 rerun",
+      "commit": "3da5a5e",
+      "status": "duplicate condition (same usage 6,155); excluded"
+    },
+    {
+      "file": "agent/eval/reform02d/runs-c1-preliminary.json, runs-c1-a1.json, runs-c1-a1b.json, runs-c1-a1c.json",
+      "condition": "A1 calibration",
+      "commit": "intermediate",
+      "status": "A1-only calibration; excluded from the 5-row series"
+    }
+  ],
+  "excludedFromTotals": [
+    "agent/eval/reform02d/runs-c0.json (copy of 02C after-run)",
+    "agent/eval/reform02d/runs-new-n8.json (N8 rerun, same 6,155 tokens)",
+    "runs-c1-preliminary.json / runs-c1-a1.json / runs-c1-a1b.json / runs-c1-a1c.json (A1 calibration)",
+    "A/B/M series counted once: content is byte-identical across before/after/C0b/C1, so counting four times would double-count the same generation"
+  ],
   "experiments": [
-    { "id": "02C-after", "commit": "ac7d60c", "file": "../reform02c/runs-local.json", "rows": 5, "tokens": 32137, "ms": 214136, "meanTokens": 6427, "meanMs": 42827 },
-    { "id": "02C-before", "commit": "dcee707", "file": "../reform02c/runs-local-before.json", "rows": 5, "tokens": 25161, "ms": 221049, "meanTokens": 5032, "meanMs": 44210 },
-    { "id": "02D-C0", "commit": "5ccbe79", "file": "../reform02d/runs-c0b.json", "rows": 5, "tokens": 32092, "ms": 217426, "meanTokens": 6418, "meanMs": 43485 },
-    { "id": "02D-C1", "commit": "3da5a5e", "file": "../reform02d/runs-c1.json", "rows": 5, "tokens": 26582, "ms": 460617, "meanTokens": 5316, "meanMs": 92123 },
-    { "id": "02D-new-tasks", "commit": "3da5a5e", "file": "../reform02d/runs-new-c1.json", "rows": 4, "tokens": 43446, "ms": 333658, "meanTokens": 10862, "meanMs": 83415 }
+    {
+      "id": "02C-before",
+      "file": "agent/eval/reform02c/runs-local-before.json",
+      "condition": "C",
+      "commit": "dcee707",
+      "countedInTotals": true,
+      "rows": 5,
+      "tokenRowsMeasured": 4,
+      "tokenMissingRows": [
+        "B1"
+      ],
+      "totalTokens": 25161,
+      "totalMs": 221049,
+      "meanTokensPerRow": 6290.2,
+      "meanMsPerRow": 44209.8,
+      "promptTokens": 23604,
+      "promptSharePct": 93.8,
+      "quality": {
+        "PASS": 0,
+        "PARTIAL": 0,
+        "FAIL": 4,
+        "NOT_RUN": 1,
+        "deliveredNotReplaced": 0,
+        "usable": 0,
+        "correct": 0,
+        "source": "02C REPORT 4.1: A1/C2/D1/F2 refusal text byte-identical to after; B1 LOCAL_TIMEOUT"
+      },
+      "note": "pre-reform baseline; 5 historical tasks"
+    },
+    {
+      "id": "02C-after",
+      "file": "agent/eval/reform02c/runs-local.json",
+      "condition": "C",
+      "commit": "ac7d60c",
+      "countedInTotals": true,
+      "rows": 5,
+      "tokenRowsMeasured": 5,
+      "tokenMissingRows": [],
+      "totalTokens": 32137,
+      "totalMs": 214136,
+      "meanTokensPerRow": 6427.4,
+      "meanMsPerRow": 42827.2,
+      "promptTokens": 29471,
+      "promptSharePct": 91.7,
+      "quality": {
+        "PASS": 0,
+        "PARTIAL": 0,
+        "FAIL": 5,
+        "NOT_RUN": 0,
+        "deliveredNotReplaced": 0,
+        "usable": 0,
+        "correct": 0,
+        "source": "02C REPORT 3 summary table; five refusals"
+      },
+      "note": "post-02C full harness; authoritative 02C after-run"
+    },
+    {
+      "id": "C0b",
+      "file": "agent/eval/reform02d/runs-c0b.json",
+      "condition": "C",
+      "commit": "5ccbe79",
+      "countedInTotals": true,
+      "rows": 5,
+      "tokenRowsMeasured": 5,
+      "tokenMissingRows": [],
+      "totalTokens": 32092,
+      "totalMs": 217426,
+      "meanTokensPerRow": 6418.4,
+      "meanMsPerRow": 43485.2,
+      "promptTokens": 29471,
+      "promptSharePct": 91.8,
+      "quality": {
+        "PASS": 0,
+        "PARTIAL": 0,
+        "FAIL": 5,
+        "NOT_RUN": 0,
+        "deliveredNotReplaced": 0,
+        "usable": 0,
+        "correct": 0,
+        "source": "02D REPORT 7.1: five refusals; C text byte-identical to 02C-after"
+      },
+      "note": "02D C0 at 180s; C text identical to 02C-after; A1 completion 647 vs 692"
+    },
+    {
+      "id": "C1",
+      "file": "agent/eval/reform02d/runs-c1.json",
+      "condition": "C",
+      "commit": "3da5a5e",
+      "countedInTotals": true,
+      "rows": 5,
+      "tokenRowsMeasured": 4,
+      "tokenMissingRows": [
+        "B1"
+      ],
+      "totalTokens": 26582,
+      "totalMs": 460617,
+      "meanTokensPerRow": 6645.5,
+      "meanMsPerRow": 92123.4,
+      "promptTokens": 24299,
+      "promptSharePct": 91.4,
+      "quality": {
+        "PASS": 1,
+        "PARTIAL": 0,
+        "FAIL": 3,
+        "NOT_RUN": 1,
+        "deliveredNotReplaced": 4,
+        "usable": 1,
+        "correct": 1,
+        "source": "02D REPORT 7.2 + 10.1: C2 PASS; A1/D1/F2 FAIL but delivered; B1 MODEL_ABORTED"
+      },
+      "note": "02D evidence-centric harness; B1 MODEL_ABORTED"
+    },
+    {
+      "id": "B1-exact",
+      "file": "agent/eval/reform02c/runs-b1-0d6d951.json",
+      "condition": "C",
+      "commit": "0d6d951",
+      "countedInTotals": true,
+      "rows": 1,
+      "tokenRowsMeasured": 1,
+      "tokenMissingRows": [],
+      "totalTokens": 6976,
+      "totalMs": 74841,
+      "meanTokensPerRow": 6976.0,
+      "meanMsPerRow": 74841.0,
+      "promptTokens": 5867,
+      "promptSharePct": 84.1,
+      "quality": {
+        "PASS": 0,
+        "PARTIAL": 0,
+        "FAIL": 1,
+        "NOT_RUN": 0,
+        "deliveredNotReplaced": 0,
+        "usable": 0,
+        "correct": 0,
+        "source": "02C REPORT 4.1: exact 0d6d951 rerun returns the same ungrounded refusal"
+      },
+      "note": "B1-only exact-commit rerun; calibration, not part of the 5-row series"
+    },
+    {
+      "id": "new-C1",
+      "file": "agent/eval/reform02d/runs-new-c1.json",
+      "condition": "C",
+      "commit": "3da5a5e",
+      "countedInTotals": true,
+      "rows": 4,
+      "tokenRowsMeasured": 4,
+      "tokenMissingRows": [],
+      "totalTokens": 43446,
+      "totalMs": 333658,
+      "meanTokensPerRow": 10861.5,
+      "meanMsPerRow": 83414.5,
+      "promptTokens": 38821,
+      "promptSharePct": 89.4,
+      "quality": {
+        "PASS": 0,
+        "PARTIAL": 2,
+        "FAIL": 2,
+        "NOT_RUN": 0,
+        "deliveredNotReplaced": 4,
+        "usable": 2,
+        "correct": 0,
+        "source": "02D REPORT 8.1-8.4: N1 FAIL, N5 PARTIAL, N6 FAIL, N8 PARTIAL"
+      },
+      "note": "02D unseen tasks N1/N5/N6/N8"
+    },
+    {
+      "id": "new-N8-rerun",
+      "file": "agent/eval/reform02d/runs-new-n8.json",
+      "condition": "C",
+      "commit": "3da5a5e",
+      "countedInTotals": false,
+      "rows": 1,
+      "tokenRowsMeasured": 1,
+      "tokenMissingRows": [],
+      "totalTokens": 6155,
+      "totalMs": 20479,
+      "meanTokensPerRow": 6155.0,
+      "meanMsPerRow": 20479.0,
+      "promptTokens": 5876,
+      "promptSharePct": 95.5,
+      "quality": {
+        "PASS": 0,
+        "PARTIAL": 1,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "deliveredNotReplaced": 1,
+        "usable": 1,
+        "correct": 0,
+        "source": "02D REPORT 8.3 (N8 PARTIAL)"
+      },
+      "note": "N8 single-task rerun; duplicate condition"
+    }
   ],
-  "c1Quality": [
-    { "task": "A1", "quality": "FAIL", "reason": "USD magnitude error", "tokens": 6627, "ms": 138305 },
-    { "task": "B1", "quality": "NOT_RUN", "reason": "MODEL_ABORTED", "tokens": null, "ms": 179108 },
-    { "task": "C2", "quality": "PASS", "reason": "correct SEC vs billing reconciliation", "tokens": 6148, "ms": 24503 },
-    { "task": "D1", "quality": "FAIL", "reason": "over-redacted / unusable", "tokens": 7731, "ms": 89931 },
-    { "task": "F2", "quality": "FAIL", "reason": "semantic error: said 96% and 50% cannot coexist", "tokens": 6076, "ms": 28770 }
+  "baselines": [
+    {
+      "condition": "A",
+      "label": "A pure model",
+      "authoritativeFile": "agent/eval/reform02c/runs-local.json (A/B/M content byte-identical in before/C0b/C1)",
+      "rows": 5,
+      "totalTokens": 3179,
+      "totalMs": 138116,
+      "meanTokensPerRow": 635.8,
+      "meanMsPerRow": 27623.2,
+      "promptSharePct": 21.4,
+      "quality": {
+        "PASS": 2,
+        "PARTIAL": 3,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "deliveredNotReplaced": 5,
+        "usable": 5,
+        "correct": 2,
+        "source": "02C REPORT 3 summary table"
+      }
+    },
+    {
+      "condition": "B",
+      "label": "B deterministic",
+      "authoritativeFile": "agent/eval/reform02c/runs-local.json (A/B/M content byte-identical in before/C0b/C1)",
+      "rows": 5,
+      "totalTokens": 0,
+      "totalMs": 484,
+      "meanTokensPerRow": null,
+      "meanMsPerRow": 96.8,
+      "promptSharePct": null,
+      "quality": {
+        "PASS": 0,
+        "PARTIAL": 2,
+        "FAIL": 3,
+        "NOT_RUN": 0,
+        "deliveredNotReplaced": null,
+        "usable": 2,
+        "correct": 0,
+        "source": "02C REPORT 3 summary table; deterministic templates, no model answer to replace"
+      }
+    },
+    {
+      "condition": "M",
+      "label": "M minimal harness",
+      "authoritativeFile": "agent/eval/reform02c/runs-local.json (A/B/M content byte-identical in before/C0b/C1)",
+      "rows": 5,
+      "totalTokens": 6979,
+      "totalMs": 181169,
+      "meanTokensPerRow": 1395.8,
+      "meanMsPerRow": 36233.8,
+      "promptSharePct": 64.2,
+      "quality": {
+        "PASS": 2,
+        "PARTIAL": 3,
+        "FAIL": 0,
+        "NOT_RUN": 0,
+        "deliveredNotReplaced": 5,
+        "usable": 5,
+        "correct": 2,
+        "source": "02C REPORT 3 summary table"
+      }
+    }
   ],
+  "efficiencyRatios": [
+    {
+      "id": "02C-before",
+      "totalTokens": 25161,
+      "totalMs": 221049,
+      "usable": 0,
+      "correct": 0,
+      "deliveredNotReplaced": 0,
+      "tokensPerUsable": null,
+      "msPerUsable": null,
+      "tokensPerCorrect": null,
+      "msPerCorrect": null,
+      "tokensPerDelivered": null
+    },
+    {
+      "id": "02C-after",
+      "totalTokens": 32137,
+      "totalMs": 214136,
+      "usable": 0,
+      "correct": 0,
+      "deliveredNotReplaced": 0,
+      "tokensPerUsable": null,
+      "msPerUsable": null,
+      "tokensPerCorrect": null,
+      "msPerCorrect": null,
+      "tokensPerDelivered": null
+    },
+    {
+      "id": "C0b",
+      "totalTokens": 32092,
+      "totalMs": 217426,
+      "usable": 0,
+      "correct": 0,
+      "deliveredNotReplaced": 0,
+      "tokensPerUsable": null,
+      "msPerUsable": null,
+      "tokensPerCorrect": null,
+      "msPerCorrect": null,
+      "tokensPerDelivered": null
+    },
+    {
+      "id": "C1",
+      "totalTokens": 26582,
+      "totalMs": 460617,
+      "usable": 1,
+      "correct": 1,
+      "deliveredNotReplaced": 4,
+      "tokensPerUsable": 26582.0,
+      "msPerUsable": 460617.0,
+      "tokensPerCorrect": 26582.0,
+      "msPerCorrect": 460617.0,
+      "tokensPerDelivered": 6645.5
+    },
+    {
+      "id": "B1-exact",
+      "totalTokens": 6976,
+      "totalMs": 74841,
+      "usable": 0,
+      "correct": 0,
+      "deliveredNotReplaced": 0,
+      "tokensPerUsable": null,
+      "msPerUsable": null,
+      "tokensPerCorrect": null,
+      "msPerCorrect": null,
+      "tokensPerDelivered": null
+    },
+    {
+      "id": "new-C1",
+      "totalTokens": 43446,
+      "totalMs": 333658,
+      "usable": 2,
+      "correct": 0,
+      "deliveredNotReplaced": 4,
+      "tokensPerUsable": 21723.0,
+      "msPerUsable": 166829.0,
+      "tokensPerCorrect": null,
+      "msPerCorrect": null,
+      "tokensPerDelivered": 10861.5
+    },
+    {
+      "id": "02C-after-A",
+      "totalTokens": 3179,
+      "totalMs": 138116,
+      "usable": 5,
+      "correct": 2,
+      "deliveredNotReplaced": 5,
+      "tokensPerUsable": 635.8,
+      "msPerUsable": 27623.2,
+      "tokensPerCorrect": 1589.5,
+      "msPerCorrect": 69058.0,
+      "tokensPerDelivered": 635.8
+    },
+    {
+      "id": "02C-after-B",
+      "totalTokens": 0,
+      "totalMs": 484,
+      "usable": 2,
+      "correct": 0,
+      "deliveredNotReplaced": null,
+      "tokensPerUsable": 0.0,
+      "msPerUsable": 242.0,
+      "tokensPerCorrect": null,
+      "msPerCorrect": null,
+      "tokensPerDelivered": null
+    },
+    {
+      "id": "02C-after-M",
+      "totalTokens": 6979,
+      "totalMs": 181169,
+      "usable": 5,
+      "correct": 2,
+      "deliveredNotReplaced": 5,
+      "tokensPerUsable": 1395.8,
+      "msPerUsable": 36233.8,
+      "tokensPerCorrect": 3489.5,
+      "msPerCorrect": 90584.5,
+      "tokensPerDelivered": 1395.8
+    }
+  ],
+  "likeForLike4TasksExcludingB1": {
+    "A": {
+      "tokensC0b": 2556,
+      "tokensC1": 2556,
+      "tokensDeltaPct": 0.0,
+      "msC0b": 128170,
+      "msC1": 124547,
+      "msDeltaPct": -2.8
+    },
+    "C": {
+      "tokensC0b": 25116,
+      "tokensC1": 26582,
+      "tokensDeltaPct": 5.8,
+      "msC0b": 137046,
+      "msC1": 281509,
+      "msDeltaPct": 105.4
+    },
+    "M": {
+      "tokensC0b": 5596,
+      "tokensC1": 5596,
+      "tokensDeltaPct": 0.0,
+      "msC0b": 124000,
+      "msC1": 131848,
+      "msDeltaPct": 6.3
+    }
+  },
+  "grandTotals": {
+    "experimentsCounted": 6,
+    "rowsTotal": 40,
+    "rowsWithMeasuredTokens": 38,
+    "totalTokens": 176552,
+    "totalMs": 1841496,
+    "usableTotal": 15,
+    "correctTotal": 5,
+    "note": "C rows from 6 primary files + one copy of the A/B/M baseline series. runs-c0.json, the N8 rerun and four A1 calibration files are excluded."
+  },
   "unknowns": [
-    "vendor invoice price (local model, zero marginal price)",
-    "electricity and hardware depreciation",
-    "human review time",
-    "user willingness-to-pay / paid conversion"
+    "vendor invoice price: local Ollama model, zero marginal API price; no USD cost asserted",
+    "electricity consumption and local hardware depreciation",
+    "human review time (labels read by the main agent, not a timed independent reviewer)",
+    "user willingness-to-pay and paid conversion",
+    "provider tokenization / cached-token discounts (cached_tokens recorded but not priced)",
+    "GPU-seconds per token on this machine (no telemetry recorded)"
+  ],
+  "caveats": [
+    "A and M hit max_tokens=500 (finish_reason=length) on every history task; PARTIAL partly reflects truncation",
+    "C1 B1 usage=null (MODEL_ABORTED); its 179,108 ms is time-to-abort, not inference time, and yields no tokens",
+    "02C-before C/M B1 are NOT_RUN with usage=null; those 5-row totals cover 4 of 5 rows",
+    "C1 completion_tokens include one repair call only where the repair returned; A1 repair errored and added no usage (MODEL_REPAIR_FAILED)",
+    "A1 C latency ranged 72.0-138.3s across reruns on identical input (1.9x); single-run ms comparisons are noisy",
+    "n=5 (history) and n=4 (new tasks); single 4B local model; temperature 0; non-blind scoring",
+    "02D REPORT \"new-task 60,261 tokens\" includes A + M + the N8 rerun; C-only is 43,446"
   ]
 }
