@@ -241,7 +241,7 @@ Discovery 01 完成了三件事：
 
 | 子代理 | 任务 | 状态 | 记录 |
 |---|---|---|---|
-| A | AI 经济数据可得性/缺口 | 运行中（截至报告草稿） | `research/agent-a-data-landscape.md`（待落盘） |
+| A | AI 经济数据可得性/缺口 | **完成** | `research/agent-a-data-landscape.md`（94 行）：10 个变量中仅 4 个真正机器可读；最大缺口是 GPU 利用率；RPO 可取消性是第二缺口 |
 | B | CoreWeave 计算/口径独立复算 | 运行中（截至报告草稿） | `research/agent-b-audit.md`（待落盘） |
 | C | Agent 效率数据独立统计 | 运行中（截至报告草稿） | `research/agent-e-efficiency.md`（待落盘） |
 
