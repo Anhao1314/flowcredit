@@ -44,10 +44,34 @@ export const SESSION_TTL_MS_RISK = 30 * 60 * 1000;
 export const MAX_SESSIONS_RISK = 100;
 export const MAX_SESSION_TURNS_RISK = 4;
 
-function budgetViolation(messages, totalUsage) {
-  if ((totalUsage?.total_tokens ?? 0) >= MAX_TOTAL_TOKENS_RISK) return "MODEL_TOKEN_BUDGET_EXCEEDED";
-  if (Buffer.byteLength(JSON.stringify(messages)) > MAX_CONTEXT_BYTES_RISK) return "MODEL_CONTEXT_BUDGET_EXCEEDED";
+/**
+ * Estimated input tokens for one request. The provider only reports usage after a call,
+ * so a post-hoc check cannot stop an oversized request; this conservative estimate
+ * (bytes / 4, which over-counts CJK) is used as a pre-flight gate.
+ */
+function estimatedTokens(value) {
+  return Math.ceil(Buffer.byteLength(typeof value === "string" ? value : JSON.stringify(value), "utf8") / 4);
+}
+
+function budgetViolation(messages, totalUsage, { tools = null, reservedOutputTokens = 0 } = {}) {
+  const used = totalUsage?.total_tokens ?? 0;
+  const estimate = estimatedTokens(messages) + (tools ? estimatedTokens(tools) : 0);
+  if (used + estimate + reservedOutputTokens > MAX_TOTAL_TOKENS_RISK) return "MODEL_TOKEN_BUDGET_EXCEEDED";
+  if (Buffer.byteLength(JSON.stringify(messages)) + (tools ? Buffer.byteLength(JSON.stringify(tools)) : 0) > MAX_CONTEXT_BYTES_RISK) {
+    return "MODEL_CONTEXT_BUDGET_EXCEEDED";
+  }
   return null;
+}
+
+/**
+ * Declared internal work of an atomic tool. A single outer call can fan out into several
+ * deterministic steps; counting only outer calls lets ten calls do fifty units of work.
+ */
+const TOOL_WORK_WEIGHTS = Object.freeze({ run_quant_research: 5, study_business_question: 3 });
+export const MAX_INTERNAL_WORK_RISK = 40;
+
+function toolWork(name) {
+  return TOOL_WORK_WEIGHTS[name] ?? 1;
 }
 
 function requestsAssessment(intent, prompt) {
@@ -465,6 +489,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     const toolCalls = [];
     let steps = 0;
     let totalUsage = null;
+    let workUnits = 0;
 
     for (let step = 1; step <= MAX_STEPS_RISK; step += 1) {
       if (signal?.aborted) return await finish({ ok: false, harnessStatus: "aborted", code: "MODEL_ABORTED", answer: "",
@@ -505,6 +530,13 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
             answer: "本轮工具调用数量超过资源上限；该批调用未执行。请缩小问题范围后继续。",
             toolCalls, steps, citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
         }
+        const pendingWork = message.tool_calls.reduce((sum, c) => sum + toolWork(c?.function?.name), 0);
+        if (workUnits + pendingWork > MAX_INTERNAL_WORK_RISK) {
+          return await finish({ ok: false, harnessStatus: "budget-exceeded", code: "INTERNAL_WORK_BUDGET_EXCEEDED",
+            answer: "本轮研究工作量超过资源上限；该批调用未执行。请缩小研究范围后继续。",
+            toolCalls, steps, citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
+        }
+        workUnits += pendingWork;
         steps = step;
         messages.push({ role: "assistant", content: message.content ?? null, tool_calls: message.tool_calls });
         for (const call of message.tool_calls) {
@@ -661,6 +693,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     const toolCalls = [];
     let steps = 0;
     let totalUsage = null;
+    let workUnits = 0;
     let researchNotesEmitted = false;
 
     for (let step = 1; step <= MAX_STEPS_RISK; step += 1) {
@@ -715,6 +748,13 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
             answer: "本轮工具调用数量超过资源上限；该批调用未执行。请缩小问题范围后继续。",
             toolCalls, steps, citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
         }
+        const pendingWork = message.tool_calls.reduce((sum, c) => sum + toolWork(c?.function?.name), 0);
+        if (workUnits + pendingWork > MAX_INTERNAL_WORK_RISK) {
+          return await finish({ ok: false, harnessStatus: "budget-exceeded", code: "INTERNAL_WORK_BUDGET_EXCEEDED",
+            answer: "本轮研究工作量超过资源上限；该批调用未执行。请缩小研究范围后继续。",
+            toolCalls, steps, citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
+        }
+        workUnits += pendingWork;
         steps = step;
         if (emittedDelta && !requestsAssessment(intentInfo.intent, prompt)) emit({ type: "reset" }); // 工具轮的前导文本不是最终回答，通知展示层清空
         messages.push({ role: "assistant", content: message.content ?? null, tool_calls: message.tool_calls });

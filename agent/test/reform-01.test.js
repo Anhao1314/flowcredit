@@ -208,3 +208,24 @@ test("a gateway principal cannot read or write another principal's research reco
     { token: bobToken });
   assert.equal(foreignWrite.status, 404, "bob must not append to alice's record");
 });
+
+test("pre-flight budgets reject an oversized request before any tool runs", async () => {
+  const { createRiskAssistant, MAX_INTERNAL_WORK_RISK } = await import("../src/harness/risk-agent.js");
+  let executed = 0;
+  let turn = 0;
+  const client = {
+    configured: () => true, model: "scripted",
+    async chat() {
+      return turn++ === 0
+        ? { message: { tool_calls: Array.from({ length: 10 }, (_, index) => ({ id: "c" + index, function: { name: "run_quant_research", arguments: '{"periods":24}' } })) } }
+        : { message: { content: "done" } };
+    },
+    async chatStream() { throw new Error("not used"); }
+  };
+  const registry = { schemas: [], get: name => ({ name, execute: async () => { executed += 1; return { ok: true }; } }) };
+  const assistant = createRiskAssistant({ client, registry, audit: { nowMs: () => 1, write() {} }, deterministicChat: async () => ({ status: 200, body: { answer: "fallback" } }) });
+  const result = await assistant.askRisk({ prompt: "跑十个量化研究", modelConsent: true });
+  assert.equal(result.code, "INTERNAL_WORK_BUDGET_EXCEEDED");
+  assert.equal(executed, 0, "an over-budget batch must not run any tool");
+  assert.ok(MAX_INTERNAL_WORK_RISK > 0);
+});
