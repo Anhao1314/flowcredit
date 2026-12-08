@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T20:06:34.000Z",
+  "generatedAt": "2026-12-08T20:13:01.121Z",
   "entity": {
     "name": "CoreWeave, Inc.",
     "cik": "0001769628",
@@ -340,17 +340,6 @@
         "start": null,
         "end": "2026-09-30",
         "val": 10000000000,
-        "form": "10-Q",
-        "filed": "2026-11-12",
-        "accn": "0001769628-26-000465",
-        "fy": 2026,
-        "fp": "Q3"
-      },
-      "debtDueNext12m": {
-        "concept": "LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths",
-        "start": null,
-        "end": "2026-09-30",
-        "val": 10974000000,
         "form": "10-Q",
         "filed": "2026-11-12",
         "accn": "0001769628-26-000465",

@@ -67,8 +67,20 @@ const balance = {
   grossPpe: fact("PropertyPlantAndEquipmentGross", { end: "2026-09-30", form: "10-Q", filedPrefix: "2026-11" }),
   accumulatedDepreciation: fact("AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipment", { end: "2026-09-30", form: "10-Q", filedPrefix: "2026-11" }),
   netPpe: fact("PropertyPlantAndEquipmentNet", { end: "2026-09-30", form: "10-Q", filedPrefix: "2026-11" }),
-  deferredRevenue: fact("ContractWithCustomerLiability", { end: "2026-09-30", form: "10-Q", filedPrefix: "2026-11" }),
-  debtDueNext12m: fact("LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths", { end: "2026-09-30", form: "10-Q", filedPrefix: "2026-11" })
+  deferredRevenue: fact("ContractWithCustomerLiability", { end: "2026-09-30", form: "10-Q", filedPrefix: "2026-11" })
+};
+// The XBRL tag `LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths` at
+// 2026-09-30 is 10,974 — but the filing table shows 10,974 as the *2027* column and
+// 2,433 as the remainder of 2026. The filer mis-mapped the tag. We therefore derive
+// the next-12-months principal from the disclosed annual buckets instead:
+// remainder 2026 (2,433) + 9/12 of 2027 (10,974) = 10,663.5, assuming even quarterly
+// distribution. This is an estimate, not a filed fact.
+const debtPrincipal = {
+  remainder2026Usd: 2_433_000_000,
+  year2027Usd: 10_974_000_000,
+  next12mEstimateUsd: 2_433_000_000 + 10_974_000_000 * 9 / 12,
+  source: "10-Q Note 10 future principal payments table",
+  xbrlTagMismatch: "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths is tagged with the 2027 value (10,974), not the next-12-month value; do not use it as a maturity figure without checking the table."
 };
 // Cash-flow D&A is not tagged as a single us-gaap fact in this filing; the 10-Q
 // statement shows 4,429 (9M 2026) and 1,633 (9M 2025) in USD millions. These are
@@ -139,8 +151,8 @@ calc("ytd_ocf_growth_pct", "((ocf26 / ocf25) - 1) * 100", { ocf26: ytd_26.ocf.va
 calc("ytd_capex_growth_pct", "((capex26 / capex25) - 1) * 100", { capex26: ytd_26.capex.val, capex25: ytd_25.capex.val }, "%", "9M 2026 vs 9M 2025");
 calc("ytd_revenue_growth_minus_ocf_growth_pp", "(((r26 / r25) - 1) - ((ocf26 / ocf25) - 1)) * 100", { r26: ytd_26.revenue.val, r25: ytd_25.revenue.val, ocf26: ytd_26.ocf.val, ocf25: ytd_25.ocf.val }, "pp", "Revenue growth minus OCF growth; positive = revenue outgrows cash generation");
 calc("deferred_revenue_to_ytd_revenue_pct", "(deferred / r26) * 100", { deferred: balance.deferredRevenue.val, r26: ytd_26.revenue.val }, "%", "Deferred revenue balance / 9M revenue");
-calc("debt_due_12m_to_cash_x", "debt12 / (cash + rc + rnc)", { debt12: balance.debtDueNext12m.val, cash: balance.cash.val, rc: balance.restrictedCurrent.val, rnc: balance.restrictedNoncurrent.val }, "x", "Principal due next 12 months / cash incl. restricted; not a liquidity conclusion because revolver/undrawn facilities are excluded");
-calc("debt_due_12m_to_ocf_x", "debt12 / ocf26", { debt12: balance.debtDueNext12m.val, ocf26: ytd_26.ocf.val }, "x", "Principal due next 12 months / 9M OCF");
+calc("debt_due_12m_to_cash_x", "debt12 / (cash + rc + rnc)", { debt12: debtPrincipal.next12mEstimateUsd, cash: balance.cash.val, rc: balance.restrictedCurrent.val, rnc: balance.restrictedNoncurrent.val }, "x", "Estimated next-12-month principal (2026 remainder + 9/12 of 2027) / cash incl. restricted; estimate, not a filed fact");
+calc("debt_due_12m_to_ocf_x", "debt12 / ocf26", { debt12: debtPrincipal.next12mEstimateUsd, ocf26: ytd_26.ocf.val }, "x", "Estimated next-12-month principal / 9M OCF; estimate, not a filed fact");
 
 const facts = Object.fromEntries(Object.entries({ q3_26, q3_25, ytd_26, ytd_25, balance }).map(([group, values]) => [
   group,
@@ -155,6 +167,7 @@ const output = {
   evidence: "PUBLIC_DOCUMENTED",
   entity: { name: payload.entityName, cik: CIK, sourceUrl: FACTS_URL, userAgent: UA },
   facts,
+  debtPrincipal,
   calculations,
   qualitative: {
     filing: {

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T20:06:34.000Z",
+  "generatedAt": "2026-12-08T20:13:01.121Z",
   "evidence": "PUBLIC_DOCUMENTED",
   "entity": {
     "name": "CoreWeave, Inc.",
@@ -346,19 +346,15 @@
         "accn": "0001769628-26-000465",
         "fy": 2026,
         "fp": "Q3"
-      },
-      "debtDueNext12m": {
-        "concept": "LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths",
-        "start": null,
-        "end": "2026-09-30",
-        "val": 10974000000,
-        "form": "10-Q",
-        "filed": "2026-11-12",
-        "accn": "0001769628-26-000465",
-        "fy": 2026,
-        "fp": "Q3"
       }
     }
+  },
+  "debtPrincipal": {
+    "remainder2026Usd": 2433000000,
+    "year2027Usd": 10974000000,
+    "next12mEstimateUsd": 10663500000,
+    "source": "10-Q Note 10 future principal payments table",
+    "xbrlTagMismatch": "us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths is tagged with the 2027 value (10,974), not the next-12-month value; do not use it as a maturity figure without checking the table."
   },
   "calculations": [
     {
@@ -814,25 +810,25 @@
       "id": "debt_due_12m_to_cash_x",
       "formula": "debt12 / (cash + rc + rnc)",
       "inputs": {
-        "debt12": 10974000000,
+        "debt12": 10663500000,
         "cash": 4122000000,
         "rc": 1405000000,
         "rnc": 877000000
       },
-      "value": 1.7136164896939412,
+      "value": 1.6651311680199876,
       "unit": "x",
-      "note": "Principal due next 12 months / cash incl. restricted; not a liquidity conclusion because revolver/undrawn facilities are excluded"
+      "note": "Estimated next-12-month principal (2026 remainder + 9/12 of 2027) / cash incl. restricted; estimate, not a filed fact"
     },
     {
       "id": "debt_due_12m_to_ocf_x",
       "formula": "debt12 / ocf26",
       "inputs": {
-        "debt12": 10974000000,
+        "debt12": 10663500000,
         "ocf26": 5638000000
       },
-      "value": 1.9464349059950337,
+      "value": 1.8913621851720468,
       "unit": "x",
-      "note": "Principal due next 12 months / 9M OCF"
+      "note": "Estimated next-12-month principal / 9M OCF; estimate, not a filed fact"
     }
   ],
   "qualitative": {
