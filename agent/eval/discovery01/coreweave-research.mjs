@@ -167,6 +167,7 @@ const output = {
       note: "10-Q states top two customers were ~30% and ~24% of Q3 2026 revenue; prior-year top customer was ~67%; no other customer >=10%."
     },
     committedContracts: "Committed take-or-pay contracts were 98% of revenue in both Q3 2026 and Q3 2025.",
+    growthSource: "MD&A: ~90% of the Q3 2026 revenue increase and ~92% of the 9M increase came from expansion within the existing customer base; the remainder from new customers.",
     rpoSchedule: "RPO $132.3B at 2026-09-30; 36% expected over initial 24 months, 38% months 25-48, remainder months 49-86.",
     namedCommitments: [
       "OpenAI committed up to ~$6.5B through 2031-05-31.",
