@@ -250,7 +250,8 @@ Discovery 01 完成了三件事：
 | `agent/eval/discovery01/coreweave-research.json` | 31 个 SEC facts、45 项计算、定性摘录、来源 URL | PUBLIC_DOCUMENTED + OFFLINE_DETERMINISTIC |
 | `agent/eval/discovery01/coreweave-facts.json` | 原始 facts 快照（含 accession/filed） | PUBLIC_DOCUMENTED |
 | `agent/eval/discovery01/coreweave-research.mjs` | 可复现脚本（只读 SEC） | 代码 |
-| `agent/eval/discovery01/calc-regression.json` | 23 项计算回归 | OFFLINE_DETERMINISTIC |
+| `agent/eval/discovery01/calc-regression.json` | 23 项计算回归 + 45 条研究复算 | OFFLINE_DETERMINISTIC |
+| `agent/eval/discovery01/audit-facts.json` | 30 条记录事实 vs SEC 原始载荷（30/30 match） | PUBLIC_DOCUMENTED |
 | `agent/eval/discovery01/agent-efficiency.json` | Agent 效率统计 | OFFLINE_DETERMINISTIC |
 | 02C/02D runs-*.json | 历史实验原始记录（未改） | REAL_MODEL_LOCAL |
 
@@ -263,7 +264,7 @@ Discovery 01 完成了三件事：
 | 子代理 | 任务 | 状态 | 记录 |
 |---|---|---|---|
 | A | AI 经济数据可得性/缺口 | **完成** | `research/agent-a-data-landscape.md`（94 行）：10 个变量中仅 4 个真正机器可读；最大缺口是 GPU 利用率；RPO 可取消性是第二缺口 |
-| B | CoreWeave 计算/口径独立复算 | **NOT_RUN**：子代理未在报告截止前落盘 | 无；§6.3 记录主代理自行抽查 |
+| B | CoreWeave 计算/口径独立复算 | **NOT_RUN**：子代理 90 分钟无进展被终止，未落盘 | 无；改由确定性 `audit-facts.mjs` 做事实层核对（30/30），见 §5 |
 | C | Agent 效率数据独立统计 | **完成** | `research/agent-e-efficiency.md`（133 行）+ `agent-efficiency.json`：含去重、like-for-like 4 题对照、per-condition 比率 |
 
 ### 6.2 主代理自身复核
@@ -276,7 +277,7 @@ Discovery 01 完成了三件事：
 
 ### 6.3 未完成的独立性
 
-- 子代理 B（CoreWeave 独立复算）未落盘，标记 NOT_RUN；C（Agent 效率）已完成并采纳。本报告不会用主代理判断冒充 B 的独立审查。
+- 子代理 B（CoreWeave 独立复算）运行 90 分钟无进展，已终止并标记 NOT_RUN；C（Agent 效率）已完成并采纳。B 的缺口由确定性 `audit-facts.mjs` 部分弥补（30/30 事实与 SEC 原始载荷一致），但这不是独立经济审查。
 - 主代理自行做的独立抽查（2026-12-09）：
   - 用 `companyconcept` API 单独复核 revenue / OCF / capex / debt：数值与 `companyfacts` 一致。
   - 发现 `us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths` 在 2026-09-30 被填成 **10,974**，而 10-Q 表里 10,974 是 **2027 全年**、2026 剩余是 **2,433**；该 XBRL 标签与披露表不一致。报告已改用“2026 剩余 + 2027 的 9/12 = 10,663.5”作为估计，并显式标注为 estimate。
