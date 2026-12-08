@@ -181,6 +181,9 @@ Discovery 01 完成了三件事：
 
 ### 4.1 可测数据
 
+独立数据集（`agent-efficiency.json`）的去重口径：**40 个条件行、176,552 token、1,841,496 ms**；其中 33 行有模型 usage，5 行是 B（无模型），2 行 `usage=null`（C1 B1 `MODEL_ABORTED`、02C-before C B1 超时）。可用（PASS+PARTIAL）15 行，正确（PASS）5 行；仅 C 条件就占 166,394 token / 30 行。
+
+
 只用 02C/02D 已落盘的 `usage.total_tokens`、`ms`、行数、记录中的质量判定；本地模型边际价格为零，因此**不计算美元成本**，也不编造电力/硬件/人工。
 
 | 实验（C 条件） | 行数 | 总 token | 总 ms | 平均 token/行 | 平均 ms/行 |
@@ -261,7 +264,7 @@ Discovery 01 完成了三件事：
 |---|---|---|---|
 | A | AI 经济数据可得性/缺口 | **完成** | `research/agent-a-data-landscape.md`（94 行）：10 个变量中仅 4 个真正机器可读；最大缺口是 GPU 利用率；RPO 可取消性是第二缺口 |
 | B | CoreWeave 计算/口径独立复算 | **NOT_RUN**：子代理未在报告截止前落盘 | 无；§6.3 记录主代理自行抽查 |
-| C | Agent 效率数据独立统计 | **完成** | `research/agent-e-efficiency.md`（132 行）+ `agent-efficiency.json`：含去重、like-for-like 4 题对照、per-condition 比率 |
+| C | Agent 效率数据独立统计 | **完成** | `research/agent-e-efficiency.md`（133 行）+ `agent-efficiency.json`：含去重、like-for-like 4 题对照、per-condition 比率 |
 
 ### 6.2 主代理自身复核
 
