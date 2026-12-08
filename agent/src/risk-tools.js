@@ -27,6 +27,7 @@ import { queryComputeKnowledge } from "./knowledge/compute-graph.js";
 import { governanceEventsFor } from "./research/governance-events.js";
 import { getPresetV021 } from "./presets.js";
 import { addFinchIdentity, deterministicFingerprintPayload, finchAssessmentFingerprint, finchInputFingerprint } from "./finch-contract.js";
+import { evaluateExpression } from "./calculation.js";
 import { createCoreToolRegistry } from "../core/tool-registry.js";
 
 const WHAT_IF_NUMERIC_FIELDS = Object.freeze([
@@ -729,6 +730,20 @@ export function createRiskToolRegistry({ connectors, secEdgar = null, filings = 
           });
         } catch (error) {
           return { ok: false, code: error.code || "KG_QUERY_FAILED", message: String(error.message || error) };
+        }
+      }
+    },
+    {
+      name: "calculate",
+      description: "Deterministic arithmetic owned by the engine: evaluate one expression with numbers, + - * /, parentheses and postfix percent (50% = 0.5). No variables, code or business assumptions. Use this for revenue changes, ratios, break-even, runway and other key economic numbers instead of doing the arithmetic in prose.",
+      parameters: { expression: { type: "string", required: true, description: "Arithmetic expression, e.g. (180-100)*1.30 or 900000/(90-60)" } },
+      execute(args) {
+        assertArgs(args, ["expression"]);
+        if (typeof args.expression !== "string" || !args.expression.trim()) throw new TypeError("expression must be a non-empty string");
+        try {
+          return { ...evaluateExpression(args.expression), authoritative: null };
+        } catch (error) {
+          return { ok: false, code: error.code || "CALCULATION_ERROR", message: String(error.message || error) };
         }
       }
     },

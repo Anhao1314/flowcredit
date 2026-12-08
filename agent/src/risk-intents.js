@@ -72,6 +72,7 @@ export const TOOL_FAMILIES = Object.freeze({
   extract_from_text: "assessment",
   validate_draft: "assessment",
   what_if: "assessment",
+  calculate: "assessment",
   import_csv: "assessment",
   attach_evidence: "assessment",
   preset_draft: "assessment",

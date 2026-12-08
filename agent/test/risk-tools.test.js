@@ -17,7 +17,7 @@ const CSV = [
 test("risk tool registry is closed, schema-safe and exposes the deterministic tools plus the SEC lookup", () => {
   const registry = createRiskToolRegistry({ connectors });
   assert.deepEqual(registry.list.map(tool => tool.name).sort(), [
-    "assess_draft", "assess_prompt", "assess_public_company", "attach_evidence", "build_research_panel", "build_scoring_model", "calibration_report", "check_predictions", "extract_from_text", "factor_report", "fetch_public_commitments", "import_csv", "lookup_public_company", "preset_draft", "query_compute_knowledge", "query_governance_events", "query_hkex_filings", "replay_report", "search_filing_texts", "validate_draft", "verify_credit_events", "what_if"
+    "assess_draft", "assess_prompt", "assess_public_company", "attach_evidence", "build_research_panel", "build_scoring_model", "calculate", "calibration_report", "check_predictions", "extract_from_text", "factor_report", "fetch_public_commitments", "import_csv", "lookup_public_company", "preset_draft", "query_compute_knowledge", "query_governance_events", "query_hkex_filings", "replay_report", "search_filing_texts", "validate_draft", "verify_credit_events", "what_if"
   ]);
   for (const schema of registry.schemas) {
     assert.equal(schema.type, "function");
@@ -86,6 +86,17 @@ test("what_if: repayment 96 → 90 lowers CCI and reports the delta", () => {
   assert.ok(result.after.CCI < result.baseline.CCI, `after CCI ${result.after.CCI} must drop below baseline`);
   assert.equal(result.delta.CCI, Math.round((result.after.CCI - result.baseline.CCI) * 10000) / 10000);
   assert.match(result.authoritative.assessmentFingerprint, /^sha256:[0-9a-f]{64}$/);
+});
+
+test("calculate returns reproducible arithmetic and rejects code", () => {
+  const registry = createRiskToolRegistry({ connectors });
+  const result = registry.get("calculate").execute({ expression: "(180-100)*1.30" });
+  assert.equal(result.ok, true);
+  assert.equal(result.value, 104);
+  const percent = registry.get("calculate").execute({ expression: "250/250" });
+  assert.equal(percent.value, 1);
+  const rejected = registry.get("calculate").execute({ expression: "Math.max(1,2)" });
+  assert.equal(rejected.ok, false);
 });
 
 test("what_if rejects unknown fields, non-numeric values and out-of-range percentages", () => {

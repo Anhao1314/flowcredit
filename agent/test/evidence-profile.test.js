@@ -143,6 +143,33 @@ test("verifier flags a dollar result derived from million-scale operands", () =>
   assert.ok(review.errors.some(finding => finding.code === "UNIT_SCALE_MISMATCH"));
 });
 
+test("verifier accepts ratio 1 as 100% and does not flag the chained equation", () => {
+  const review = verifyClaims({
+    answer: "用量占比 (80 + 100) / (80 + 100) = 100%，且 250/250=1=100%。",
+    prompt: "输出用量从 100 涨到 180（百万），单价从 1.30 降到 1.20 美元/百万；input 用量 400→500。",
+    toolCalls: []
+  });
+  assert.equal(review.errors.some(finding => finding.code === "CALCULATION_MISMATCH"), false);
+});
+
+test("verifier flags million-scale operands reported as dollars, even in a chained equation", () => {
+  const review = verifyClaims({
+    answer: "output 增量 80 百万，单价降 0.10 美元 → 收入变化 = 80 × (1.30 - 1.20) = +80 × 0.10 = +8.00 美元。",
+    prompt: "输出用量从 100 涨到 180（百万），单价从 1.30 降到 1.20 美元/百万；input 用量 400→500。",
+    toolCalls: []
+  });
+  assert.ok(review.errors.some(finding => finding.code === "UNIT_SCALE_MISMATCH"));
+});
+
+test("verifier accepts 9,500万 as 95 million when the prompt says 95 million", () => {
+  const review = verifyClaims({
+    answer: "经营现金流 95 百万美元 = 9,500 万美元。",
+    prompt: "经营现金流 95 百万美元，资本开支 260 百万美元。",
+    toolCalls: []
+  });
+  assert.equal(review.errors.some(finding => finding.code === "UNSUPPORTED_NUMBER"), false);
+});
+
 test("verifier grounds a unit-scaled commitment payload", () => {
   const review = verifyClaims({
     answer: "未来 12 个月承诺支出 12 亿美元。",

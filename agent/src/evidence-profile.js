@@ -191,7 +191,9 @@ export function buildEvidenceIndex({ prompt = "", toolCalls = [], intent = "uncl
 
   for (const token of numericTokens(prompt)) {
     promptNumbers.add(token);
-    numericAtoms.push(Number(token));
+    const occurrence = occurrenceContexts(prompt, token)[0] || null;
+    const promptValue = claimValue(token, occurrence);
+    numericAtoms.push(Number.isFinite(promptValue.value) ? promptValue.value : Number(token));
     addToken(numbers, token, { type: EVIDENCE_TYPES.USER_PROVIDED, tool: null, source: "prompt" });
   }
   if (promptNumbers.size) types.add(EVIDENCE_TYPES.USER_PROVIDED);
@@ -346,7 +348,7 @@ function isGroundedToken(token, index, answer = "", computedResults = []) {
 
 function arithmeticResults(answer) {
   const text = String(answer || "").replace(/×/g, "*").replace(/÷/g, "/");
-  const pattern = /([0-9][0-9,.\s+\-*/()%]{1,120})=\s*(-?\d[\d,]*(?:\.\d+)?)/g;
+  const pattern = /([0-9][0-9,.\s+\-*/()%]{1,120})=\s*([-+]?\d[\d,]*(?:\.\d+)?)/g;
   const results = [];
   let match;
   while ((match = pattern.exec(text)) !== null) {
@@ -428,27 +430,48 @@ function unitFinding(answer, fact, token) {
 function calculationFindings(answer) {
   const findings = [];
   const text = String(answer || "").replace(/×/g, "*").replace(/÷/g, "/");
-  const pattern = /([0-9][0-9,.\s+\-*/()%]{1,120})=\s*(-?\d[\d,]*(?:\.\d+)?)/g;
+  const pattern = /([0-9][0-9,.\s+\-*/()%]{1,120})=\s*([-+]?\d[\d,]*(?:\.\d+)?)/g;
   let match;
   while ((match = pattern.exec(text)) !== null) {
     const expression = match[1].trim();
     if (!/[+\-*/]/.test(expression)) continue;
+    const after = text.slice(match.index + match[0].length);
+    if (/^\s*[+\-*/]/.test(after)) continue; // chained expression, not a final result
     const expected = Number(match[2].replace(/,/g, ""));
     let actual;
     try { actual = evaluateExpression(expression).value; } catch { continue; }
-    if (!equationsMatch(actual, expected, 1e-8)) {
+    const suffix = text.slice(match.index + match[0].length, match.index + match[0].length + 12);
+    const percent = /^\s*%/.test(suffix);
+    if (!equationsMatch(actual, expected, 1e-8) && !(percent && equationsMatch(actual * 100, expected, 1e-8))) {
       findings.push({
         code: "CALCULATION_MISMATCH", severity: "error", expression,
         expected, actual, message: `${expression} = ${expected} is not reproducible (actual ${actual})`
       });
     }
-    const suffix = text.slice(match.index + match[0].length, match.index + match[0].length + 12);
     const context = text.slice(Math.max(0, match.index - 100), Math.min(text.length, match.index + match[0].length + 50));
     if (/百万|million/i.test(context) && /美元|USD|\$/i.test(context) &&
         /^\s*(?:美元|USD|\$)/i.test(suffix) && !/百万\s*(?:美元|美金)|million\s*(?:USD|dollars)/i.test(suffix)) {
       findings.push({
         code: "UNIT_SCALE_MISMATCH", severity: "error", expression,
         message: `result unit is dollars but the expression context is in millions; check the scale (${expression})`
+      });
+    }
+  }
+  return findings;
+}
+
+function unitScaleFindings(answer) {
+  const findings = [];
+  const text = String(answer || "");
+  const pattern = /([-+]?\d[\d,]*(?:\.\d+)?)\s*(美元|USD|\$)/g;
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    const before = text.slice(Math.max(0, match.index - 100), match.index);
+    const own = text.slice(match.index, match.index + match[0].length + 8);
+    if (/百万|million/i.test(before) && !/(百万|million)\s*(?:美元|USD|dollars)/i.test(own)) {
+      findings.push({
+        code: "UNIT_SCALE_MISMATCH", severity: "error", expression: match[0],
+        message: `result ${match[0]} is dollars but the surrounding computation is in millions`
       });
     }
   }
@@ -494,6 +517,7 @@ export function verifyClaims({ answer = "", prompt = "", toolCalls = [], intent 
     }
   }
   findings.push(...calculationFindings(text));
+  findings.push(...unitScaleFindings(text));
   findings.push(...nullToZeroFindings(text, index.nullFacts));
 
   if (index.facts.length && /业务|分部|segment|占比/i.test(text) && !index.facts.some(fact => /segment|business/i.test(String(fact.field || "")))) {
