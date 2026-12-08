@@ -27,6 +27,68 @@ const FIELD_HINTS = Object.freeze({
   dataCoveragePct: "数据覆盖率，例如：100%"
 });
 
+/** Fields where a declared value and a public filing can describe the same quantity. */
+const CONFLICT_FIELDS = Object.freeze([
+  { field: "revenueUsd", label: "月均收入" },
+  { field: "cashAndCashEquivalentsUsd", label: "现金" },
+  { field: "totalDebtUsd", label: "总债务" },
+  { field: "interestExpenseUsd", label: "月均利息" },
+  { field: "operatingIncomeUsd", label: "月均经营利润" }
+]);
+
+function periodFromBasis(basis) {
+  const match = /(\d{4}-\d{2}-\d{2})/.exec(String(basis || ""));
+  return match ? match[1] : null;
+}
+
+function round1(value) { return Math.round(value * 10) / 10; }
+
+/**
+ * Declared vs public values are never silently merged. This only flags a numeric
+ * conflict when both values describe the same period and the gap exceeds 5%; a
+ * different period is recorded as a period mismatch, not as a contradiction.
+ * Scope (consolidated group vs single business) cannot be inferred from numbers,
+ * so the refusal to decide is explicit.
+ */
+export function buildEvidenceConflicts({ declaredDraft = {}, publicDraft = {}, basis = null, declaredPeriod = null } = {}) {
+  const basisPeriod = periodFromBasis(basis);
+  const conflicts = [];
+  for (const { field, label } of CONFLICT_FIELDS) {
+    const declared = declaredDraft?.[field];
+    const published = publicDraft?.[field];
+    if (!Number.isFinite(declared) || !Number.isFinite(published) || published === 0) continue;
+    const declaredPeriodEnd = typeof declaredDraft?.periodEnd === "string" ? declaredDraft.periodEnd : declaredPeriod;
+    if (declaredPeriodEnd && basisPeriod && declaredPeriodEnd !== basisPeriod) {
+      conflicts.push({
+        field, label, kind: "period-mismatch",
+        declared, public: published, declaredPeriod: declaredPeriodEnd, publicPeriod: basisPeriod,
+        selected: "declared", reason: "申报期间与公开数据期间不同，不能直接比较；未按冲突处理。"
+      });
+      continue;
+    }
+    const relativeDiffPct = round1(Math.abs(declared - published) / Math.abs(published) * 100);
+    if (relativeDiffPct <= 5) continue;
+    conflicts.push({
+      field, label, kind: "numeric-conflict",
+      declared, public: published, declaredPeriod: declaredPeriodEnd || null, publicPeriod: basisPeriod,
+      relativeDiffPct, selected: "declared",
+      reason: "同一期间数值差异超过 5%；保留双方值。集团合并口径与单一业务口径无法由数字自动判定，需要用户确认。"
+    });
+  }
+  return conflicts;
+}
+
+function conflictLines(conflicts) {
+  if (!conflicts.length) return [];
+  const lines = ["", "**证据冲突（未静默覆盖）**"];
+  for (const item of conflicts) {
+    const gap = item.kind === "numeric-conflict" ? `，差异 ${item.relativeDiffPct}%` : "";
+    lines.push(`- ${item.label}：申报 ${usd(item.declared)}（${item.declaredPeriod || "期间未注明"}） vs 公开 ${usd(item.public)}（${item.publicPeriod || "期间未注明"}）${gap}；采用申报值，公开值保留作对照。`);
+  }
+  lines.push("- 采用申报值不等于公开数据错误；请确认评估口径是集团合并还是单一业务。");
+  return lines;
+}
+
 function usd(value) {
   if (typeof value !== "number" || !Number.isFinite(value)) return "n/a";
   if (Math.abs(value) >= 1_000_000_000) return `$${(value / 1_000_000_000).toFixed(2)}B`;
@@ -58,6 +120,7 @@ export async function runCompanyDiscovery(tools, company, draft = null) {
   const publicDraft = result.draft || {};
   const basis = result.derived?.basis || "latest SEC filing";
   const capital = result.capitalStructure;
+  const conflicts = buildEvidenceConflicts({ declaredDraft: draft || {}, publicDraft, basis });
   const lines = [
     `**${result.company?.name || company}（${result.company?.ticker || company}）自动发现**`,
     `已从 SEC EDGAR 取到 ${basis} 的公开数据：`,
@@ -72,6 +135,7 @@ export async function runCompanyDiscovery(tools, company, draft = null) {
   } else {
     lines.push("- 资本结构 overlay：不可用（申报缺少债务/利息字段）");
   }
+  lines.push(...conflictLines(conflicts));
   if (fallbackResidual.length) {
     lines.push("", `**还差 ${fallbackResidual.length} 项经营数据**（SEC 不披露，不能编）：`);
     fallbackResidual.forEach((field, index) => {
@@ -88,6 +152,7 @@ export async function runCompanyDiscovery(tools, company, draft = null) {
     draft: publicDraft,
     capitalStructure: capital ?? null,
     facts: result.facts ?? [],
+    evidenceConflicts: conflicts,
     answer: lines.join("\n")
   };
 }

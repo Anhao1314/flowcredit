@@ -36,7 +36,7 @@ function number(value, digits = 3) {
   return typeof value === "number" && Number.isFinite(value) ? Number(value.toFixed(digits)) : "n/a";
 }
 
-export async function runQuantResearch(input = {}, { tools } = {}) {
+export async function runQuantResearch(input = {}, { tools, signal = null } = {}) {
   if (!tools || typeof tools.execute !== "function") {
     return { ok: false, workflow: QUANT_RESEARCH_ID, code: "TOOLS_UNAVAILABLE", message: "deterministic tools are not configured" };
   }
@@ -44,6 +44,7 @@ export async function runQuantResearch(input = {}, { tools } = {}) {
   if (periods < 4 || periods > 24) {
     return { ok: false, workflow: QUANT_RESEARCH_ID, code: "INVALID_INPUT", message: "periods must be an integer between 4 and 24" };
   }
+  signal?.throwIfAborted();
   const panel = await safeExecute(tools, "build_research_panel", { periods });
   const steps = [{ tool: "build_research_panel", ok: panel?.ok === true, code: panel?.code ?? null }];
   if (!panel?.ok) {
@@ -53,12 +54,16 @@ export async function runQuantResearch(input = {}, { tools } = {}) {
     };
   }
   const panelId = panel.panelId;
+  signal?.throwIfAborted();
   const factor = await safeExecute(tools, "factor_report", { panelId });
   steps.push({ tool: "factor_report", ok: factor?.ok === true, code: factor?.code ?? null });
+  signal?.throwIfAborted();
   const model = await safeExecute(tools, "build_scoring_model", { panelId, holdoutPeriods: 2 });
   steps.push({ tool: "build_scoring_model", ok: model?.ok === true, code: model?.code ?? null });
+  signal?.throwIfAborted();
   const replay = await safeExecute(tools, "replay_report", { panelId });
   steps.push({ tool: "replay_report", ok: replay?.ok === true, code: replay?.code ?? null });
+  signal?.throwIfAborted();
   const calibration = await safeExecute(tools, "calibration_report", { panelId });
   steps.push({ tool: "calibration_report", ok: calibration?.ok === true, code: calibration?.code ?? null });
 

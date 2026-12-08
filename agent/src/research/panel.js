@@ -37,19 +37,35 @@ function finite(value) { return typeof value === "number" && Number.isFinite(val
 const round1 = value => finite(value) ? Math.round(value * 10) / 10 : null;
 const round3 = value => finite(value) ? Math.round(value * 1000) / 1000 : null;
 
-function factAt(facts, field, periodEnd) {
-  const pool = (facts || []).filter(fact => fact.field === field && fact.periodEnd === periodEnd);
-  return pool.sort((a, b) => String(b.filed || "").localeCompare(String(a.filed || "")))[0] || null;
+function validIsoDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-function valueAt(facts, field, periodEnd) {
-  const fact = factAt(facts, field, periodEnd);
+/**
+ * Point-in-time fact lookup: only facts FILED on or before the snapshot date can be
+ * used. The old implementation picked the latest filed value for a period, so a later
+ * restatement leaked into an earlier snapshot. A missing/invalid filed date is unknown
+ * and never treated as available early.
+ */
+function factAt(facts, field, periodEnd, asOfDate = null) {
+  const cutoff = asOfDate ?? "9999-12-31";
+  const pool = (facts || []).filter(fact => fact.field === field && fact.periodEnd === periodEnd &&
+    validIsoDate(fact.filed) && fact.filed <= cutoff);
+  return pool.sort((a, b) => String(b.filed).localeCompare(String(a.filed)))[0] || null;
+}
+
+function valueAt(facts, field, periodEnd, asOfDate = null) {
+  const fact = factAt(facts, field, periodEnd, asOfDate);
   return fact && finite(fact.value) ? fact.value : null;
 }
 
-/** 单公司 facts → 季度观测（以收入事实的报告期为锚）。 */
+/** 单公司 facts → 季度观测（以最早可得收入申报为锚，所有字段按申报日截断）。 */
 export function observationsForCompany(lookup) {
-  const revenueFacts = (lookup.facts || []).filter(fact => fact.field === "revenueUsd");
+  const allFacts = (lookup.facts || []).filter(fact => validIsoDate(fact.filed) && validIsoDate(fact.periodEnd));
+  const revenueFacts = allFacts.filter(fact => fact.field === "revenueUsd")
+    .sort((a, b) => String(a.filed).localeCompare(String(b.filed)) || String(a.periodEnd).localeCompare(String(b.periodEnd)));
   const byPeriod = new Map();
   for (const fact of revenueFacts) {
     if (!byPeriod.has(fact.periodEnd)) byPeriod.set(fact.periodEnd, fact);
@@ -60,18 +76,18 @@ export function observationsForCompany(lookup) {
     const end = revenueFact.periodEnd;
     const revenueUsd = revenueFact.value;
     const annual = String(revenueFact.form) === "10-K";
-    const grossProfitUsd = valueAt(lookup.facts, "grossProfitUsd", end);
-    const costOfRevenueUsd = valueAt(lookup.facts, "costOfRevenueUsd", end);
-    const operatingIncomeUsd = valueAt(lookup.facts, "operatingIncomeUsd", end);
-    const netIncomeUsd = valueAt(lookup.facts, "netIncomeUsd", end);
-    const interestExpenseUsd = valueAt(lookup.facts, "interestExpenseUsd", end);
-    const cashUsd = valueAt(lookup.facts, "cashUsd", end);
-    const debtUsd = valueAt(lookup.facts, "debtUsd", end);
-    const equityUsd = valueAt(lookup.facts, "equityUsd", end);
-    const operatingCashFlowUsd = valueAt(lookup.facts, "operatingCashFlowUsd", end);
-    const rdExpenseUsd = valueAt(lookup.facts, "rdExpenseUsd", end);
-    const sbcExpenseUsd = valueAt(lookup.facts, "sbcExpenseUsd", end);
-    const assetsUsd = valueAt(lookup.facts, "assetsUsd", end);
+    const grossProfitUsd = valueAt(allFacts, "grossProfitUsd", end, revenueFact.filed);
+    const costOfRevenueUsd = valueAt(allFacts, "costOfRevenueUsd", end, revenueFact.filed);
+    const operatingIncomeUsd = valueAt(allFacts, "operatingIncomeUsd", end, revenueFact.filed);
+    const netIncomeUsd = valueAt(allFacts, "netIncomeUsd", end, revenueFact.filed);
+    const interestExpenseUsd = valueAt(allFacts, "interestExpenseUsd", end, revenueFact.filed);
+    const cashUsd = valueAt(allFacts, "cashUsd", end, revenueFact.filed);
+    const debtUsd = valueAt(allFacts, "debtUsd", end, revenueFact.filed);
+    const equityUsd = valueAt(allFacts, "equityUsd", end, revenueFact.filed);
+    const operatingCashFlowUsd = valueAt(allFacts, "operatingCashFlowUsd", end, revenueFact.filed);
+    const rdExpenseUsd = valueAt(allFacts, "rdExpenseUsd", end, revenueFact.filed);
+    const sbcExpenseUsd = valueAt(allFacts, "sbcExpenseUsd", end, revenueFact.filed);
+    const assetsUsd = valueAt(allFacts, "assetsUsd", end, revenueFact.filed);
 
     const grossMarginPct = finite(grossProfitUsd) && revenueUsd > 0
       ? grossProfitUsd / revenueUsd * 100
@@ -138,7 +154,7 @@ export function observationsForCompany(lookup) {
 }
 
 /** 市值/DD/前瞻标签：filed 对齐，缺失即 null，绝不插值。 */
-function attachMarketFields(observations, { shares, closes }) {
+function attachMarketFields(observations, { shares, sharesFiled = null, sharesEnd = null, closes }) {
   if (!closes || !Array.isArray(closes) || !closes.length) {
     for (const item of observations) item.ddReason = "no-price";
     return observations;
@@ -151,9 +167,14 @@ function attachMarketFields(observations, { shares, closes }) {
     const upTo = closes.filter(row => row.date <= asOf);
     const vol = annualizedVolPct(upTo);
     if (finite(vol) && vol > 0) item.equityVolPct = vol;
-    if (finite(shares) && shares > 0 && base.close > 0) item.marketCapUsd = Math.round(shares * base.close);
+    // Point-in-time shares: a later 10-Q share count must not be used at an earlier
+    // filed date, and the share-count period must not postdate the observation.
+    const sharesKnown = finite(shares) && shares > 0 &&
+      (!sharesFiled || (validIsoDate(sharesFiled) && sharesFiled <= asOf)) &&
+      (!sharesEnd || (validIsoDate(sharesEnd) && sharesEnd <= item.periodEnd));
+    if (sharesKnown && base.close > 0) item.marketCapUsd = Math.round(shares * base.close);
     if (!item.marketCapUsd) {
-      item.ddReason = !finite(shares) || shares <= 0 ? "no-shares" : base.close <= 0 ? "no-price" : "no-market-cap";
+      item.ddReason = !finite(shares) || shares <= 0 ? "no-shares" : base.close <= 0 ? "no-price" : !sharesKnown ? "shares-not-yet-filed" : "no-market-cap";
     } else if (!finite(item.debtUsd) || item.debtUsd <= 0) {
       item.ddReason = "no-debt";
     } else if (!finite(vol) || vol <= 0) {
@@ -214,7 +235,12 @@ export async function buildResearchPanel({ secEdgar, priceFeed = null, tickers =
     const lookup = result.value.lookup;
     const closes = result.value.closes || null;
     resolved.push({ ticker, name: lookup.company.name, cik: lookup.company.cik });
-    observations.push(...attachMarketFields(observationsForCompany(lookup), { shares: lookup.sharesOutstanding?.value ?? null, closes }));
+    observations.push(...attachMarketFields(observationsForCompany(lookup), {
+      shares: lookup.sharesOutstanding?.value ?? null,
+      sharesFiled: lookup.sharesOutstanding?.filed ?? null,
+      sharesEnd: lookup.sharesOutstanding?.end ?? null,
+      closes
+    }));
   });
   const featureCoverage = {};
   for (const factor of PANEL_FACTORS) {
