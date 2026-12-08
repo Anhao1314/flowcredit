@@ -3,217 +3,240 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>FlowCredit · 经营研究对话</title>
+<title>FlowCredit · AI compute risk</title>
 <style>
   :root {
-    color-scheme: light;
-    --bg: #f7f7f8; --panel: #ffffff; --sidebar: #ffffff; --ink: #1a1a1e;
-    --muted: #6e6e73; --line: #e6e6ea; --accent: #2e5cf6; --accent-soft: #edf1fe;
-    --warn: #d99118; --danger: #dd4b4f; --good: #2e9e5b; --user-bubble: #e8e8ec;
+    color-scheme: light dark;
+    --bg: #f7f7f8; --panel: #ffffff; --text: #1a1a1e; --muted: #6e6e73; --faint: #8e8e93;
+    --line: #e6e6ea; --line-strong: #d8d8de; --accent: #2e5cf6; --accent-soft: #edf1fe;
+    --user: #e8e8ec; --good: #2e9e5b; --danger: #dd4b4f; --warn: #d99118;
+    --shadow: 0 1px 3px rgba(20,21,26,.08); --shadow-lg: 0 10px 30px rgba(20,21,26,.06);
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0d0d0f; --panel: #17171a; --text: #f2f2f4; --muted: #a0a0a8; --faint: #6e6e76;
+      --line: #2a2a2f; --line-strong: #3a3a41; --accent: #5b86ff; --accent-soft: rgba(91,134,255,.14);
+      --user: #2a2a2f; --good: #52c47d; --danger: #ff6b6f; --warn: #e0a83c;
+      --shadow: 0 1px 3px rgba(0,0,0,.4); --shadow-lg: 0 10px 30px rgba(0,0,0,.35);
+    }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
-  body { background: var(--bg); color: var(--ink);
-    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
-  button, textarea { font: inherit; }
-  .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); height: 100vh; }
-  .sidebar { background: var(--sidebar); border-right: 1px solid var(--line); padding: 20px 16px;
-    display: flex; flex-direction: column; gap: 18px; min-height: 0; }
-  .brand { display: flex; gap: 10px; align-items: center; padding: 2px 6px 14px; border-bottom: 1px solid var(--line); }
-  .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: #fff;
-    display: grid; place-items: center; font: 700 12px var(--mono); letter-spacing: .02em; }
-  .brand h1 { font-size: 15px; margin: 0; letter-spacing: -.01em; }
-  .brand small { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
-  .new { width: 100%; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
-    border-radius: 10px; padding: 9px 12px; text-align: left; cursor: pointer; font-weight: 500; }
-  .new:hover { border-color: var(--accent); color: var(--accent); }
-  .side-label { color: var(--muted); font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; margin: 0 0 6px; }
-  .side-block { padding: 0 6px; }
-  .side-block p { margin: 0; font-size: 12.5px; color: var(--muted); }
-  .side-block .value { color: var(--ink); font-family: var(--mono); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .badge { border: 1px solid var(--line); background: var(--panel); border-radius: 999px;
-    padding: 1px 9px; font-size: 11.5px; color: var(--muted); }
-  .badge strong { color: var(--accent); font-weight: 600; }
-  .side-footer { margin-top: auto; padding: 12px 6px 2px; border-top: 1px solid var(--line);
-    color: var(--muted); font-size: 11.5px; line-height: 1.55; }
-  .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px;
-    padding: 16px 28px 13px; border-bottom: 1px solid var(--line); background: rgba(247,247,248,.92); }
-  .topbar h2 { font-size: 14px; margin: 0; font-weight: 600; }
-  .topbar p { margin: 1px 0 0; color: var(--muted); font-size: 11.5px; font-family: var(--mono); }
-  .mode { display: flex; align-items: center; gap: 3px; background: var(--panel);
-    border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
-  .mode button { border: 0; background: transparent; color: var(--muted); font-size: 11.5px;
-    padding: 5px 9px; border-radius: 7px; cursor: pointer; }
-  .mode button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-  .session-toggle { display: flex; align-items: center; gap: 5px; color: var(--muted);
-    font-size: 10.5px; margin-left: 5px; white-space: nowrap; cursor: pointer; }
-  .session-toggle input { accent-color: var(--accent); margin: 0; }
-  .status { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: #9a9aa2; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  button, textarea, input { font: inherit; }
+  button { color: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ── animated bot avatar ─────────────────────────────────────── */
+  .bot-avatar { display: inline-block; flex: none; filter: drop-shadow(0 3px 8px rgba(61,125,255,.28)); }
+  .bot-avatar svg { display: block; }
+  .bot-avatar .eye { transform-box: fill-box; transform-origin: center; animation: avatar-blink 4.6s infinite; }
+  .bot-avatar.idle { animation: avatar-float 3.6s ease-in-out infinite; }
+  .bot-avatar.think .eye { animation: avatar-look 1.5s ease-in-out infinite; }
+  .bot-avatar.think { animation: avatar-float 1.1s ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(90,140,255,.65)); }
+  .bot-avatar.alert .eye { transform: scale(1.15,1.3); animation: none; }
+  .bot-avatar.alert { filter: drop-shadow(0 0 12px rgba(90,140,255,.7)); }
+  .bot-avatar.happy .eye { transform: scaleY(.42) translateY(3.5px); animation: none; }
+  .bot-avatar.happy { animation: avatar-bounce .5s ease-in-out 2; filter: drop-shadow(0 0 12px rgba(90,140,255,.6)); }
+  @keyframes avatar-blink { 0%,91%,100% { transform: scaleY(1); } 94%,97% { transform: scaleY(.1); } }
+  @keyframes avatar-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+  @keyframes avatar-look { 0%,100% { transform: translate(0,0); } 50% { transform: translate(1.5px,-2.5px); } }
+  @keyframes avatar-bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+  /* ── header ─────────────────────────────────────────────────── */
+  .topbar {
+    position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px;
+    padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--bg);
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 750; letter-spacing: -.02em; line-height: 1.15; }
+  .brand small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; letter-spacing: .01em; }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 9px; }
+  .mode { display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .mode button { border: 0; background: transparent; color: var(--muted); padding: 5px 9px; border-radius: 7px; font-size: 11.5px; cursor: pointer; white-space: nowrap; }
+  .mode button.active { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+  .icon-btn { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--muted); cursor: pointer; display: grid; place-items: center; font-size: 17px; line-height: 1; }
+  .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .status { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
   .dot.busy { background: var(--warn); animation: pulse 1.1s ease-in-out infinite; }
-  .dot.ok { background: var(--accent); }
+  .dot.ok { background: var(--good); }
   .dot.error { background: var(--danger); }
-  @keyframes pulse { 50% { opacity: .35; } }
-  .thread { flex: 1; overflow: auto; scroll-behavior: smooth; padding: 30px 24px 26px; }
+  @keyframes pulse { 50% { opacity: .3; } }
+
+  /* ── thread ─────────────────────────────────────────────────── */
+  .thread { flex: 1; overflow: auto; padding: 38px 24px 24px; scroll-behavior: smooth; }
   .thread-inner { width: min(820px, 100%); margin: 0 auto; }
-  .welcome { padding: 32px 4px; }
-  .welcome h3 { font-size: 26px; line-height: 1.3; letter-spacing: -.02em; margin: 0 0 10px; font-weight: 600; }
-  .welcome p { color: var(--muted); margin: 0 0 22px; max-width: 620px; }
-  .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 620px; }
-  .quick { text-align: left; border: 1px solid var(--line); background: var(--panel);
-    border-radius: 11px; padding: 10px 12px; cursor: pointer; color: var(--ink); font-size: 13px; }
-  .quick:hover { border-color: var(--accent); color: var(--accent); }
-  .quick small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
-  .turn { margin: 26px 0; }
-  .user { display: flex; justify-content: flex-end; gap: 10px; }
-  .user .bubble { background: var(--user-bubble); border-radius: 14px 14px 4px 14px; padding: 11px 15px;
-    max-width: 78%; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .user .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line);
-    display: grid; place-items: center; font: 600 10px var(--mono); color: var(--muted); flex: none; margin-top: 2px; }
-  .agent { border: 1px solid var(--line); background: var(--panel); border-radius: 16px; padding: 15px 17px; }
-  .agent-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .agent-head .mark { width: 22px; height: 22px; border-radius: 7px; font-size: 9px; }
-  .agent-head .name { font-weight: 600; font-size: 13px; }
-  .agent-head .model { margin-left: auto; color: var(--muted); font: 11px var(--mono); }
-  .thinking { border: 1px solid var(--line); border-radius: 10px; background: #fbfbfc; margin: 0 0 10px; }
-  .thinking summary { cursor: pointer; padding: 7px 11px; color: var(--muted); font-size: 12px; user-select: none; }
-  .thinking-lines { padding: 0 12px 10px; border-top: 1px solid var(--line); }
-  .think-line { color: var(--muted); font-size: 12.5px; line-height: 1.55; padding: 6px 0 0; white-space: pre-wrap; }
-  .think-line .src { font: 10px var(--mono); color: var(--accent); border: 1px solid var(--line);
-    border-radius: 999px; padding: 0 6px; margin-right: 6px; }
-  .tools { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
-  .tool { display: flex; align-items: flex-start; gap: 9px; border: 1px solid var(--line);
-    border-radius: 9px; padding: 7px 10px; background: #fbfbfc; font-size: 12px; }
-  .tool-icon { width: 14px; height: 14px; flex: none; margin-top: 2px; border-radius: 50%; }
-  .tool.running .tool-icon { border: 2px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; }
-  .tool.done .tool-icon { background: var(--good); }
-  .tool.error .tool-icon { background: var(--danger); }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .tool-main { min-width: 0; flex: 1; }
-  .tool-name { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
-  .tool-args { color: var(--muted); font-family: var(--mono); font-size: 10.5px;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
-  .tool-status { color: var(--muted); font-size: 11px; white-space: nowrap; font-family: var(--mono); }
-  .tool.done .tool-status { color: var(--good); }
-  .tool.error .tool-status { color: var(--danger); }
-  .answer { font-size: 14.5px; line-height: 1.7; overflow-wrap: anywhere; }
-  .answer h1, .answer h2, .answer h3, .answer h4 { font-size: 14px; margin: 14px 0 6px; letter-spacing: -.01em; }
+  .welcome { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(22px, 5.5vh, 58px) 0 26px; }
+  .welcome-avatar { margin-bottom: 12px; }
+  .wordmark { display: flex; align-items: center; gap: 5px; font-size: clamp(32px, 5vw, 42px); font-weight: 800; letter-spacing: -1.2px; line-height: 1; }
+  .wordmark .dot-blue { width: 11px; height: 11px; margin: 2px 0 0 2px; border-radius: 50%; background: var(--accent); }
+  .welcome-sub { margin: 10px 0 0; color: var(--text); font-size: 14px; font-weight: 550; }
+  .welcome-copy { margin: 7px 0 0; max-width: 560px; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+  .quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(760px, 100%); margin-top: 20px; }
+  .quick { text-align: left; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 10px 12px; cursor: pointer; color: var(--text); font-size: 12.5px; box-shadow: var(--shadow); transition: border-color .15s, transform .15s; }
+  .quick:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .quick small { display: block; margin-top: 2px; color: var(--muted); font-size: 10.5px; line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .turn { margin: 25px 0; }
+  .turn.user { display: flex; justify-content: flex-end; }
+  .user .bubble { max-width: 80%; padding: 10px 14px; border-radius: 18px 18px 5px 18px; background: var(--user); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+  .agent-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .agent-head .name { font-size: 13px; font-weight: 650; letter-spacing: -.01em; }
+  .agent-head .model { color: var(--faint); font: 10.5px var(--mono); }
+  .agent-head .turn-time { margin-left: auto; color: var(--faint); font: 10px var(--mono); }
+  .answer { font-size: 14.5px; line-height: 1.72; overflow-wrap: anywhere; }
+  .answer h1, .answer h2, .answer h3, .answer h4 { margin: 15px 0 6px; font-size: 14px; letter-spacing: -.01em; }
   .answer p { margin: 0 0 9px; }
   .answer ul, .answer ol { margin: 4px 0 10px; padding-left: 21px; }
   .answer li { margin: 2px 0; }
-  .answer code { font-family: var(--mono); font-size: .9em; background: #f2f2f4; padding: 1px 5px; border-radius: 4px; }
-  .answer pre { background: #f2f2f4; border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px;
-    overflow: auto; font: 12px/1.55 var(--mono); }
-  .answer pre code { background: transparent; padding: 0; }
-  .answer blockquote { margin: 8px 0; padding: 4px 12px; border-left: 3px solid var(--line); color: var(--muted); }
-  .answer hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
-  .answer .table-wrap { overflow: auto; margin: 8px 0; }
+  .answer code { padding: 1px 5px; border-radius: 4px; background: var(--user); font: .9em var(--mono); }
+  .answer pre { overflow: auto; margin: 8px 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 9px; background: var(--user); font: 12px/1.55 var(--mono); }
+  .answer pre code { padding: 0; background: transparent; }
+  .answer blockquote { margin: 8px 0; padding: 4px 12px; border-left: 3px solid var(--line-strong); color: var(--muted); }
+  .answer hr { margin: 12px 0; border: 0; border-top: 1px solid var(--line); }
+  .table-wrap { overflow: auto; margin: 8px 0; }
   .answer table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  .answer th, .answer td { border: 1px solid var(--line); padding: 5px 7px; text-align: left; vertical-align: top; }
-  .answer th { background: #f2f2f4; font-weight: 600; }
-  .cursor { display: inline-block; width: 7px; height: 15px; background: var(--accent);
-    vertical-align: -2px; margin-left: 2px; animation: blink 1s steps(2) infinite; }
+  .answer th, .answer td { padding: 5px 7px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .answer th { background: var(--user); font-weight: 650; }
+  .cursor { display: inline-block; width: 7px; height: 15px; margin-left: 2px; vertical-align: -2px; background: var(--accent); animation: blink 1s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  .verdict { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+
+  .thinking { margin: 8px 0 4px; }
+  .thinking summary { cursor: pointer; color: var(--faint); font: 10.5px var(--mono); user-select: none; }
+  .thinking-lines { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--line); }
+  .think-line { padding: 3px 0; color: var(--muted); font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; }
+  .think-line .src { margin-right: 6px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; color: var(--accent); font: 9.5px var(--mono); }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+  .tool { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 10.5px; }
+  .tool-icon { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--faint); }
+  .tool.running .tool-icon { border: 1.5px solid var(--line); border-top-color: var(--accent); background: transparent; animation: spin .8s linear infinite; }
+  .tool.done .tool-icon { background: var(--good); }
+  .tool.error .tool-icon { background: var(--danger); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tool-name { color: var(--text); font-family: var(--mono); }
+  .tool-args { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--faint); font-family: var(--mono); }
+  .tool-status { color: var(--muted); font-family: var(--mono); white-space: nowrap; }
+  .tool.done .tool-status { color: var(--good); }
+  .tool.error .tool-status { color: var(--danger); }
+
+  .verdict { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
   .verdict-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .metric { border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; background: #fbfbfc; }
-  .metric span { display: block; color: var(--muted); font-size: 10.5px; }
-  .metric strong { display: block; font: 600 16px var(--mono); margin-top: 1px; }
-  .missing { margin-top: 9px; color: var(--muted); font-size: 12px; }
+  .metric { padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
+  .metric span { display: block; color: var(--muted); font-size: 10px; }
+  .metric strong { display: block; margin-top: 1px; font: 650 16px var(--mono); }
+  .missing { margin-top: 9px; color: var(--muted); font-size: 11.5px; }
   .missing .chips { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 4px; }
-  .missing .chip { border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; font-family: var(--mono); font-size: 10.5px; }
-  .fp { margin-top: 7px; color: var(--muted); font: 10.5px var(--mono); overflow-wrap: anywhere; }
-  .turn-meta { margin-top: 10px; color: var(--muted); font: 10.5px var(--mono); display: flex; gap: 10px; flex-wrap: wrap; }
-  .turn-error { margin-top: 10px; color: var(--danger); font-size: 12.5px; }
-  .composer { border-top: 1px solid var(--line); background: rgba(247,247,248,.96); padding: 13px 24px 17px; }
-  .composer-inner { width: min(820px, 100%); margin: 0 auto; }
-  .composer-box { border: 1px solid var(--line); background: var(--panel); border-radius: 13px; padding: 10px 12px; }
-  .composer-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  textarea { width: 100%; resize: none; border: 0; outline: 0; background: transparent; color: var(--ink);
-    min-height: 46px; max-height: 180px; line-height: 1.55; }
-  .composer-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 5px; }
-  .composer-actions .hint { color: var(--muted); font-size: 11px; }
-  .send { border: 0; border-radius: 9px; background: var(--accent); color: #fff; font-weight: 500;
-    padding: 7px 15px; cursor: pointer; min-width: 70px; }
-  .send:disabled { opacity: .5; cursor: default; }
-  .send.stop { background: var(--danger); }
-  .quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .quick-row button { border: 1px solid var(--line); background: transparent; color: var(--muted);
-    border-radius: 999px; padding: 2px 9px; font-size: 11.5px; cursor: pointer; }
-  .quick-row button:hover { border-color: var(--accent); color: var(--accent); }
-  @media (max-width: 780px) {
-    .app { grid-template-columns: 1fr; }
-    .sidebar { display: none; }
-    .topbar { padding: 14px 18px 12px; }
-    .thread { padding: 22px 16px; }
-    .composer { padding: 11px 16px 14px; }
+  .missing .chip { padding: 0 7px; border: 1px solid var(--line); border-radius: 999px; font: 10px var(--mono); }
+  .fp { margin-top: 7px; color: var(--faint); font: 10px var(--mono); overflow-wrap: anywhere; }
+  .note { margin-top: 8px; color: var(--muted); font-size: 11.5px; }
+  .turn-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 9px; color: var(--faint); font: 10px var(--mono); }
+  .turn-error { margin-top: 9px; color: var(--danger); font-size: 12px; }
+
+  /* ── composer ───────────────────────────────────────────────── */
+  .composer-wrap { padding: 0 24px 18px; }
+  .composer { width: min(820px, 100%); margin: 0 auto; padding: 12px 14px 9px; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); box-shadow: var(--shadow-lg); }
+  .composer:focus-within { border-color: var(--line-strong); }
+  .composer textarea { width: 100%; min-height: 42px; max-height: 180px; padding: 0 2px; border: 0; outline: 0; resize: none; background: transparent; color: var(--text); font: inherit; font-size: 14px; line-height: 1.55; }
+  .composer textarea::placeholder { color: var(--faint); }
+  .composer-row { display: flex; align-items: center; gap: 9px; margin-top: 4px; }
+  .session-toggle { display: flex; align-items: center; gap: 4px; color: var(--faint); font-size: 10.5px; white-space: nowrap; cursor: pointer; }
+  .session-toggle input { margin: 0; accent-color: var(--accent); }
+  .route { margin-left: auto; color: var(--faint); font: 10px var(--mono); white-space: nowrap; }
+  .key-state { color: var(--faint); font: 10px var(--mono); white-space: nowrap; }
+  .key-state.ok { color: var(--good); }
+  .key-state.missing { color: var(--warn); }
+  .key-btn { border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--muted); padding: 2px 7px; font: 10px var(--mono); cursor: pointer; white-space: nowrap; }
+  .key-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .send-circle { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--text); color: var(--bg); font-size: 16px; cursor: pointer; transition: opacity .15s, transform .15s; }
+  .send-circle:hover { transform: translateY(-1px); }
+  .send-circle:disabled { background: var(--line); color: var(--faint); cursor: not-allowed; transform: none; }
+  .send-circle.stop { background: var(--danger); color: #fff; font-size: 11px; }
+  .foot-note { width: min(820px, 100%); margin: 9px auto 0; color: var(--faint); font-size: 10px; text-align: center; }
+
+  /* ── API key dialog ─────────────────────────────────────────── */
+  dialog { width: min(420px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text); box-shadow: 0 24px 80px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(0,0,0,.35); backdrop-filter: blur(2px); }
+  .key-form { padding: 18px; }
+  .key-form h3 { margin: 0; font-size: 15px; }
+  .key-form p { margin: 6px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+  .key-form input { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; outline: 0; background: var(--bg); color: var(--text); font: 12px var(--mono); }
+  .key-form input:focus { border-color: var(--accent); }
+  .key-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .key-actions button { padding: 7px 13px; border-radius: 8px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: 12px; }
+  .key-actions .primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .key-actions .primary:hover { opacity: .92; }
+
+  @media (max-width: 720px) {
+    .topbar { padding: 12px 16px; gap: 8px; }
+    .brand small { display: none; }
+    .status span:last-child { display: none; }
+    .thread { padding: 26px 16px 16px; }
+    .composer-wrap { padding: 0 12px 12px; }
     .quick-grid { grid-template-columns: 1fr; }
     .verdict-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .route { display: none; }
+    .user .bubble { max-width: 88%; }
   }
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="mark">FC</div>
-      <div><h1>FlowCredit</h1><small>AI compute risk</small></div>
+<header class="topbar">
+  <div class="brand">
+    <span id="brand-avatar"></span>
+    <div><h1>FlowCredit</h1><small>AI compute risk</small></div>
+  </div>
+  <div class="top-actions">
+    <div class="mode" role="group" aria-label="运行模式">
+      <button type="button" data-mode="finch" class="active">Finch P4</button>
+      <button type="button" data-mode="local">本地实时</button>
     </div>
-    <button class="new" id="new" type="button">＋ 新对话</button>
-    <div class="side-block">
-      <p class="side-label">当前会话</p>
-      <div class="value" id="session-label">新建会话</div>
-    </div>
-    <div class="side-block">
-      <p class="side-label">运行层</p>
-      <div class="badges" id="runtime-badges">
-        <span class="badge"><strong>DeepSeek</strong> 编排</span>
-        <span class="badge">22 tools</span>
-        <span class="badge">确定性内核</span>
-      </div>
-    </div>
-    <div class="side-footer" id="side-note">
-      LLM 只做编排与解释；TAI / CCI / 等级 / 指纹由确定性引擎产出。
-    </div>
-  </aside>
+    <div class="status" title="运行状态"><span class="dot" id="dot"></span><span id="status">就绪</span></div>
+    <button class="icon-btn" id="new" type="button" title="新对话" aria-label="新对话">＋</button>
+  </div>
+</header>
 
-  <main class="main">
-    <header class="topbar">
-      <div>
-        <h2>经营研究对话</h2>
-        <p id="route-label">Finch P4 · /api/v1/finch（非流式）</p>
-      </div>
-      <div class="mode" role="group" aria-label="运行模式">
-        <button type="button" data-mode="finch" class="active">Finch P4</button>
-        <button type="button" data-mode="local">本地实时</button>
-        <label class="session-toggle" title="Finch P4 默认不转发自定义 header；勾选后模拟平台转发会话 id">
-          <input type="checkbox" id="session-toggle" /> 模拟 session
-        </label>
-      </div>
-      <div class="status"><span class="dot" id="dot"></span><span id="status">就绪</span></div>
-    </header>
+<main class="thread" id="thread" role="log" aria-live="polite">
+  <div class="thread-inner" id="thread-inner"></div>
+</main>
 
-    <section class="thread" id="thread" role="log" aria-live="polite">
-      <div class="thread-inner" id="thread-inner"></div>
-    </section>
+<footer class="composer-wrap">
+  <form class="composer" id="form">
+    <textarea id="text" rows="1" maxlength="10000" placeholder="问一家 AI 算力公司的经营问题，或粘贴经营数据…" required></textarea>
+    <div class="composer-row">
+      <label class="session-toggle" title="Finch P4 默认不转发自定义 header；勾选后模拟平台转发会话 id">
+        <input type="checkbox" id="session-toggle" /> 模拟 session
+      </label>
+      <span class="route" id="route-label">Finch P4 · 非流式</span>
+      <span class="key-state missing" id="key-state">未设置 Key</span>
+      <button class="key-btn" id="key-btn" type="button" title="设置 API Key">Key</button>
+      <button class="send-circle" id="send" type="submit" title="发送" aria-label="发送">↑</button>
+    </div>
+  </form>
+  <div class="foot-note" id="side-note">Finch P4 是同步单次 JSON；LLM 只做编排与解释，TAI / CCI / 等级 / 指纹由确定性引擎产出。</div>
+</footer>
 
-    <footer class="composer">
-      <div class="composer-inner">
-        <form class="composer-box" id="form">
-          <textarea id="text" rows="2" placeholder="描述一家 AI 推理 / GPU 算力公司的经营数据，或直接问：收入增长有没有转化成回款？" required></textarea>
-          <div class="composer-actions">
-            <span class="hint">Enter 发送 · Shift+Enter 换行 · 模型不可用时不会静默降级</span>
-            <button class="send" id="send" type="submit">发送</button>
-          </div>
-        </form>
-        <div class="quick-row" id="quick-row"></div>
-      </div>
-    </footer>
-  </main>
+<div class="sr-only" aria-hidden="true">
+  <span id="session-label"></span>
 </div>
+
+<dialog id="key-dialog">
+  <form class="key-form" id="key-form">
+    <h3>API Key</h3>
+    <p>线上服务启用了 Bearer 鉴权。Key 只保存在本机浏览器 localStorage，不会写入聊天内容或仓库。</p>
+    <input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="FLOWCREDIT_API_KEY" />
+    <div class="key-actions">
+      <button type="button" id="key-cancel">取消</button>
+      <button type="button" class="primary" id="key-save">保存并使用</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 (() => {
@@ -225,23 +248,60 @@
   const status = document.getElementById("status");
   const dot = document.getElementById("dot");
   const sessionLabel = document.getElementById("session-label");
-  const quickRow = document.getElementById("quick-row");
   const newButton = document.getElementById("new");
   const routeLabel = document.getElementById("route-label");
   const modeButtons = [...document.querySelectorAll("[data-mode]")];
   const sessionToggle = document.getElementById("session-toggle");
-  const runtimeBadges = document.getElementById("runtime-badges");
   const sideNote = document.getElementById("side-note");
+  const keyState = document.getElementById("key-state");
+  const keyButton = document.getElementById("key-btn");
+  const keyDialog = document.getElementById("key-dialog");
+  const keyInput = document.getElementById("key-input");
+  const keySave = document.getElementById("key-save");
+  const keyCancel = document.getElementById("key-cancel");
   let busy = false;
   let activeAbort = null;
   let mode = "finch";
 
   const SESSION_KEY = "flowcredit.finch.session";
+  const API_KEY = "flowcredit.apiKey";
   const readStore = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
   const writeStore = (key, value) => { try { sessionStorage.setItem(key, value); } catch { /* private mode */ } };
+  const readKey = () => { try { return localStorage.getItem(API_KEY) || ""; } catch { return ""; } };
+  const REQUIRE_KEY = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const canSend = () => !REQUIRE_KEY || Boolean(readKey());
   let session = readStore(SESSION_KEY) || ("web-" + crypto.randomUUID());
   writeStore(SESSION_KEY, session);
   sessionLabel.textContent = session;
+
+  // ── animated bot avatar ────────────────────────────────────────
+  let avatarSeq = 0;
+  let currentMood = "idle";
+  let moodTimer = null;
+  function botAvatarSVG(size, state, live) {
+    avatarSeq += 1;
+    const id = "bav" + avatarSeq;
+    const cls = "bot-avatar " + (state || "idle") + (live ? " live" : "");
+    return '<span class="' + cls + '" style="width:' + size + 'px;height:' + size + 'px">' +
+      '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<defs><radialGradient id="' + id + '" cx="35%" cy="28%" r="80%">' +
+      '<stop offset="0%" stop-color="#6fb1ff"/><stop offset="55%" stop-color="#3d7dff"/><stop offset="100%" stop-color="#2456e6"/>' +
+      '</radialGradient></defs>' +
+      '<circle cx="32" cy="32" r="29" fill="url(#' + id + ')"/>' +
+      '<ellipse class="eye" cx="23.5" cy="30" rx="5.2" ry="8.6" fill="#fff"/>' +
+      '<ellipse class="eye" cx="40.5" cy="30" rx="5.2" ry="8.6" fill="#fff"/>' +
+      '</svg></span>';
+  }
+  function setBotMood(mood, holdMs) {
+    if (mood !== "idle" && mood !== "think" && currentMood === "think") return;
+    currentMood = mood;
+    document.querySelectorAll(".bot-avatar.live").forEach(avatar => {
+      avatar.classList.remove("think", "happy", "alert");
+      if (mood !== "idle") avatar.classList.add(mood);
+    });
+    if (moodTimer) { clearTimeout(moodTimer); moodTimer = null; }
+    if (holdMs) moodTimer = setTimeout(() => setBotMood("idle"), holdMs);
+  }
 
   const STATUS = {
     assessed: "已裁决", "insufficient-evidence": "证据不足", help: "使用说明",
@@ -286,7 +346,7 @@
     return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(cell => cell.trim());
   }
 
-  /** 轻量 Markdown：标题/列表/代码块/引用/段落；全部先转义，安全渲染。 */
+  /** 轻量 Markdown：标题/列表/代码块/引用/表格；全部先转义，安全渲染。 */
   function renderMarkdown(src) {
     const lines = String(src ?? "").split("\n");
     const out = [];
@@ -372,51 +432,53 @@
   function hideWelcome() {
     const welcome = threadInner.querySelector(".welcome");
     if (welcome) welcome.remove();
+    document.body.classList.add("has-messages");
   }
 
   function renderWelcome() {
     threadInner.replaceChildren();
+    document.body.classList.remove("has-messages");
+    setBotMood("idle");
     const welcome = el("div", "welcome");
+    const avatar = el("div", "welcome-avatar");
+    avatar.innerHTML = botAvatarSVG(64, "idle", true);
+    const wordmark = el("div", "wordmark");
+    wordmark.append(document.createTextNode("FlowCredit"), el("span", "dot-blue"));
     welcome.append(
-      el("h3", null, "把经营问题问清楚，把数字算明白。"),
-      el("p", null, "直接描述一家 AI 推理 / GPU 算力公司的经营数据，或选一个示例。模型只负责编排与解释；TAI / CCI / 等级与指纹由确定性引擎产出。")
+      avatar,
+      wordmark,
+      el("p", "welcome-sub", "把经营问题问清楚，把数字算明白。"),
+      el("p", "welcome-copy", "直接描述一家 AI 推理 / GPU 算力公司的经营数据，或选一个示例。模型只负责编排与解释；TAI / CCI / 等级与指纹由确定性引擎产出。")
     );
     const grid = el("div", "quick-grid");
     for (const [label, prompt] of QUICK) {
       const button = el("button", "quick", label);
       button.type = "button";
-      button.append(el("small", null, prompt.length > 34 ? prompt.slice(0, 34) + "…" : prompt));
+      button.append(el("small", null, prompt.length > 36 ? prompt.slice(0, 36) + "…" : prompt));
       button.addEventListener("click", () => sendPrompt(prompt));
       grid.append(button);
     }
     welcome.append(grid);
     threadInner.append(welcome);
-  }
-
-  function renderQuickRow() {
-    quickRow.replaceChildren();
-    for (const [label, prompt] of QUICK.slice(0, 4)) {
-      const button = el("button", null, label);
-      button.type = "button";
-      button.addEventListener("click", () => sendPrompt(prompt));
-      quickRow.append(button);
-    }
+    document.getElementById("brand-avatar").innerHTML = botAvatarSVG(24, "idle", true);
   }
 
   function addUser(prompt) {
     const row = el("div", "turn user");
-    const bubble = el("div", "bubble", prompt);
-    const avatar = el("div", "avatar", "你");
-    row.append(bubble, avatar);
+    row.append(el("div", "bubble", prompt));
     threadInner.append(row);
   }
 
   function createTurn() {
     const row = el("div", "turn agent");
     const head = el("div", "agent-head");
-    head.append(el("div", "mark", "FC"), el("div", "name", "FlowCredit"));
-    const model = el("div", "model", "DeepSeek");
+    const avatar = el("span");
+    avatar.innerHTML = botAvatarSVG(26, "idle", true);
+    head.append(avatar.firstChild, el("span", "name", "FlowCredit"));
+    const model = el("span", "model", mode === "finch" ? "Finch P4" : "DeepSeek");
     head.append(model);
+    const time = el("span", "turn-time");
+    head.append(time);
     const thinking = el("details", "thinking");
     const summary = el("summary", null, "思考过程");
     const thinkingLines = el("div", "thinking-lines");
@@ -428,7 +490,7 @@
     const error = el("div", "turn-error");
     row.append(head, thinking, tools, answer, verdict, error, meta);
     threadInner.append(row);
-    return { row, thinking, summary, thinkingLines, tools, answer, verdict, error, meta, model, thinkingCount: 0, toolRows: new Map(), answerText: "" };
+    return { row, thinking, summary, thinkingLines, tools, answer, verdict, error, meta, model, time, thinkingCount: 0, toolRows: new Map(), answerText: "" };
   }
 
   function addThinking(turn, event) {
@@ -446,11 +508,10 @@
     if (turn.toolRows.has(key)) return turn.toolRows.get(key);
     const row = el("div", "tool running");
     const icon = el("span", "tool-icon");
-    const main = el("div", "tool-main");
-    main.append(el("div", "tool-name", event.name ?? "tool"));
-    main.append(el("div", "tool-args", event.argsPreview || ""));
+    const name = el("span", "tool-name", event.name ?? "tool");
+    const args = el("span", "tool-args", event.argsPreview || "");
     const state = el("span", "tool-status", "running");
-    row.append(icon, main, state);
+    row.append(icon, name, args, state);
     turn.tools.append(row);
     const entry = { row, state };
     turn.toolRows.set(key, entry);
@@ -571,16 +632,26 @@
       meta.push(elapsed + "ms");
       if (result.intent) meta.push("intent " + result.intent);
       turn.meta.replaceChildren(...meta.map(value => el("span", null, value)));
+      turn.time.textContent = elapsed + "ms";
       if (result.ok === false || result.harnessStatus === "unavailable") {
         turn.error.textContent = result.note || result.code || "本轮未完成。";
       }
-      if (result.ok && result.answer) setStatus(STATUS[result.status] ? "状态：" + STATUS[result.status] : "完成", "ok");
-      else if (stopped) setStatus("已停止", "error");
-      else setStatus("未完成", "error");
+      if (result.ok && result.answer) {
+        setStatus(STATUS[result.status] ? "状态：" + STATUS[result.status] : "完成", "ok");
+        setBotMood("happy", 1200);
+      } else if (stopped) {
+        setStatus("已停止", "error");
+        setBotMood("alert", 1400);
+      } else {
+        setStatus("未完成", "error");
+        setBotMood("alert", 1600);
+      }
     } else if (stopped) {
       setStatus("已停止", "error");
+      setBotMood("alert", 1400);
     } else {
       setStatus("完成", "ok");
+      setBotMood("happy", 1200);
     }
   }
 
@@ -626,6 +697,7 @@
     turn.thinking.hidden = true;
     turn.tools.hidden = true;
     turn.model.textContent = "Finch P4";
+    turn.time.textContent = elapsed + "ms";
     turn.answer.innerHTML = renderMarkdown(data.answer || "Finch 返回了空回答。");
     renderDataVerdict(turn, data);
     const meta = ["Finch P4", "HTTP " + httpStatus, bytes + " B", elapsed + "ms"];
@@ -634,13 +706,25 @@
     if (!data.answer) {
       turn.error.textContent = "Finch 返回了空回答。";
       setStatus("Finch · 空回答", "error");
+      setBotMood("alert", 1600);
     } else {
       setStatus("Finch · " + (STATUS[data.status] || "完成"), "ok");
+      setBotMood("happy", 1200);
     }
     scrollToBottom();
   }
 
+  function authHeaders() {
+    const key = readKey();
+    return key ? { "Authorization": "Bearer " + key } : {};
+  }
+
   async function sendFinch(prompt, turn) {
+    if (!canSend()) {
+      openKeyDialog();
+      setStatus("先设置 API Key", "error");
+      return;
+    }
     const startedAt = performance.now();
     busy = true;
     send.disabled = true;
@@ -648,10 +732,10 @@
     text.value = "";
     autoResize();
     setStatus("Finch P4 调用中（非流式）…", "busy");
+    setBotMood("think");
     turn.model.textContent = "Finch P4";
     try {
-      const headers = { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() };
-      // 真实 Finch P4 默认不会转发自定义 header；只有勾选时才模拟平台转发。
+      const headers = { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID(), ...authHeaders() };
       if (sessionToggle.checked) headers["X-FlowCredit-Session"] = session;
       const response = await fetch("/api/v1/finch", {
         method: "POST", headers,
@@ -660,6 +744,7 @@
       const raw = await response.text();
       let body = null;
       try { body = JSON.parse(raw); } catch { /* keep raw */ }
+      if (response.status === 401) { openKeyDialog(); throw new Error("API Key 无效或未设置"); }
       if (!response.ok || !body || body.ok !== true) {
         throw new Error(body?.error?.message || body?.error?.code || ("HTTP " + response.status));
       }
@@ -668,6 +753,7 @@
       turn.answer.innerHTML = renderMarkdown(turn.answerText || "");
       turn.error.textContent = "Finch 调用失败：" + (error?.message || error);
       setStatus("Finch 调用失败", "error");
+      setBotMood("alert", 1600);
     } finally {
       busy = false;
       send.disabled = false;
@@ -679,46 +765,32 @@
 
   function syncSendLabel() {
     if (mode === "local" && busy) {
-      send.textContent = "停止";
+      send.textContent = "■";
       send.classList.add("stop");
+      send.title = "停止";
     } else {
-      send.textContent = "发送";
+      send.textContent = "↑";
       send.classList.remove("stop");
+      send.title = "发送";
     }
   }
 
-  function updateRuntimeBadges() {
+  function updateModeChrome() {
     const finch = mode === "finch";
-    runtimeBadges.replaceChildren();
-    const add = (name, value) => {
-      const badge = el("span", "badge");
-      if (name) badge.append(el("strong", null, name + " "));
-      badge.append(document.createTextNode(value));
-      runtimeBadges.append(badge);
-    };
-    if (finch) {
-      add("Finch P4", "非流式");
-      add(null, "确定性路由");
-      add(null, "22 tools");
-      sideNote.textContent = "Finch P4 是同步单次 JSON：没有 SSE、thinking 或工具轨迹；追问需要平台转发 session。";
-    } else {
-      add("DeepSeek", "编排");
-      add(null, "SSE 流");
-      add(null, "22 tools");
-      sideNote.textContent = "LLM 只做编排与解释；TAI / CCI / 等级 / 指纹由确定性引擎产出。";
-    }
+    routeLabel.textContent = finch ? "Finch P4 · 非流式" : "Local SSE · DeepSeek";
+    sessionToggle.closest("label").hidden = !finch;
+    sideNote.textContent = finch
+      ? "Finch P4 是同步单次 JSON：没有 SSE、thinking 或工具轨迹；追问需要平台转发 session。"
+      : "LLM 只做编排与解释；TAI / CCI / 等级 / 指纹由确定性引擎产出。";
   }
 
   function setMode(next) {
     if (busy || next === mode) return;
     mode = next;
     for (const button of modeButtons) button.classList.toggle("active", button.dataset.mode === mode);
-    const finch = mode === "finch";
-    routeLabel.textContent = finch ? "Finch P4 · /api/v1/finch（非流式）" : "Local SSE · /api/v1/finch/stream（DeepSeek）";
-    sessionToggle.closest("label").style.display = finch ? "" : "none";
-    updateRuntimeBadges();
+    updateModeChrome();
     renderWelcome();
-    setStatus(finch ? "就绪 · Finch P4 非流式" : "就绪 · DeepSeek 本地实时", "ok");
+    setStatus("就绪", "ok");
     syncSendLabel();
   }
 
@@ -739,11 +811,13 @@
         "Idempotency-Key": crypto.randomUUID(),
         "X-FlowCredit-Session": session,
         "X-FlowCredit-Model-Consent": "true",
-        "X-FlowCredit-Model-Required": "true"
+        "X-FlowCredit-Model-Required": "true",
+        ...authHeaders()
       },
       body: JSON.stringify({ content: [{ type: "text", text: prompt }] }),
       signal: controller.signal
     });
+    if (response.status === 401) { openKeyDialog(); throw new Error("API Key 无效或未设置"); }
     if (!response.ok || !response.body) {
       let message = "HTTP " + response.status;
       try { const body = await response.json(); message = body?.error?.message || body?.error?.code || message; } catch { /* not JSON */ }
@@ -780,6 +854,7 @@
 
   async function sendPrompt(prompt) {
     if (busy || !prompt) return;
+    if (!canSend()) { openKeyDialog(); setStatus("先设置 API Key", "error"); return; }
     hideWelcome();
     addUser(prompt);
     const turn = createTurn();
@@ -789,6 +864,7 @@
     send.disabled = true;
     syncSendLabel();
     setStatus("连接 DeepSeek…", "busy");
+    setBotMood("think");
     text.value = "";
     autoResize();
     scrollToBottom();
@@ -823,12 +899,49 @@
     writeStore(SESSION_KEY, session);
     sessionLabel.textContent = session;
     renderWelcome();
-    setStatus(mode === "finch" ? "就绪 · Finch P4 非流式" : "就绪 · DeepSeek 本地实时", "ok");
+    setStatus("就绪", "ok");
     syncSendLabel();
     text.value = "";
     autoResize();
     text.focus();
   }
+
+  function updateKeyState() {
+    const hasKey = Boolean(readKey());
+    if (!REQUIRE_KEY && !hasKey) {
+      keyState.textContent = "本地免 Key";
+      keyState.className = "key-state ok";
+      return;
+    }
+    keyState.textContent = hasKey ? "Key 已设置" : "未设置 Key";
+    keyState.className = "key-state " + (hasKey ? "ok" : "missing");
+  }
+
+  function openKeyDialog() {
+    keyInput.value = readKey();
+    if (typeof keyDialog.showModal === "function") keyDialog.showModal();
+    else keyDialog.setAttribute("open", "");
+    setTimeout(() => keyInput.focus(), 30);
+  }
+
+  function closeKeyDialog() {
+    if (typeof keyDialog.close === "function") keyDialog.close();
+    else keyDialog.removeAttribute("open");
+  }
+
+  keyButton.addEventListener("click", openKeyDialog);
+  keyCancel.addEventListener("click", closeKeyDialog);
+  keySave.addEventListener("click", () => {
+    const value = keyInput.value.trim();
+    try { value ? localStorage.setItem(API_KEY, value) : localStorage.removeItem(API_KEY); } catch { /* private mode */ }
+    updateKeyState();
+    closeKeyDialog();
+    setStatus(value ? "Key 已保存" : "未设置 Key", value ? "ok" : "error");
+    text.focus();
+  });
+  keyInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") { event.preventDefault(); keySave.click(); }
+  });
 
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -850,12 +963,11 @@
   sessionToggle.addEventListener("change", () => {
     if (!busy) resetConversation();
   });
-  quickRow.addEventListener("click", event => { /* rendered buttons bind directly */ });
 
-  renderQuickRow();
-  updateRuntimeBadges();
+  updateKeyState();
+  updateModeChrome();
   renderWelcome();
-  setStatus("就绪 · Finch P4 非流式", "ok");
+  setStatus("就绪", "ok");
   syncSendLabel();
   text.focus();
 })();
