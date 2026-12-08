@@ -214,7 +214,7 @@ test("quant-research workflow runs the full research chain in the chat path", as
   assert.equal(validateOutput(envelope), true, ajv.errorsText(validateOutput.errors));
   assert.equal(envelope.data.tool, "quant-research");
   assert.match(envelope.data.answer, /量化研究裁决/);
-  assert.match(envelope.data.answer, /因子 IC/);
+  assert.match(envelope.data.answer, /因子诊断/);
   assert.match(envelope.data.answer, /评分模型草案/);
   assert.match(envelope.data.answer, /历史回放/);
   assert.match(envelope.data.answer, /校准表/);

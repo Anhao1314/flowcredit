@@ -7,6 +7,8 @@
  *   3. 任一步失败如实记录，不用空值或编造统计量补洞。
  */
 
+import { buildFactorDiagnostics, renderFactorDiagnostics } from "./factor-diagnostics.js";
+
 export const QUANT_RESEARCH_ID = "quant-research";
 
 export const QUANT_RESEARCH = Object.freeze({
@@ -65,17 +67,10 @@ export async function runQuantResearch(input = {}, { tools } = {}) {
     `- 面板：${panel.stats?.companies ?? "n/a"} 家公司 / ${panel.stats?.observations ?? "n/a"} 观测；标签：${panel.labelStatus ?? "n/a"}`,
     `- 面板 ID：${panelId}`
   ];
+  let diagnostics = null;
   if (factor?.ok) {
-    const rows = (factor.icSummary || [])
-      .filter(item => typeof item.tStat === "number")
-      .sort((a, b) => Math.abs(b.tStat) - Math.abs(a.tStat))
-      .slice(0, 5);
-    lines.push("", "**因子 IC**");
-    if (rows.length) {
-      for (const row of rows) lines.push(`- ${row.factor}：meanIC ${number(row.meanIc)}，t ${number(row.tStat, 2)}`);
-    } else {
-      lines.push("- 样本不足或标签不可用，未报告 IC。");
-    }
+    diagnostics = buildFactorDiagnostics(factor);
+    lines.push("", renderFactorDiagnostics(diagnostics));
   } else {
     lines.push("", `**因子 IC**：未完成（${factor?.message || factor?.code || "unknown"}）。`);
   }
@@ -109,6 +104,7 @@ export async function runQuantResearch(input = {}, { tools } = {}) {
     status: "tool-result",
     answer: lines.join("\n"),
     panelId,
-    steps
+    steps,
+    ...(diagnostics ? { diagnostics } : {})
   };
 }

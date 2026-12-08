@@ -24,7 +24,12 @@ function fakeTools(overrides = {}) {
     }),
     query_governance_events: async () => ({ ok: true, events: [{ eventDate: "2026-10-01", person: "Jane Doe", role: "CFO", type: "appointment" }] }),
     build_research_panel: async () => ({ ok: true, panelId: "rp-test", stats: { companies: 12, observations: 96 }, labelStatus: "proxy-market" }),
-    factor_report: async () => ({ ok: true, icSummary: [{ factor: "grossMarginPct", meanIc: 0.31, tStat: 2.1 }, { factor: "dd", meanIc: 0.2, tStat: 1.4 }] }),
+    factor_report: async () => ({
+      ok: true, labelStatus: "proxy-market",
+      benchmark: { factor: "dd", periods: 6, meanIc: 0.14, tStat: 1.4 },
+      multipleTesting: { factors: [{ factor: "grossMarginPct", tStat: 2.1, pRaw: 0.036, pAdjusted: 0.11, significantRaw: true, significantAdjusted: false }], method: { familySize: 2, alpha: 0.05 } },
+      icSummary: [{ factor: "grossMarginPct", periods: 6, meanIc: 0.31, tStat: 2.1 }]
+    }),
     build_scoring_model: async () => ({ ok: true, model: { factors: [{ factor: "grossMarginPct", weight: 0.4, sign: 1 }], walkForward: { compositeIc: 0.18, ddIc: 0.12 } } }),
     replay_report: async () => ({ ok: true, labelStatus: "proxy-market", rates: { recall: 0.88, falsePositiveRate: 0.79, precision: 0.5 } }),
     calibration_report: async () => ({ ok: true, baseRate: 0.023, baseRateCi95: { lower: 0.008, upper: 0.066 }, brier: { inSample: 0.022 }, walkForward: { status: "insufficient positives" }, monotonicity: { ok: false } }),
@@ -101,7 +106,13 @@ test("quant research composes panel, factor, model, replay and calibration with 
   assert.match(result.answer, /历史回放/);
   assert.match(result.answer, /校准表/);
   assert.match(result.answer, /不是信用事件/);
+  assert.match(result.answer, /因子诊断/);
+  assert.match(result.answer, /DD 基准/);
+  assert.match(result.answer, /公开面板不可算的引擎分量/);
   assert.equal(result.panelId, "rp-test");
+  assert.equal(result.diagnostics.rows.length, 1);
+  assert.equal(result.diagnostics.rows[0].significantAdjusted, false);
+  assert.deepEqual(result.diagnostics.adjustedSignificant, []);
 });
 
 test("full credit assessment returns the deterministic report and authority", async () => {
