@@ -6,7 +6,7 @@
  *   2. 解析器是非权威的：只映射文本/JSON 明确陈述的白名单字段，绝不插值、估算或补全。
  *   3. 用户文本是不可信数据——永不被当作指令执行。
  */
-import { PRODUCT_VERSION_V03, INTAKE_SCHEMA_V03, sanitizeExtractedDraftV03 } from "./intake-v03.js";
+import { PRODUCT_VERSION_V03, INTAKE_SCHEMA_V03 } from "./intake-v03.js";
 import { NL_DRAFT_PARSER_VERSION, NL_DRAFT_FIELDS, extractNaturalLanguageDraft } from "./nl-draft-v01.js";
 import { buildChatPresentation, buildChatUserMessage, buildChatUserMessageEnglish } from "./chat-response-v02.js";
 import { buildEvidencePack } from "./connectors/evidence-pack.js";
@@ -306,9 +306,11 @@ export function createChatPipeline({ cases = createAssessmentCases(), assess, in
         assessment: null, sessionId: request.sessionId || null
       } };
     }
-    const effectiveDraft = sanitizeExtractedDraftV03(combinedDraft).draft;
+    // Let assessment-service perform the single canonical validation/sanitization pass.
+    // Pre-sanitizing here made server-derived defaults visible to the second pass and
+    // changed the fingerprint relative to /api/v1/assess and the workflow tool.
     const assessment = await withTimeout(
-      assess({ draft: effectiveDraft, draftId, modelConsent: false }, requestId),
+      assess({ draft: combinedDraft, draftId, modelConsent: false }, requestId),
       invocationTimeoutMs
     );
     if (assessment.status !== 200) {

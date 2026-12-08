@@ -79,7 +79,11 @@ export const TOOL_FAMILIES = Object.freeze({
   assess_public_company: "public-data",
   fetch_public_commitments: "public-data",
   query_hkex_filings: "public-data",
+  search_filing_texts: "public-data",
+  verify_credit_events: "public-data",
   query_governance_events: "public-data",
+  study_business_question: "research",
+  run_quant_research: "research",
   build_research_panel: "research",
   factor_report: "research",
   build_scoring_model: "research",
@@ -89,15 +93,20 @@ export const TOOL_FAMILIES = Object.freeze({
   query_compute_knowledge: "knowledge"
 });
 
-/** 确定性意图 → 允许的工具家族；null = 不限制（unclear 交给模型）。 */
+/**
+ * Intent is a routing hint, not a capability ceiling. Non-help/small-talk tasks may
+ * compose any registered read-only tool; authorization/consent is enforced by the
+ * runtime, not by the classifier. This is what lets one economic question combine
+ * public filings, operating ledgers, credit and research-panel tools.
+ */
 const INTENT_FAMILIES = Object.freeze({
   help: [],
   "small-talk": [],
   "out-of-scope": [],
-  csv: ["assessment", "knowledge"],
-  "evidence-pack": ["assessment", "knowledge"],
-  facts: ["assessment", "knowledge"],
-  "what-if": ["assessment", "knowledge"],
+  csv: null,
+  "evidence-pack": null,
+  facts: null,
+  "what-if": null,
   ...Object.fromEntries(SEMANTIC_INTENTS.map(intent => [intent, null])),
   unclear: null
 });
@@ -211,7 +220,11 @@ export function classifyDeterministicIntent(prompt) {
   }
   if (isHypotheticalPrompt(text) && text.length <= 800) return { intent: "what-if", confidence: "deterministic", evidence: "hypothetical keywords" };
   if (SMALL_TALK_PATTERN.test(text)) return { intent: "small-talk", confidence: "deterministic", evidence: "greeting only" };
-  if (looksOutOfScope(text)) return { intent: "out-of-scope", confidence: "deterministic", evidence: "out-of-domain keywords" };
+  // AI compute/storage operators are in scope even if the word "storage" also appears
+  // in a generic out-of-scope vocabulary. Only reject when no AI/compute context exists.
+  if (looksOutOfScope(text) && !/\bAI\b|GPU|token|算力|inference|operatingData/i.test(text)) {
+    return { intent: "out-of-scope", confidence: "deterministic", evidence: "out-of-domain keywords" };
+  }
   if (!numericHeavy(text)) {
     // intake 模板类问题（R/C、字段怎么填）属于 help，先于语义路由——领域概念问句才走语义层
     if (/R\s*(?:和|and|&)\s*C|怎么填|怎么给|字段.*怎么|模板/.test(text)) return { intent: "help", confidence: "deterministic", evidence: "intake template question" };
@@ -224,10 +237,10 @@ export function classifyDeterministicIntent(prompt) {
 
 /** 该意图下工具是否允许（unclear → 不限制）。 */
 export function isToolAllowed(intent, toolName) {
+  const family = TOOL_FAMILIES[toolName];
+  if (!family) return false; // unknown/unclassified tools are never authorized
   const families = INTENT_FAMILIES[intent] ?? null;
   if (families === null) return true;
-  const family = TOOL_FAMILIES[toolName];
-  if (!family) return false; // 未归类工具在受限意图下拒绝
   return families.includes(family);
 }
 

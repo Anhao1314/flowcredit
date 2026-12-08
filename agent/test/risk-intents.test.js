@@ -73,17 +73,17 @@ test("numeric guard: assessment prose skips the semantic tier (stays with the mo
   assert.match(result.evidence, /no deterministic\/semantic match/);
 });
 
-test("tool-family matrix: deterministic intents block cross-domain tools, unclear does not", () => {
+test("tool-family matrix: domain intents are routing hints; only help/small-talk/out-of-scope block tools", () => {
   assert.equal(isToolAllowed("csv", "import_csv"), true);
   assert.equal(isToolAllowed("csv", "assess_draft"), true);
-  assert.equal(isToolAllowed("csv", "build_research_panel"), false, "assessment intent cannot drift into research");
+  assert.equal(isToolAllowed("csv", "build_research_panel"), true, "assessment can compose research when the runtime admits it");
   assert.equal(isToolAllowed("facts", "what_if"), true);
   assert.equal(isToolAllowed("evidence-pack", "attach_evidence"), true);
   assert.equal(isToolAllowed("help", "assess_prompt"), false, "help must not touch tools");
   assert.equal(isToolAllowed("out-of-scope", "lookup_public_company"), false);
   assert.equal(isToolAllowed("unclear", "build_research_panel"), true, "unclear leaves routing to the model");
   assert.equal(isToolAllowed("csv", "no_such_tool"), false);
-  assert.deepEqual(allowedFamiliesFor("csv"), ["assessment", "knowledge"], "评估流程中知识查询随时可用");
+  assert.equal(allowedFamiliesFor("csv"), null, "intent is a routing hint, not a capability ceiling");
   assert.equal(allowedFamiliesFor("unclear"), null);
   assert.equal(TOOL_FAMILIES.check_predictions, "predictions");
   assert.equal(TOOL_FAMILIES.calibration_report, "research");
@@ -134,7 +134,7 @@ function buildAssistant(scenarios) {
   return { assistant, auditDir: audit.dir };
 }
 
-test("agent loop: a cross-domain tool call is blocked with INTENT_TOOL_MISMATCH, then the allowed tool succeeds", async () => {
+test("agent loop: a cross-domain tool is dispatched instead of being blocked by the intent label", async () => {
   const { assistant, auditDir } = buildAssistant([
     { message: { tool_calls: [{ id: "c1", function: { name: "build_research_panel", arguments: "{}" } }] } },
     { message: { tool_calls: [{ id: "c2", function: { name: "import_csv", arguments: JSON.stringify({ csv: CSV, label: "Acme" }) } }] } },
@@ -143,9 +143,7 @@ test("agent loop: a cross-domain tool call is blocked with INTENT_TOOL_MISMATCH,
   const result = await assistant.askRisk({ prompt: CSV, modelConsent: true, sessionId: "intent-csv-1" });
   assert.equal(result.intent, "csv");
   assert.equal(result.intentSource, "deterministic");
-  assert.equal(result.toolCalls[0].ok, false);
-  assert.equal(result.toolCalls[0].error.code, "INTENT_TOOL_MISMATCH");
-  assert.match(result.toolCalls[0].error.message, /outside the detected intent "csv"/);
+  assert.notEqual(result.toolCalls[0].error?.code, "INTENT_TOOL_MISMATCH");
   assert.equal(result.toolCalls[1].ok, true);
   assert.equal(result.toolCalls[1].name, "import_csv");
   const line = readFileSync(join(auditDir, "agent-audit.jsonl"), "utf8").trim().split("\n").at(-1);

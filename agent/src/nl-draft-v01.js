@@ -33,7 +33,10 @@ export const NL_DRAFT_FIELDS = Object.freeze([
   "customerHHI", "relatedPartyRevenuePct",
   "totalDebtUsd", "cashAndCashEquivalentsUsd", "interestExpenseUsd",
   "periodStart", "periodEnd", "operatingHistoryDays", "dataCoveragePct",
-  "monthlySeries", "R", "C"
+  "monthlySeries", "R", "C",
+  // Extended JSON-fidelity fields (appended to keep the published parser surface stable).
+  "subjectId", "rawTokensM", "tokenBucketsM", "assessmentAsOf", "evidence", "integrityEvents",
+  "modelTier", "loopWashRatePct", "currentExposure"
 ]);
 
 // Grouped or plain integers, optionally with a decimal. The grouping alternative is
@@ -142,8 +145,10 @@ const TOKEN_PATTERNS = Object.freeze({
 const EXACT_KEYS = Object.freeze({
   gpuHours: "number", revenueUsd: "number", computeSpendUsd: "number",
   repaymentRatePct: "percent", overdue30Pct: "percent", top5ConcentrationPct: "percent",
-  payingCustomers: "integer", inputTokensM: "number", outputTokensM: "number",
-  validRatePct: "percent", operatingHistoryDays: "integer", dataCoveragePct: "percent"
+  payingCustomers: "integer", inputTokensM: "number", outputTokensM: "number", rawTokensM: "number",
+  validRatePct: "percent", operatingHistoryDays: "integer", dataCoveragePct: "percent",
+  totalDebtUsd: "number", cashAndCashEquivalentsUsd: "number", interestExpenseUsd: "number",
+  relatedPartyRevenuePct: "percent", loopWashRatePct: "percent", currentExposure: "number"
 });
 
 const TASK_TYPE_PATTERN = /AI\s*推理服务商|AI\s*推理|人工智能推理|推理服务|大模型推理|inference\s+provider|inference\s+service|inference/i;
@@ -184,6 +189,9 @@ function readMoneyBest(source, groups) {
         if (amount == null) continue;
         const end = match.index + match[0].length;
         const tail = source.slice(end, end + 24);
+        // "收入增长 30%" is a rate, not a USD amount. Never let a percent sign turn
+        // into a monetary field (the old GAP only guarded percent *before* the number).
+        if (/^\s*[%％]/.test(tail)) continue;
         if (/^\s*(?:\/|per\b|每)/i.test(tail)) continue;
         const before = source.slice(Math.max(0, match.index - 28), match.index);
         let rank = group.rank;
@@ -431,6 +439,17 @@ function jsonDraft(object, warnings) {
   if (typeof source.label === "string" && source.label.trim().length >= 2) {
     values.label = source.label.trim().slice(0, 80);
   }
+  if (typeof source.subjectId === "string" && source.subjectId.trim()) {
+    values.subjectId = source.subjectId.trim().slice(0, 120);
+  }
+  if (source.modelTier === "flagship" || source.modelTier === "general") values.modelTier = source.modelTier;
+  if (source.tokenBucketsM && typeof source.tokenBucketsM === "object" && !Array.isArray(source.tokenBucketsM)) {
+    values.tokenBucketsM = structuredClone(source.tokenBucketsM);
+  }
+  if (Array.isArray(source.evidence)) values.evidence = structuredClone(source.evidence);
+  else if (source.evidence !== undefined) warnings.push("evidence must be an array; it was ignored.");
+  if (Array.isArray(source.integrityEvents)) values.integrityEvents = structuredClone(source.integrityEvents);
+  else if (source.integrityEvents !== undefined) warnings.push("integrityEvents must be an array; it was ignored.");
 
   for (const [field, kind] of Object.entries(EXACT_KEYS)) {
     if (!Object.hasOwn(source, field)) continue;
@@ -442,8 +461,12 @@ function jsonDraft(object, warnings) {
     values[field] = number;
   }
 
-  for (const field of ["periodStart", "periodEnd"]) {
+  for (const field of ["periodStart", "periodEnd", "assessmentAsOf"]) {
     if (!Object.hasOwn(source, field)) continue;
+    if (field === "assessmentAsOf" && typeof source[field] === "string" && !Number.isNaN(Date.parse(source[field]))) {
+      values[field] = source[field];
+      continue;
+    }
     const date = isDateString(source[field]);
     if (date) values[field] = date;
     else warnings.push(`${field} must be YYYY-MM-DD; it was ignored.`);

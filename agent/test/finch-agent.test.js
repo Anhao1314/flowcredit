@@ -18,6 +18,7 @@ const riskAssistant = {
   async askRisk({ prompt, modelConsent, sessionId }) {
     return {
       ok: true, harnessStatus: "ok", model: modelConsent ? "deepseek-chat" : null,
+      modelUsed: modelConsent === true,
       answer: "模型编排回答：" + prompt,
       steps: 1,
       sessionId,
@@ -126,7 +127,7 @@ test("without model consent the same prompt stays on the deterministic path", as
   const { status, envelope } = await request("这家公司怎么样", { modelConsent: false });
   assert.equal(status, 200);
   assert.equal(validateOutput(envelope), true, ajv.errorsText(validateOutput.errors));
-  assert.equal(envelope.data.modelUsed, undefined);
+  assert.equal(envelope.data.modelUsed, false);
   assert.doesNotMatch(envelope.data.answer, /模型编排回答/);
 });
 

@@ -36,19 +36,32 @@ const GENERIC_COMPANY_TOKENS = new Set([
   "AI", "GPU", "CPU", "API", "SEC", "CEO", "CFO", "IPO", "LLM", "TAI", "CCI", "PD", "USD", "HK", "US"
 ]);
 
+function cleanCompany(value) {
+  return String(value || "")
+    .replace(/\s+(?:20\d{2}-\d{2}-\d{2}|20\d{2}(?:\s*年)?|Q[1-4]|的).*$/i, "")
+    .trim();
+}
+
 function companyFromPrompt(prompt) {
   const text = String(prompt || "").trim();
   const patterns = [
     /(?:评估|分析|判断|深挖|看看|查(?:一下|查|下)?|查询|look\s*up|check)\s*([A-Za-z][A-Za-z0-9.\- ]{1,40}?)(?=\s*(?:的|这家|公司|能|可以|信用|风险|偿债|杠杆|solvency|经营|财务|收入|现金|债务|承诺|算力|财报|$|[，,。？?]))/i,
-    /^([A-Za-z][A-Za-z0-9.\- ]{1,40}?)\s*(?:的|在|最近|怎么样|如何|财务|收入|现金|债务|承诺|算力|财报|信用|风险)/i,
+    /^([A-Za-z][A-Za-z0-9.\- ]{1,40}?)\s*(?:的|在|最近|怎么样|如何|财务|收入|现金|债务|承诺|算力|财报|信用|风险|管理|治理|CEO|CFO)/i,
     /\b([A-Z]{2,5})\b/
   ];
   for (const pattern of patterns) {
     const match = text.match(pattern);
     if (match && match[1]) {
-      const value = match[1].trim();
-      if (!GENERIC_COMPANY_TOKENS.has(value.toUpperCase())) return value;
+      const value = cleanCompany(match[1]);
+      if (value && !GENERIC_COMPANY_TOKENS.has(value.toUpperCase())) return value;
     }
+  }
+  // Lookup verbs followed by an ASCII company token survive qualifiers such as
+  // "2025 年收入" that the stricter look-ahead patterns above intentionally reject.
+  const lookup = /(?:查(?:一下|查|下)?|查询|look\s*up|check)\s+([A-Za-z][A-Za-z0-9.\-]{1,40})/i.exec(text);
+  if (lookup) {
+    const value = cleanCompany(lookup[1]);
+    if (value && !GENERIC_COMPANY_TOKENS.has(value.toUpperCase())) return value;
   }
   return null;
 }
@@ -378,22 +391,99 @@ async function scoringModel(research, tools) {
   return { status: "tool-result", tool: "build_scoring_model", answer: lines.join("\n") };
 }
 
+async function governance(prompt, tools, contextCompany = null) {
+  const company = companyFromPrompt(prompt) || contextCompany;
+  if (!company) return { status: "tool-result", tool: "query_governance_events", answer: "请给出美国上市公司名称或代码，例如 CoreWeave 或 CRWV。治理事件 overlay 只覆盖已核实的 8-K Item 5.02 记录。" };
+  const result = await tools.execute("query_governance_events", { query: company });
+  if (!result?.ok) return { status: "tool-result", tool: "query_governance_events", answer: `治理事件查询未完成：${result?.message || result?.code || "数据源不可用"}。` };
+  const lines = [`**${company} 治理 / 关键人事件**`, `- 已核实事件：${result.count ?? 0}`];
+  for (const event of (result.events || []).slice(0, 6)) {
+    lines.push(`- ${event.eventDate || "日期未知"} · ${event.eventType || "event"} · ${event.person || ""}${event.role ? "（" + event.role + "）" : ""} · ${event.source || "来源未注明"}`);
+  }
+  lines.push("", "治理事件不是信用事件标签，不改变 TAI/CCI；空结果只表示 overlay 中没有已核实事件，不等于没有发生。");
+  return { status: "tool-result", tool: "query_governance_events", answer: lines.join("\n") };
+}
+
+async function hkex(prompt, tools) {
+  const name = companyFromPrompt(prompt) || (/(?:MiniMax|商汤|阿里|腾讯|美团|小米)/i.exec(prompt) || [])[0] || null;
+  if (!name) return { status: "tool-result", tool: "query_hkex_filings", answer: "请给出港股公司名称或代码前缀，例如 MiniMax。港股公告与美股 SEC 是不同数据源。" };
+  const result = await tools.execute("query_hkex_filings", { name, events: true });
+  if (!result?.ok) return { status: "tool-result", tool: "query_hkex_filings", answer: `港股公告查询未完成：${result?.message || result?.code || "数据源不可用"}。` };
+  const stocks = result.discovery?.stocks || [];
+  const lines = [`**${name} 港股公告**`, stocks.length ? `- 匹配：${stocks.map(item => `${item.stockName || item.name || name} (${item.stockCode || item.stockId})`).join("、")}` : "- 未发现唯一股票"];
+  for (const item of (result.announcements || []).slice(0, 6)) lines.push(`- ${item.date || "日期未知"} · ${item.title || "公告"}`);
+  if (result.eventCandidates?.length) lines.push(`- 标题事件候选：${result.eventCandidates.map(item => item.keyword || item.label || item).slice(0, 5).join("、")}`);
+  lines.push("", "港股公告标题是候选标记，不是已核实信用事件；未返回的数字不得引用。");
+  return { status: "tool-result", tool: "query_hkex_filings", answer: lines.join("\n") };
+}
+
+function periodFromPrompt(prompt) {
+  const exact = /\b(20\d{2}-\d{2}-\d{2})\b/.exec(String(prompt));
+  return exact ? exact[1] : null;
+}
+
+async function operatingResearch(prompt, tools, contextCompany, publicDemo, sessionId = null) {
+  const company = companyFromPrompt(prompt) || contextCompany;
+  if (!company) return null;
+  const period = periodFromPrompt(prompt);
+  if (!period) {
+    return { status: "tool-result", tool: "study_business_question", answer: "经营研究需要明确的报告期（YYYY-MM-DD）和公司。请补充期间；我不会用当前日期或其他期间代替。" };
+  }
+  if (publicDemo && /"operatingData"\s*:/.test(prompt)) {
+    return { status: "tool-result", tool: "study_business_question", answer: "私人经营账簿不应通过匿名公开页面提交。请使用带 principal 凭据的 /api/v1/gateway 或受保护的 /api/v1/research；公开页面只做公开事实研究。" };
+  }
+  let result;
+  try {
+    result = await tools.execute("study_business_question", { request: { company, period, question: String(prompt).trim() } }, { prompt, sessionId });
+  } catch (error) {
+    return { status: "tool-result", tool: "study_business_question", answer: `经营研究未完成：${String(error?.message || error)}` };
+  }
+  if (!result || typeof result.answer !== "string" || !result.answer.trim()) {
+    return { status: "tool-result", tool: "study_business_question", answer: `经营研究未完成：${result?.message || result?.code || "缺少可核验输入"}。` };
+  }
+  // Preserve the full research result (evidence, hypotheses, revision, researchId) so the
+  // gateway history and the UI can show what was actually computed.
+  return {
+    ...result,
+    status: result.status === "partial-analysis" ? "tool-result" : "insufficient-evidence",
+    tool: "study_business_question",
+    answer: result.answer
+  };
+}
+
 /**
  * 返回 { status:"tool-result", answer, tool } 或 null。
  * draft 来自当前会话的评估草稿；research 为 createResearchService 的实例。
+ * publicDemo=true 时拒绝匿名提交私人经营账簿。
  */
-export async function routeFinchIntent(prompt, { draft = null, tools, research, company = null } = {}) {
+export async function routeFinchIntent(prompt, { draft = null, tools, research, company = null, publicDemo = false, sessionId = null } = {}) {
   if (!tools || typeof tools.execute !== "function") return null;
   const contextCompany = typeof company === "string" && company ? company : null;
   // “还缺哪些数据？”是草稿补证问题，不是公开公司财务查询；语义路由会误命中 public-financials。
-  if (/还缺|缺哪些|缺什么|需要补|补充什么|missing|what\s+.*missing/i.test(prompt)) return null;
+  if (/还缺|缺哪些|缺什么|需要补|补充什么|missing|what\s+.*missing/i.test(prompt)) {
+    return draft
+      ? null
+      : { status: "tool-result", tool: "validate_draft", answer: "请先提供公司名称、报告期和已有经营字段（或公开公司代码）。没有草稿时无法判断缺哪些字段；我不会编造缺失值。" };
+  }
   const extractedCompany = companyFromPrompt(prompt);
   const companyName = extractedCompany || contextCompany;
+  const asksAssessment = /评估|信用风险|交易对手|偿债|杠杆|风险|solvency|credit\s*risk|assess/i.test(prompt);
+  if (/(港股|港交所|HKEX)/i.test(prompt)) return hkex(prompt, tools);
   if (companyName && /深挖|deep\s*dive|全面.*公开|公开.*(?:承诺|治理)/i.test(prompt)) {
     const result = await runPublicCompanyDeepDive({ company: companyName }, { tools });
     return result.ok
       ? { ...result, tool: "public-company-deep-dive" }
       : { status: "tool-result", tool: "public-company-deep-dive", answer: result.message || "公开公司深挖未完成。" };
+  }
+  if (companyName && /治理|管理层|CEO|CFO|辞任|复任|governance/i.test(prompt)) {
+    return governance(prompt, tools, contextCompany);
+  }
+  if (companyName && /经营研究|收入质量|增长.*现金|现金.*增长|回款.*现金|算力承诺.*覆盖|单位经济|token.*经济/i.test(prompt)) {
+    const result = await operatingResearch(prompt, tools, contextCompany, publicDemo, sessionId);
+    if (result) return result;
+  }
+  if (companyName && /^查(?:一下|查|下)?\s/i.test(prompt) && !asksAssessment) {
+    return publicFinancials(prompt, tools, contextCompany);
   }
   if (/量化研究|研究裁决|完整研究|跑一下量化研究|因子.*回放.*校准/i.test(prompt)) {
     const result = await runQuantResearch({ periods: 24 }, { tools });
@@ -407,7 +497,6 @@ export async function routeFinchIntent(prompt, { draft = null, tools, research, 
       ? { ...result, tool: "data-health" }
       : { status: "tool-result", tool: "data-health", answer: result.message || "数据健康检查未完成。" };
   }
-  const asksAssessment = /评估|信用风险|交易对手|偿债|杠杆|风险|solvency|credit\s*risk|assess/i.test(prompt);
   const extractedUser = extractNaturalLanguageDraft(prompt).draft || {};
   const userDraft = { ...extractedUser, ...(draft || {}) };
   const userFieldCount = Object.keys(userDraft)

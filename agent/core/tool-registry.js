@@ -37,10 +37,13 @@ export function createCoreToolRegistry(definitions = []) {
       type: "function",
       function: { name: tool.name, description: tool.description, parameters: tool.parameters }
     }))),
-    async execute(name, args) {
+    async execute(name, args, context) {
       const tool = tools.get(name);
       if (!tool) throw new ToolRegistryError("TOOL_UNKNOWN", `Unknown tool: ${name}`);
-      return tool.execute(args);
+      // Forward the runtime context (prompt/sessionId/signal) so grounded research tools
+      // can verify user-submitted ledgers and bind their scope. Tools that do not use it
+      // simply ignore the extra argument.
+      return tool.execute(args, context);
     },
     extend(extraDefinitions = []) {
       return createCoreToolRegistry([...list, ...extraDefinitions]);

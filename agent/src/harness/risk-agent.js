@@ -36,13 +36,43 @@ import { researchNotesFor } from "../research/research-notes.js";
 
 export const MAX_STEPS_RISK = 4;
 export const RETRY_BUDGET_RISK = 1;
+// A model round can contain an arbitrary tool batch; rounds alone do not bound work.
+export const MAX_TOOL_CALLS_RISK = 16;
+export const MAX_TOTAL_TOKENS_RISK = 32_000;
+export const MAX_CONTEXT_BYTES_RISK = 256 * 1024;
 export const SESSION_TTL_MS_RISK = 30 * 60 * 1000;
 export const MAX_SESSIONS_RISK = 100;
 export const MAX_SESSION_TURNS_RISK = 4;
 
+function budgetViolation(messages, totalUsage) {
+  if ((totalUsage?.total_tokens ?? 0) >= MAX_TOTAL_TOKENS_RISK) return "MODEL_TOKEN_BUDGET_EXCEEDED";
+  if (Buffer.byteLength(JSON.stringify(messages)) > MAX_CONTEXT_BYTES_RISK) return "MODEL_CONTEXT_BUDGET_EXCEEDED";
+  return null;
+}
+
 function requestsAssessment(intent, prompt) {
   return ["facts", "csv", "evidence-pack"].includes(intent) ||
     (intent === "unclear" && /评估|评级|信用风险|交易对手风险|还缺什么证据|assess|credit risk|risk rating/i.test(prompt));
+}
+
+/** A dispatched tool only grounds a claim if the domain operation itself succeeded. */
+function toolHasEvidence(call) {
+  return Boolean(call?.ok && call.result && call.result.ok !== false && call.result.assessed !== false);
+}
+
+/**
+ * Facts and numbers about a named company or a concrete economic question need at least
+ * one successful tool result. Conceptual/help/small-talk answers do not. This is a
+ * claim-level gate, not a requirement to call a tool for every sentence.
+ */
+function requiresToolEvidence(intent, prompt) {
+  if (["help", "small-talk", "out-of-scope"].includes(intent)) return false;
+  if (["facts", "csv", "evidence-pack", "what-if"].includes(intent)) return true;
+  if (["public-financials", "research", "scoring-model", "replay", "calibration", "predictions", "commitments"].includes(intent)) return true;
+  // General concept explanations may be answered without a tool. Company-specific or
+  // numeric knowledge claims still need the grounding check below.
+  if (intent === "knowledge") return /(?:\b[A-Z]{2,5}\b|收入|现金|债务|毛利|回款|逾期|财报|10-[QK]|估值|现金流|违约|利润)/i.test(prompt);
+  return intent === "unclear" && /(?:\b[A-Z]{2,5}\b|收入|现金|债务|毛利|回款|逾期|token|GPU|算力承诺|财报|10-[QK]|估值|现金流|违约|利润|增长)/i.test(prompt);
 }
 
 const PROMPT_MAX_CHARS = INTAKE_SCHEMA_V03.maxTextLength;
@@ -54,7 +84,7 @@ const PROMPT_MAX_CHARS = INTAKE_SCHEMA_V03.maxTextLength;
  *   deterministicChat ({ prompt, sessionId, requestId }) => { status, body }
  *                     chat-pipeline 的确定性回答（consent 拒答/降级路径共用）
  */
-export function createRiskAssistant({ client, registry, audit, deterministicChat, cases = createAssessmentCases(), sessionTtlMs = SESSION_TTL_MS_RISK } = {}) {
+export function createRiskAssistant({ client, registry, audit, deterministicChat, deterministicRouter = null, cases = createAssessmentCases(), sessionTtlMs = SESSION_TTL_MS_RISK } = {}) {
   if (!client || typeof client.chat !== "function") throw new TypeError("client required");
   const model = createRiskModel(client);
   if (!registry || typeof registry.get !== "function") throw new TypeError("registry required");
@@ -136,6 +166,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         return { ...result, ok: false, answer: "本次情景分析未完成。请确认基准评估和要调整的字段，再重试。",
           assessmentTask: { caseId: sessionId, status: "failed" }, code: "SCENARIO_NOT_DELIVERED" };
       }
+      if (result.toolCalls?.some(call => call.name === "study_business_question" && call.ok && call.result?.answer)) return result;
       const assessmentCall = (result.toolCalls ?? []).findLast(call =>
         call.ok && ["assess_prompt", "assess_draft"].includes(call.name));
       const assessment = assessmentCall?.result;
@@ -148,7 +179,16 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         assessmentTask: assessmentTask(sessionId, assessment) };
       }
 
-      if (!requestsAssessment(intent, prompt)) return result;
+      if (!requestsAssessment(intent, prompt)) {
+        if (requiresToolEvidence(intent, prompt) && !result.toolCalls?.some(toolHasEvidence)) {
+          return {
+            ...result, ok: false, harnessStatus: "ungrounded", code: "UNGROUNDED_ANSWER",
+            answer: "本轮没有取得可核验的工具证据，不能据此给出具体事实、数字或经济结论。请提供公司名称/报告期，或补充可核验材料后重试。",
+            authority: "model-explanation-only", assessmentTask: { caseId: sessionId, status: "failed" }
+          };
+        }
+        return result;
+      }
 
       const publicAssessment = result.toolCalls?.find(call => call.name === "assess_public_company" && call.result?.ok);
       if (publicAssessment) {
@@ -196,7 +236,31 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     if (priorCalls.some(call => ["assess_prompt", "assess_draft"].includes(call.name) &&
       call.ok && call.result?.authoritative?.assessmentFingerprint)) {
       return { ok: true, harnessStatus, code, note, answer: "", toolCalls: [], steps: 0, citations: citationsFrom(priorCalls),
-        usage: null, sessionId, agentVersion: AGENT_VERSION, model: model.model, authority: "deterministic-tools" };
+        usage: null, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false, authority: "deterministic-tools" };
+    }
+    // Deterministic fallback may use the same capability router as the Finch entry. This
+    // keeps public filings, HKEX, governance, operating research and quant research
+    // reachable when the model is disabled; it never invents an answer.
+    if (typeof deterministicRouter === "function") {
+      try {
+        const routed = await deterministicRouter({ prompt, sessionId, requestId, signal });
+        if (routed && typeof routed.answer === "string" && routed.answer.trim()) {
+          const routedStatus = typeof routed.status === "string" ? routed.status : "tool-result";
+          return {
+            ok: true, harnessStatus, code, note, answer: routed.answer,
+            toolCalls: [{
+              step: 1, name: routed.tool || "deterministic-router", ok: true,
+              assessmentFingerprint: routed.assessmentFingerprint ?? null,
+              inputFingerprint: routed.inputFingerprint ?? null,
+              result: routed, error: null
+            }],
+            steps: 1, citations: [], usage: null, sessionId: sessionId ?? null,
+            agentVersion: AGENT_VERSION, model: model.model, modelUsed: false,
+            authority: routed.assessmentFingerprint ? "deterministic-tools" : "deterministic-router",
+            status: routedStatus
+          };
+        }
+      } catch { /* fall through to the canonical chat pipeline */ }
     }
     let chat;
     try {
@@ -205,8 +269,8 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       return {
         ok: false, harnessStatus: "unavailable", code: "DETERMINISTIC_PIPELINE_ERROR",
         answer: "", toolCalls: [], steps: 0, citations: [], usage: null,
-        sessionId: sessionId ?? null, agentVersion: AGENT_VERSION, model: model.model,
-        authority: "deterministic-tools", note: `确定性管线失败：${String(error?.message || error)}`
+        sessionId: sessionId ?? null, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false,
+        authority: "none", note: `确定性管线失败：${String(error?.message || error)}`
       };
     }
     const body = chat.body || {};
@@ -241,8 +305,8 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       toolCalls, steps: toolCalls.length,
       citations: citationsFrom(toolCalls),
       usage: null, sessionId: body.sessionId ?? sessionId ?? null,
-      agentVersion: AGENT_VERSION, model: model.model,
-      authority: "deterministic-tools",
+      agentVersion: AGENT_VERSION, model: model.model, modelUsed: false,
+      authority: toolCalls.some(call => call.assessmentFingerprint) ? "deterministic-tools" : "deterministic-chat",
       status: body.status ?? null,
       note
     };
@@ -312,6 +376,12 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     let totalUsage = null;
 
     for (let step = 1; step <= MAX_STEPS_RISK; step += 1) {
+      if (signal?.aborted) return finish({ ok: false, harnessStatus: "aborted", code: "MODEL_ABORTED", answer: "",
+        toolCalls, steps, citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
+      const budgetCode = budgetViolation(messages, totalUsage);
+      if (budgetCode) return finish({ ok: false, harnessStatus: "budget-exceeded", code: budgetCode,
+        answer: "研究达到本轮资源上限。已执行的工具结果保留，请缩小问题范围后继续。", toolCalls, steps,
+        citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
       let message = null;
       let lastError = null;
       let finishReason = null;
@@ -339,6 +409,11 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       }
 
       if (Array.isArray(message.tool_calls) && message.tool_calls.length) {
+        if (toolCalls.length + message.tool_calls.length > MAX_TOOL_CALLS_RISK) {
+          return finish({ ok: false, harnessStatus: "budget-exceeded", code: "TOOL_CALL_BUDGET_EXCEEDED",
+            answer: "本轮工具调用数量超过资源上限；该批调用未执行。请缩小问题范围后继续。",
+            toolCalls, steps, citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
+        }
         steps = step;
         messages.push({ role: "assistant", content: message.content ?? null, tool_calls: message.tool_calls });
         for (const call of message.tool_calls) {
@@ -358,7 +433,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
                   message: `tool "${tool.name}" is outside the detected intent "${intentInfo.intent}" (allowed families: ${(allowedFamiliesFor(intentInfo.intent) || []).join(", ") || "none"})`
                 };
               } else {
-                result = { ok: true, tool: tool.name, result: await tool.execute(toolArgs) };
+                result = { ok: true, tool: tool.name, result: await tool.execute(toolArgs, { signal, sessionId, prompt }) };
               }
             } catch (error) {
               result = { ok: false, tool: call?.function?.name, error: "TOOL_EXECUTION_ERROR", message: String(error?.message || error) };
@@ -395,8 +470,8 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         answer, truncated, toolCalls, steps,
         citations: citationsFrom(toolCalls),
         usage: totalUsage, sessionId,
-        agentVersion: AGENT_VERSION, model: model.model,
-        authority: "deterministic-tools",
+        agentVersion: AGENT_VERSION, model: model.model, modelUsed: true,
+        authority: toolCalls.some(toolHasEvidence) ? "tool-backed-explanation" : "model-explanation-only",
         note: "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。"
       });
     }
@@ -493,6 +568,12 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     let researchNotesEmitted = false;
 
     for (let step = 1; step <= MAX_STEPS_RISK; step += 1) {
+      if (signal?.aborted) return finish({ ok: false, harnessStatus: "aborted", code: "MODEL_ABORTED", answer: "",
+        toolCalls, steps, citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
+      const budgetCode = budgetViolation(messages, totalUsage);
+      if (budgetCode) return finish({ ok: false, harnessStatus: "budget-exceeded", code: budgetCode,
+        answer: "研究达到本轮资源上限。已执行的工具结果保留，请缩小问题范围后继续。", toolCalls, steps,
+        citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
       let message = null;
       let lastError = null;
       let emittedDelta = false;
@@ -533,6 +614,11 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       }
 
       if (Array.isArray(message.tool_calls) && message.tool_calls.length) {
+        if (toolCalls.length + message.tool_calls.length > MAX_TOOL_CALLS_RISK) {
+          return finish({ ok: false, harnessStatus: "budget-exceeded", code: "TOOL_CALL_BUDGET_EXCEEDED",
+            answer: "本轮工具调用数量超过资源上限；该批调用未执行。请缩小问题范围后继续。",
+            toolCalls, steps, citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
+        }
         steps = step;
         if (emittedDelta && !requestsAssessment(intentInfo.intent, prompt)) emit({ type: "reset" }); // 工具轮的前导文本不是最终回答，通知展示层清空
         messages.push({ role: "assistant", content: message.content ?? null, tool_calls: message.tool_calls });
@@ -564,7 +650,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
                 }, 2000);
                 progressTimer.unref?.();
                 try {
-                  result = { ok: true, tool: tool.name, result: await tool.execute(toolArgs) };
+                  result = { ok: true, tool: tool.name, result: await tool.execute(toolArgs, { signal, sessionId, prompt }) };
                 } finally {
                   clearInterval(progressTimer);
                 }
@@ -618,9 +704,9 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         answer, truncated, toolCalls, steps,
         citations: citationsFrom(toolCalls),
         usage: totalUsage, sessionId,
-        agentVersion: AGENT_VERSION, model: model.model,
+        agentVersion: AGENT_VERSION, model: model.model, modelUsed: true,
         ...(reasoning ? { reasoning } : {}),
-        authority: "deterministic-tools",
+        authority: toolCalls.some(toolHasEvidence) ? "tool-backed-explanation" : "model-explanation-only",
         note: "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。"
       });
     }
@@ -633,5 +719,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     return finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
   }
 
-  return { askRisk, askRiskStream, maxSteps: MAX_STEPS_RISK, retryBudget: RETRY_BUDGET_RISK, agentVersion: AGENT_VERSION };
+  return { askRisk, askRiskStream, maxSteps: MAX_STEPS_RISK, maxToolCalls: MAX_TOOL_CALLS_RISK,
+    maxTotalTokens: MAX_TOTAL_TOKENS_RISK, maxContextBytes: MAX_CONTEXT_BYTES_RISK,
+    retryBudget: RETRY_BUDGET_RISK, agentVersion: AGENT_VERSION };
 }

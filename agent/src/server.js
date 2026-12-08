@@ -34,6 +34,9 @@ import { routeFinchIntent } from "./finch-intents.js";
 import { createResearchHistory } from "./research-history.js";
 import { RESEARCH_PATH, RESEARCH_VERSION, studyBusinessQuestion, validateResearchRequest } from "./business-research.js";
 import { createRiskToolRegistry } from "./risk-tools.js";
+import { createOperatingResearchTool } from "./operating-research-tool.js";
+import { GATEWAY_PATH, GATEWAY_VERSION, createGatewayIdentity, createUnifiedGateway, researchIdFor } from "./unified-gateway.js";
+import { runQuantResearch } from "./workflows/quant-research.js";
 import { createSecEdgarConnector } from "./connectors/sec-edgar.js";
 import { createSecFilingsConnector } from "./connectors/sec-filings.js";
 import { createHkexConnector } from "./connectors/hkex.js";
@@ -419,7 +422,9 @@ async function serveFinchChat(req, res, requestId, context, { publicDemo = false
           draft: sessionId ? context.chatPipeline.getCaseDraft(sessionId) : null,
           tools: context.riskTools,
           research: context.research,
-          company: contextCompany
+          company: contextCompany,
+          publicDemo,
+          sessionId
         }),
         Math.max(context.security.invocationTimeoutMs, 120_000),
         "INVOCATION_TIMEOUT"
@@ -535,7 +540,7 @@ async function runAgentRequest(res, parsed, context) {
   res.once("close", abort);
   try {
     return await withTimeout(
-      context.riskAgent.askRisk({ prompt: parsed.prompt, modelConsent: parsed.modelConsent, sessionId: parsed.sessionId, signal: controller.signal }),
+      context.gateway.ask(parsed, { principal: context.principal, signal: controller.signal }),
       context.security.invocationTimeoutMs, "INVOCATION_TIMEOUT"
     );
   } finally {
@@ -550,7 +555,13 @@ async function serveAgentAsk(req, res, requestId, context) {
   if (!parsed.valid) {
     return sendJson(res, 400, { errorCode: "INVALID_INPUT", error: "Request does not match the FlowCredit agent input schema.", errorDetails: parsed.errors }, requestId, agentCanonical());
   }
-  const result = await runAgentRequest(res, parsed, context);
+  const key = idempotencyKey(req);
+  const operation = () => runAgentRequest(res, parsed, context);
+  const stored = key
+    ? await context.idempotency.execute(`gateway:${context.principal || "legacy-single-tenant"}:${key}`, finchRequestFingerprint(body), operation)
+    : { value: await operation(), replayed: false };
+  if (key) res.setHeader("Idempotency-Replayed", String(stored.replayed));
+  const result = stored.value;
   return sendJson(res, result.ok === false && !result.assessmentTask ? 400 : 200, result, requestId, agentCanonical());
 }
 
@@ -580,10 +591,9 @@ async function serveAgentAskStream(req, res, requestId, context) {  const body =
   heartbeat.unref?.();
   try {
     await withTimeout(
-      context.riskAgent.askRiskStream({
-        prompt: parsed.prompt, modelConsent: parsed.modelConsent, sessionId: parsed.sessionId,
-        onEvent: event => writeEvent(event), signal: controller.signal
-      }),
+      context.gateway.stream({
+        prompt: parsed.prompt, modelConsent: parsed.modelConsent, sessionId: parsed.sessionId
+      }, { principal: context.principal, onEvent: event => writeEvent(event), signal: controller.signal }),
       context.security.invocationTimeoutMs, "INVOCATION_TIMEOUT"
     );
   } catch (error) {
@@ -628,6 +638,41 @@ async function serveStatic(req, res) {
 
 async function route(req, res, requestId, context = {}) {
   const url = new URL(req.url, "http://localhost");
+  if (req.method === "POST" && url.pathname === GATEWAY_PATH) {
+    return serveAgentAsk(req, res, requestId, context);
+  }
+  if (req.method === "POST" && url.pathname === GATEWAY_PATH + "/history") {
+    const body = await readJson(req);
+    const limits = { sessionId: 80, company: 120, question: 2000 };
+    const valid = body && typeof body === "object" && !Array.isArray(body) &&
+      Object.keys(body).every(key => Object.hasOwn(limits, key)) &&
+      Object.entries(limits).every(([key, max]) => typeof body[key] === "string" && body[key].length > 0 && body[key].length <= max);
+    if (!valid) {
+      return sendJson(res, 400, { errorCode: "INVALID_INPUT", error: "sessionId, company and question are required." }, requestId, agentCanonical());
+    }
+    const record = context.gateway.getHistory(body, context.principal || "legacy-single-tenant");
+    return sendJson(res, record ? 200 : 404, record || { errorCode: "NOT_FOUND", error: "Research history not found." }, requestId, agentCanonical());
+  }
+  if (req.method === "GET" && url.pathname === GATEWAY_PATH + "/schema") {
+    return sendJson(res, 200, {
+      version: GATEWAY_VERSION,
+      input: {
+        type: "object", required: ["prompt"], additionalProperties: false,
+        properties: {
+          prompt: { type: "string", minLength: 1, maxLength: INTAKE_SCHEMA_V03.maxTextLength },
+          modelConsent: { type: "boolean", default: false },
+          sessionId: { type: "string", maxLength: 80 }
+        }
+      },
+      historyInput: {
+        type: "object", required: ["sessionId", "company", "question"], additionalProperties: false,
+        properties: { sessionId: { type: "string", maxLength: 80 }, company: { type: "string", maxLength: 120 }, question: { type: "string", maxLength: 2000 } }
+      }
+    }, requestId, agentCanonical());
+  }
+  if (req.method === "GET" && url.pathname === GATEWAY_PATH) {
+    return sendJson(res, 405, { errorCode: "METHOD_NOT_ALLOWED", error: "Use POST /api/v1/gateway.", allow: ["POST"] }, requestId, agentCanonical());
+  }
   if (req.method === "GET" && url.pathname === "/health") {
     const harness = await brain.status();
     return sendJson(res, 200, {
@@ -644,7 +689,7 @@ async function route(req, res, requestId, context = {}) {
     return sendJson(res, 200, {
       service: "FlowCredit Risk Intelligence API", release: RELEASE_VERSION, apiVersion: PUBLIC_API_VERSION,
       intakeVersion: PRODUCT_VERSION_V03, riskEngineVersion: RULE_VERSION_V021,
-      endpoints: { assess: PUBLIC_ASSESS_PATH, chat: PUBLIC_CHAT_PATH, research: RESEARCH_PATH, researchSchema: RESEARCH_PATH + "/schema", agentAsk: AGENT_ASK_PATH, agentStream: AGENT_STREAM_PATH, workflows: WORKFLOWS_PATH, schema: PUBLIC_SCHEMA_PATH, health: "/health", ready: "/ready" }
+      endpoints: { assess: PUBLIC_ASSESS_PATH, chat: PUBLIC_CHAT_PATH, finch: FINCH_CHAT_PATH, gateway: GATEWAY_PATH, gatewaySchema: GATEWAY_PATH + "/schema", research: RESEARCH_PATH, researchSchema: RESEARCH_PATH + "/schema", agentAsk: AGENT_ASK_PATH, agentStream: AGENT_STREAM_PATH, workflows: WORKFLOWS_PATH, schema: PUBLIC_SCHEMA_PATH, health: "/health", ready: "/ready" }
     }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: RULE_VERSION_V021 });
   }
   if (req.method === "GET" && url.pathname === WORKFLOWS_PATH) {
@@ -703,15 +748,12 @@ async function route(req, res, requestId, context = {}) {
     }
   }
   if (req.method === "GET" && url.pathname === CHAT_PAGE_PATH) {
-    // 独立对话页（第一公民人面入口）：文件缺失 → 503 指引挂载/设置 FC_CHAT_HTML。
-    try {
-      const html = readFileSync(CHAT_HTML_PATH);
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" });
-      res.end(html);
-      return null; // 与静态服务一致：已自行写响应，不把 res 交给日志哈希
-    } catch {
-      return sendJson(res, 503, { ok: false, errorCode: "CHAT_PAGE_NOT_INSTALLED", error: "chat page not installed — mount agent/console/chat.html or set FC_CHAT_HTML" }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: PRODUCT_VERSION_V03 });
-    }
+    // Legacy /chat called protected APIs without authentication, so it was unusable under
+    // AUTH_ENABLED=true. Keep the path as a compatibility redirect to the unified chat;
+    // the old asset remains in console/ for reference, not as a second UX.
+    res.writeHead(302, { Location: "/", "Cache-Control": "no-store" });
+    res.end();
+    return null;
   }
   if (req.method === "POST" && url.pathname === FINCH_ASSESS_PATH) {
     // 浏览器同源直连（/chat 页用）：与 console 代理语义一致 = chatPipeline 确定性回答。
@@ -915,17 +957,63 @@ export function createFlowCreditServer(options = {}) {
     ...(options.now ? { now: options.now } : {})
   });
   const riskClient = options.riskAgentClient || createRiskClient({ env: options.env || process.env });
-  const riskTools = createRiskToolRegistry({ connectors, secEdgar, filings, hkex, priceFeed, research, predictionLedger, computeGraph, governanceEvents });
+  const researchHistory = createResearchHistory({ directory: (options.env || process.env).FC_RESEARCH_HISTORY_DIR || null });
+  // The tool service owns only the runtime-scoped research identity. It binds the SEC
+  // lookup and reuses the published /api/v1/research history/version semantics.
+  async function runAgentBusinessResearch(input, { signal, sessionId } = {}) {
+    if (!sessionId) {
+      return runBusinessResearch({ ...input, researchId: undefined, expectedRevision: undefined, modelConsent: false }, { signal });
+    }
+    const researchId = researchIdFor(sessionId, input.company, input.question);
+    return runBusinessResearch({
+      ...input,
+      researchId,
+      expectedRevision: researchHistory.get(researchId)?.revision ?? 0,
+      modelConsent: false
+    }, { signal });
+  }
+  const baseRiskTools = createRiskToolRegistry({ connectors, secEdgar, filings, hkex, priceFeed, research, predictionLedger, computeGraph, governanceEvents });
+  let riskTools;
+  riskTools = baseRiskTools.extend([
+    createOperatingResearchTool({
+      studyBusinessQuestion: runAgentBusinessResearch,
+      validateResearchRequest,
+      researchSchemas
+    }),
+    {
+      name: "run_quant_research",
+      description: "Run the frozen quantitative research workflow as one atomic, read-only tool: panel, factor IC, scoring draft, replay and calibration. Use when the user asks for factor research, calibration or model validation. Returns the same workflow result and caveats; it does not write engine weights or claim predictive validity.",
+      parameters: {
+        type: "object",
+        properties: {
+          periods: { type: "integer", minimum: 4, maximum: 24, default: 24 }
+        },
+        additionalProperties: false
+      },
+      async execute(args, context = {}) {
+        context.signal?.throwIfAborted();
+        return runQuantResearch(args, { tools: riskTools });
+      }
+    }
+  ]);
   const riskAgent = options.riskAssistant || createRiskAssistant({
     cases,
     client: riskClient,
     registry: riskTools,
     audit: options.riskAudit || createRiskAuditLogger(),
     deterministicChat: ({ prompt, sessionId, requestId, signal }) =>
-      chatPipeline.buildChatPayload({ prompt, ...(sessionId ? { sessionId } : {}) }, requestId, { signal })
+      chatPipeline.buildChatPayload({ prompt, ...(sessionId ? { sessionId } : {}) }, requestId, { signal }),
+    deterministicRouter: ({ prompt, sessionId, signal }) => routeFinchIntent(prompt, {
+      draft: sessionId ? chatPipeline.getCaseDraft(sessionId) : null,
+      tools: riskTools,
+      research,
+      company: sessionId ? finchContext.getCompany(sessionId) : null,
+      publicDemo: false,
+      sessionId
+    })
   });
-  const researchHistory = createResearchHistory({ directory: (options.env || process.env).FC_RESEARCH_HISTORY_DIR || null });
-  async function runBusinessResearch(input) {
+  async function runBusinessResearch(input, { signal } = {}) {
+    signal?.throwIfAborted();
     const deadline = Date.now() + security.invocationTimeoutMs - 50;
     const previous = input.researchId ? researchHistory.get(input.researchId) : null;
     if (input.researchId && (previous?.revision ?? 0) !== input.expectedRevision) {
@@ -943,6 +1031,7 @@ export function createFlowCreditServer(options = {}) {
       lookupPublicCompany: query => secEdgar.lookupPublicCompany(query), researchClient: riskClient
     });
     if (!input.researchId) return data;
+    signal?.throwIfAborted();
     if (Date.now() >= deadline) {
       const error = new Error("Research invocation timed out before saving.");
       error.code = "INVOCATION_TIMEOUT";
@@ -995,12 +1084,15 @@ export function createFlowCreditServer(options = {}) {
       error.code = "INVOCATION_TIMEOUT";
       throw error;
     }
+    signal?.throwIfAborted();
     researchHistory.append(input.researchId, input.expectedRevision, snapshot);
     return response;
 
   }
+  const gateway = createUnifiedGateway({ agent: riskAgent, history: researchHistory });
+  const gatewayIdentity = createGatewayIdentity(options.env || process.env);
   const context = { security, idempotency, assessmentRunner: options.assessmentRunner, assessmentService, chatPipeline, riskAgent,
-    riskClient, riskTools, research, finchContext, cases,
+    riskClient, riskTools, research, finchContext, cases, gateway, gatewayIdentity, principal: "legacy-single-tenant",
     publicDemoEnabled, demoLimiter, demoDailyLimiter,
     studyBusinessQuestion: runBusinessResearch, researchHistory };
   const server = createServer(async (req, res) => {
@@ -1017,9 +1109,13 @@ export function createFlowCreditServer(options = {}) {
       const contractMode = isFinchContractRequest(req);
       const publicMode = isPublicAssessRequest(req);
       const chatMode = isPublicChatRequest(req) || new URL(req.url, "http://localhost").pathname.startsWith(RESEARCH_PATH);
-      const agentMode = url.pathname === AGENT_ASK_PATH || url.pathname === AGENT_STREAM_PATH
+      const agentMode = url.pathname.startsWith(GATEWAY_PATH) || url.pathname === AGENT_ASK_PATH || url.pathname === AGENT_STREAM_PATH
         || url.pathname === FINCH_AGENT_PATH;
       const canonicalOptions = { canonical: contractMode || publicMode || chatMode || agentMode, apiVersion: publicMode || chatMode || agentMode ? PUBLIC_API_VERSION : undefined, schemaVersion: contractMode || publicMode ? RULE_VERSION_V021 : chatMode || agentMode ? PRODUCT_VERSION_V03 : undefined };
+      const gatewayRoute = url.pathname === GATEWAY_PATH || url.pathname === GATEWAY_PATH + "/history";
+      const principal = gatewayIdentity(req);
+      const principalRoute = gatewayRoute || [AGENT_ASK_PATH, AGENT_STREAM_PATH, FINCH_AGENT_PATH].includes(url.pathname);
+      const requestContext = { ...context, principal: principal || "legacy-single-tenant" };
       const publicDemo = req.method === "POST" && url.pathname === FINCH_DEMO_PATH;
       if (publicDemo) {
         if (!context.publicDemoEnabled) {
@@ -1038,6 +1134,8 @@ export function createFlowCreditServer(options = {}) {
             output = sendJson(res, 415, { errorCode: "UNSUPPORTED_MEDIA_TYPE", error: "Content-Type must be application/json." }, requestId, canonicalOptions);
           } else output = await route(req, res, requestId, context);
         }
+      } else if (gatewayRoute && security.authEnabled && !principal) {
+        output = sendJson(res, 403, { errorCode: "GATEWAY_PRINCIPAL_REQUIRED", error: "A dedicated gateway principal credential is required." }, requestId, canonicalOptions);
       } else if (isProtectedApi(req.method, url.pathname)) {
         const rate = limiter.consume(clientKey(req, security));
         res.setHeader("RateLimit-Limit", String(rate.limit));
@@ -1046,15 +1144,15 @@ export function createFlowCreditServer(options = {}) {
         if (!rate.allowed) {
           res.setHeader("Retry-After", String(rate.retryAfterSeconds));
           output = sendJson(res, 429, { errorCode: "RATE_LIMIT_EXCEEDED", error: "Too many requests." }, requestId, canonicalOptions);
-        } else if (!bearerAuthorized(req.headers.authorization, security)) {
+        } else if (!(principal && principalRoute) && !bearerAuthorized(req.headers.authorization, security)) {
           res.setHeader("WWW-Authenticate", 'Bearer realm="flowcredit-agent"');
           output = sendJson(res, 401, { errorCode: "UNAUTHORIZED", error: "A valid Bearer token is required." }, requestId, canonicalOptions);
         } else if (req.method === "POST" && !acceptsJson(req)) {
           output = sendJson(res, 415, { errorCode: "UNSUPPORTED_MEDIA_TYPE", error: "Content-Type must be application/json." }, requestId, canonicalOptions);
         } else if (url.pathname === "/fc/ai/v0.3/assess" && contractHeader && contractHeader !== FINCH_CONTRACT_VERSION) {
           output = sendJson(res, 400, { errorCode: "UNSUPPORTED_CONTRACT_VERSION", error: "Unsupported FlowCredit Finch contract version." }, requestId);
-        } else output = await route(req, res, requestId, context);
-      } else output = await route(req, res, requestId, context);
+        } else output = await route(req, res, requestId, requestContext);
+      } else output = await route(req, res, requestId, requestContext);
     }
     catch (error) {
       errorClass = error.code || error.name;

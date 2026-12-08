@@ -391,6 +391,15 @@
         },
         "currentExposure": {
           "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "totalDebtUsd": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "cashAndCashEquivalentsUsd": {
+          "$ref": "#/$defs/nonNegativeNumber"
+        },
+        "interestExpenseUsd": {
+          "$ref": "#/$defs/nonNegativeNumber"
         }
       }
     }

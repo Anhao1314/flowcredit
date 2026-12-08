@@ -49,10 +49,13 @@ function assertArgs(args, allowed) {
  * 返回 { ok, payload?, validation?, inputFingerprint?, assessmentFingerprint? }。
  */
 function assessDraftPure(draft, { connectors }) {
-  const cleaned = sanitizeExtractedDraftV03(draft);
-  const validation = validateDraftV03(cleaned.draft);
+  // One canonical validation pass. validateDraftV03 already sanitizes/normalizes the draft
+  // and returns the ignored-input set used by the fingerprint. A second sanitize pass made
+  // server-derived defaults look like ignored user input, so the same draft produced a
+  // different assessmentFingerprint from assessment-service.
+  const validation = validateDraftV03(draft);
   if (validation.errors.length) {
-    return { ok: false, validation, ignoredInputs: cleaned.ignoredInputs };
+    return { ok: false, validation, ignoredInputs: validation.ignoredInputs };
   }
   const normalized = normalizeEvidenceV021(validation.draft);
   const result = computeRiskV021(normalized);

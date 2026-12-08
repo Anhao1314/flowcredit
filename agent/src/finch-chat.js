@@ -94,10 +94,19 @@ export function projectAgentResponse(result = {}) {
     ? result.answer
     : "模型没有返回可展示的回答。";
   const taskStatus = result.assessmentTask?.status;
-  const status = taskStatus === "completed" ? "assessed"
-    : taskStatus === "waiting-for-evidence" ? "insufficient-evidence"
-      : result.ok === false ? "invalid-input" : "tool-result";
-  const data = { status, answer, modelUsed: Boolean(result.model) };
+  const reportedStatus = typeof result.status === "string" ? result.status : null;
+  const allowedStatus = new Set(["assessed", "insufficient-evidence", "help", "small-talk", "tool-result",
+    "unsupported-scope", "no-assessment", "scenario-unavailable", "invalid-input", "case-conflict"]);
+  const status = result.ok === false
+    ? "invalid-input"
+    : taskStatus === "completed" ? "assessed"
+      : taskStatus === "waiting-for-evidence" ? "insufficient-evidence"
+        : reportedStatus && allowedStatus.has(reportedStatus) ? reportedStatus
+          : calls.length ? "tool-result" : "tool-result";
+  const data = { status, answer, modelUsed: result.modelUsed === true };
+  if (typeof result.harnessStatus === "string" && result.harnessStatus) data.harnessStatus = result.harnessStatus;
+  if (typeof result.code === "string" && result.code) data.code = result.code;
+  if (typeof result.authority === "string" && result.authority) data.authority = result.authority;
   const source = assessment ?? result;
   for (const field of ["TAI", "CCI"]) {
     if (typeof source[field] === "number" && Number.isFinite(source[field])) data[field] = source[field];
@@ -117,7 +126,7 @@ export function projectAgentResponse(result = {}) {
   else if (typeof authoritative?.inputFingerprint === "string" && authoritative.inputFingerprint) data.inputFingerprint = authoritative.inputFingerprint;
   if (typeof source.assessmentFingerprint === "string" && source.assessmentFingerprint) data.assessmentFingerprint = source.assessmentFingerprint;
   else if (typeof authoritative?.assessmentFingerprint === "string" && authoritative.assessmentFingerprint) data.assessmentFingerprint = authoritative.assessmentFingerprint;
-  if (typeof result.model === "string" && result.model) data.model = result.model;
+  if (data.modelUsed && typeof result.model === "string" && result.model) data.model = result.model;
   return data;
 }
 export function projectChatResponse(chat = {}) {
@@ -127,7 +136,7 @@ export function projectChatResponse(chat = {}) {
     : typeof chat.message === "string" && chat.message.trim()
       ? chat.message
       : "请求未返回可展示的回答。";
-  const data = { status: chat.status || "invalid-input", answer };
+  const data = { status: chat.status || "invalid-input", answer, modelUsed: false };
   if (typeof chat.tool === "string" && chat.tool) data.tool = chat.tool;
 
   for (const field of ["TAI", "CCI"]) {
