@@ -6,7 +6,7 @@
  *   2. 不把“算出一个数”当成经济结论；只记录公式、输入和结果。
  *   3. 不覆盖 02D 的失败记录；本文件是新的有限回归。
  */
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { evaluateExpression, equationsMatch } from "../../src/calculation.js";
 import { verifyClaims } from "../../src/evidence-profile.js";
 
@@ -86,14 +86,39 @@ const reviews = [
 }));
 
 const failed = [...cases.filter(item => !item.pass), ...reviews.filter(item => !item.pass)];
+
+// Re-derive every recorded research calculation from its own inputs. The research
+// script wrote formula + inputs + value; a mismatch means the recorded value cannot
+// be reproduced from the recorded inputs.
+const research = JSON.parse(await readFile(new URL("./coreweave-research.json", import.meta.url), "utf8"));
+const researchChecks = (research.calculations || []).map(item => {
+  const substituted = item.formula.replace(/\b[a-zA-Z_][a-zA-Z0-9_]*\b/g, key => String(item.inputs[key]));
+  const recomputed = evaluateExpression(substituted).value;
+  return {
+    id: item.id,
+    recorded: item.value,
+    recomputed,
+    pass: equationsMatch(recomputed, item.value, 1e-9)
+  };
+});
+const researchFailed = researchChecks.filter(item => !item.pass);
+
 const output = {
   generatedAt: new Date().toISOString(),
   evidence: "OFFLINE_DETERMINISTIC",
   cases,
   reviews,
-  summary: { total: cases.length + reviews.length, pass: cases.length + reviews.length - failed.length, fail: failed.length }
+  researchChecks,
+  summary: {
+    total: cases.length + reviews.length,
+    pass: cases.length + reviews.length - failed.length,
+    fail: failed.length,
+    researchTotal: researchChecks.length,
+    researchPass: researchChecks.length - researchFailed.length,
+    researchFail: researchFailed.length
+  }
 };
 await writeFile(new URL("./calc-regression.json", import.meta.url), JSON.stringify(output, null, 2));
 console.log(JSON.stringify(output.summary));
-for (const item of failed) console.log("FAIL", item.id);
-if (failed.length) process.exitCode = 1;
+for (const item of [...failed, ...researchFailed]) console.log("FAIL", item.id);
+if (failed.length || researchFailed.length) process.exitCode = 1;

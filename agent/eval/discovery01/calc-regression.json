@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T19:59:35.375Z",
+  "generatedAt": "2026-12-08T20:17:03.296Z",
   "evidence": "OFFLINE_DETERMINISTIC",
   "cases": [
     {
@@ -218,9 +218,284 @@
       "findings": []
     }
   ],
+  "researchChecks": [
+    {
+      "id": "q3_revenue_growth_pct",
+      "recorded": 168.20512820512818,
+      "recomputed": 168.20512820512818,
+      "pass": true
+    },
+    {
+      "id": "q3_gross_margin_pct",
+      "recorded": 67.68642447418738,
+      "recomputed": 67.68642447418738,
+      "pass": true
+    },
+    {
+      "id": "q3_gross_margin_prior_pct",
+      "recorded": 72.96703296703296,
+      "recomputed": 72.96703296703296,
+      "pass": true
+    },
+    {
+      "id": "q3_operating_margin_pct",
+      "recorded": 5.6541928434853865,
+      "recomputed": 5.6541928434853865,
+      "pass": true
+    },
+    {
+      "id": "q3_operating_margin_prior_pct",
+      "recorded": 3.8095238095238098,
+      "recomputed": 3.8095238095238098,
+      "pass": true
+    },
+    {
+      "id": "q3_net_margin_pct",
+      "recorded": -19.36629336246927,
+      "recomputed": -19.36629336246927,
+      "pass": true
+    },
+    {
+      "id": "q3_net_margin_prior_pct",
+      "recorded": -8.058608058608058,
+      "recomputed": -8.058608058608058,
+      "pass": true
+    },
+    {
+      "id": "q3_interest_coverage_x",
+      "recorded": 0.26918075422626786,
+      "recomputed": 0.26918075422626786,
+      "pass": true
+    },
+    {
+      "id": "q3_interest_coverage_prior_x",
+      "recorded": 0.18374558303886926,
+      "recomputed": 0.18374558303886926,
+      "pass": true
+    },
+    {
+      "id": "ytd_interest_coverage_x",
+      "recorded": 0.00798175598631699,
+      "recomputed": 0.00798175598631699,
+      "pass": true
+    },
+    {
+      "id": "ytd_interest_coverage_prior_x",
+      "recorded": 0.05520702634880803,
+      "recomputed": 0.05520702634880803,
+      "pass": true
+    },
+    {
+      "id": "ytd_revenue_growth_pct",
+      "recorded": 133.60494520932846,
+      "recomputed": 133.60494520932846,
+      "pass": true
+    },
+    {
+      "id": "ytd_capex_intensity_prior_pct",
+      "recorded": 175.5830289407137,
+      "recomputed": 175.5830289407137,
+      "pass": true
+    },
+    {
+      "id": "ytd_gross_margin_pct",
+      "recorded": 66.58648063507337,
+      "recomputed": 66.58648063507337,
+      "pass": true
+    },
+    {
+      "id": "ytd_gross_margin_prior_pct",
+      "recorded": 73.47569542006181,
+      "recomputed": 73.47569542006181,
+      "pass": true
+    },
+    {
+      "id": "ytd_net_margin_pct",
+      "recorded": -24.95790233341352,
+      "recomputed": -24.95790233341352,
+      "pass": true
+    },
+    {
+      "id": "ytd_net_margin_prior_pct",
+      "recorded": -20.089912896881145,
+      "recomputed": -20.089912896881145,
+      "pass": true
+    },
+    {
+      "id": "ytd_fcf_margin_prior_pct",
+      "recorded": -133.46445630795168,
+      "recomputed": -133.46445630795168,
+      "pass": true
+    },
+    {
+      "id": "ytd_ocf_m",
+      "recorded": 5638,
+      "recomputed": 5638,
+      "pass": true
+    },
+    {
+      "id": "ytd_capex_m",
+      "recorded": 23558,
+      "recomputed": 23558,
+      "pass": true
+    },
+    {
+      "id": "ytd_fcf_m",
+      "recorded": -17920,
+      "recomputed": -17920,
+      "pass": true
+    },
+    {
+      "id": "ytd_fcf_prior_m",
+      "recorded": -4750,
+      "recomputed": -4750,
+      "pass": true
+    },
+    {
+      "id": "ytd_capex_intensity_pct",
+      "recorded": 283.3533798412317,
+      "recomputed": 283.3533798412317,
+      "pass": true
+    },
+    {
+      "id": "ytd_fcf_margin_pct",
+      "recorded": -215.54005292278083,
+      "recomputed": -215.54005292278083,
+      "pass": true
+    },
+    {
+      "id": "total_debt_and_leases_bn",
+      "recorded": 66.851,
+      "recomputed": 66.851,
+      "pass": true
+    },
+    {
+      "id": "cash_including_restricted_bn",
+      "recorded": 6.404,
+      "recomputed": 6.404,
+      "pass": true
+    },
+    {
+      "id": "net_debt_bn",
+      "recorded": 60.447,
+      "recomputed": 60.447,
+      "pass": true
+    },
+    {
+      "id": "debt_to_equity_x",
+      "recorded": 16.60894409937888,
+      "recomputed": 16.60894409937888,
+      "pass": true
+    },
+    {
+      "id": "backlog_to_ytd_revenue_x",
+      "recorded": 15.91291796968968,
+      "recomputed": 15.91291796968968,
+      "pass": true
+    },
+    {
+      "id": "rpo_near_24m_bn",
+      "recorded": 47.628,
+      "recomputed": 47.628,
+      "pass": true
+    },
+    {
+      "id": "rpo_24m_to_annualized_q3_revenue_x",
+      "recorded": 3.2523900573613767,
+      "recomputed": 3.2523900573613767,
+      "pass": true
+    },
+    {
+      "id": "q3_da_to_revenue_pct",
+      "recorded": 40.32595829918966,
+      "recomputed": 40.32595829918966,
+      "pass": true
+    },
+    {
+      "id": "ytd_da_to_revenue_pct",
+      "recorded": 53.271590089006494,
+      "recomputed": 53.271590089006494,
+      "pass": true
+    },
+    {
+      "id": "ytd_ebitda_proxy_m",
+      "recorded": 4443,
+      "recomputed": 4443,
+      "pass": true
+    },
+    {
+      "id": "ytd_interest_to_ocf_pct",
+      "recorded": 35.86378148279532,
+      "recomputed": 35.86378148279532,
+      "pass": true
+    },
+    {
+      "id": "ytd_capex_to_ocf_x",
+      "recorded": 4.178432068109259,
+      "recomputed": 4.178432068109259,
+      "pass": true
+    },
+    {
+      "id": "ytd_ocf_growth_pct",
+      "recorded": 276.1174116077385,
+      "recomputed": 276.1174116077385,
+      "pass": true
+    },
+    {
+      "id": "ytd_capex_growth_pct",
+      "recorded": 276.98831813090095,
+      "recomputed": 276.98831813090095,
+      "pass": true
+    },
+    {
+      "id": "ytd_revenue_growth_minus_ocf_growth_pp",
+      "recorded": -142.51246639841006,
+      "recomputed": -142.51246639841006,
+      "pass": true
+    },
+    {
+      "id": "deferred_revenue_to_ytd_revenue_pct",
+      "recorded": 120.27904738994468,
+      "recomputed": 120.27904738994468,
+      "pass": true
+    },
+    {
+      "id": "debt_due_12m_to_cash_x",
+      "recorded": 1.6651311680199876,
+      "recomputed": 1.6651311680199876,
+      "pass": true
+    },
+    {
+      "id": "debt_due_12m_to_ocf_x",
+      "recorded": 1.8913621851720468,
+      "recomputed": 1.8913621851720468,
+      "pass": true
+    },
+    {
+      "id": "debt_plus_leases_to_equity_prior_x",
+      "recorded": 4.881281330582775,
+      "recomputed": 4.881281330582775,
+      "pass": true
+    },
+    {
+      "id": "debt_growth_pct",
+      "recorded": 234.41818908309227,
+      "recomputed": 234.41818908309227,
+      "pass": true
+    },
+    {
+      "id": "operating_lease_growth_pct",
+      "recorded": 295.7589005535375,
+      "recomputed": 295.7589005535375,
+      "pass": true
+    }
+  ],
   "summary": {
     "total": 23,
     "pass": 23,
-    "fail": 0
+    "fail": 0,
+    "researchTotal": 45,
+    "researchPass": 45,
+    "researchFail": 0
   }
 }
