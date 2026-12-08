@@ -11,6 +11,8 @@
 | CoreWeave 10-Q 原文 | URL 记录于 `coreweave-research.json.qualitative.filing` | accession `0001769628-26-000465` | 同上 |
 | 02C/02D 实验记录 | `../reform02c/*.json`、`../reform02d/*.json` | 项目自产 | 可自由使用 |
 | 计算回归 | `calc-regression.json` | 项目自产 | 可自由使用 |
+| 事实核对 | `audit-facts.json` | 30 条记录事实 vs SEC 原始 companyfacts（30/30 match） | 项目自产 + SEC 公开数据 |
+| Agent 效率数据 | `agent-efficiency.json` + `research/agent-e-efficiency.md` | 02C/02D 运行记录，去重后 40 行 / 176,552 token | 项目自产 |
 
 ## 2. 经济变量与定义
 
