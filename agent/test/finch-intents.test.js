@@ -159,6 +159,45 @@ test("public-company intent without a company asks for one", async () => {
   assert.match(envelope.data.answer, /公司名称或股票代码/);
 });
 
+test("company-only assessment discovers SEC data and asks only for residual operating fields", async () => {
+  const session = "company-discovery-" + Date.now();
+  const { status, envelope } = await request("评估 CoreWeave", { session });
+  assert.equal(status, 200);
+  assert.equal(validateOutput(envelope), true, ajv.errorsText(validateOutput.errors));
+  assert.equal(envelope.data.status, "tool-result");
+  assert.equal(envelope.data.tool, "assess_public_company");
+  assert.match(envelope.data.answer, /自动发现/);
+  assert.match(envelope.data.answer, /CoreWeave/);
+  assert.match(envelope.data.answer, /月均收入/);
+  assert.match(envelope.data.answer, /还差 3 项经营数据/);
+  assert.match(envelope.data.answer, /GPU 小时|输入 token|回款率/);
+
+  const followUp = await request("还缺哪些数据？", { session });
+  assert.equal(followUp.status, 200);
+  assert.equal(validateOutput(followUp.envelope), true, ajv.errorsText(validateOutput.errors));
+  assert.equal(followUp.envelope.data.status, "insufficient-evidence", "the partial SEC draft is carried into the follow-up");
+  assert.ok((followUp.envelope.data.missingInputs || []).length > 0);
+  assert.match(followUp.envelope.data.answer, /缺|补充|偿付|回款|GPU|token/);
+});
+
+test("company discovery does not override user-supplied operating data", async () => {
+  const { status, envelope } = await request("评估 CoreWeave，月收入 100000 美元，回款率 96%，付费客户 168 家");
+  assert.equal(status, 200);
+  assert.equal(validateOutput(envelope), true, ajv.errorsText(validateOutput.errors));
+  assert.notEqual(envelope.data.tool, "assess_public_company");
+  assert.match(envelope.data.answer, /初步风险评估|输入数据/);
+});
+
+test("company-only assessment with an unknown company asks for a ticker, not the full intake", async () => {
+  const { status, envelope } = await request("评估 NoSuchCompany");
+  assert.equal(status, 200);
+  assert.equal(validateOutput(envelope), true, ajv.errorsText(validateOutput.errors));
+  assert.equal(envelope.data.tool, "assess_public_company");
+  assert.match(envelope.data.answer, /没有查到/);
+  assert.match(envelope.data.answer, /公司全名或股票代码/);
+  assert.doesNotMatch(envelope.data.answer, /完整模板|19 个字段/);
+});
+
 test("a session remembers the public company for follow-up questions", async () => {
   const session = "company-context-" + Date.now();
   const first = await request("帮我查一下 CoreWeave 的收入", { session });

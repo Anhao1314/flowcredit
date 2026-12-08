@@ -53,6 +53,8 @@
 | `research` | `跑一下 IC 分析` | `buildPanel(8)` + `factor_report` | `tool=factor_report`、IC/ICIR/t 值/标签口径 |
 | `scoring-model` | `拟合一个评分模型` | `buildPanel(8)` + `build_scoring_model` | `tool=build_scoring_model`、权重/方向/walk-forward；research-draft |
 
+**公司发现前置（2026-12-08）**：prompt 有公司名/代码 + `评估/信用风险/偿债/杠杆/风险`，且经营字段少于 3 个时，先调 `assess_public_company`，把 SEC facts 转成 partial draft；回答分为“已自动查到”和“仍缺 ≤3 项经营数据”。partial draft 写回当前 session，后续追问/补数据自动复用；公开查询失败且用户已有经营字段时，回退正常评估路径。
+
 约束：
 
 - `public-financials` 必须能抽出公司名/代码，或 prompt 明确出现 `公开/财报/SEC/10-Q/上市公司` 等词；否则不路由（避免把“还缺哪些数据？”误判成公开公司查询）。
@@ -63,7 +65,7 @@
 ## 意图边界
 
 - `/api/v1/finch` 在确定性路由未命中时只有**粗分类**：寒暄、能力、显式 help、越界、评估、what-if 拒绝。
-- 完整 8 确定性 + 8 语义意图路由在 `/api/v1/agent/ask`（`risk-intents.js`）；`/api/v1/finch` 现在接入了 `public-financials` / `what-if` / `replay` / `calibration` / `predictions` / `commitments` / `knowledge` / `research` / `scoring-model` 九条确定性路由。
+- 完整 8 确定性 + 8 语义意图路由在 `/api/v1/agent/ask`（`risk-intents.js`）；`/api/v1/finch` 现在接入了 `public-financials` / `what-if` / `replay` / `calibration` / `predictions` / `commitments` / `knowledge` / `research` / `scoring-model` 九条确定性路由，外加 `company-assessment` 公司发现前置（不改意图标签）。
 - 仍未接：`csv` / `evidence-pack` / 通用 `facts` 这些需要多步状态或文件输入的意图；它们仍走 chat guidance 或 agent 模式。
 
 ## 不做什么

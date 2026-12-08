@@ -43,7 +43,7 @@ import { loadPredictionLedgerFile, DEFAULT_PREDICTIONS_FILE } from "./research/p
 import { loadCreditEventsFile, DEFAULT_CREDIT_EVENTS_FILE } from "./research/credit-events.js";
 import { loadGovernanceEventsFile, DEFAULT_GOVERNANCE_EVENTS_FILE } from "./research/governance-events.js";
 import { loadComputeGraphFile, DEFAULT_COMPUTE_GRAPH_FILE } from "./knowledge/compute-graph.js";
-import { createAssessmentCases } from "./assessment-cases.js";
+import { createAssessmentCases, mergeCaseDraft } from "./assessment-cases.js";
 import { createFinchContext } from "./finch-context.js";
 import { createRiskAssistant } from "./risk-assistant.js";
 import { createRiskClient } from "./llm/risk-client.js";
@@ -435,6 +435,14 @@ async function serveFinchChat(req, res, requestId, context, { publicDemo = false
       routed = null;
     }
     if (routed?.company && sessionId) context.finchContext.setCompany(sessionId, routed.company);
+    if (routed?.draft && sessionId) {
+      // 公开数据发现只负责补缺失字段；用户已提交的字段优先，scope 变更时不合并。
+      try {
+        const current = context.cases.get(sessionId);
+        const merged = current ? mergeCaseDraft(routed.draft, current.draft) : routed.draft;
+        context.cases.save(sessionId, current?.revision ?? 0, merged);
+      } catch { /* 输入仍可返回；持久化失败不编造评估 */ }
+    }
     if (routed) return { error: false, data: projectChatResponse(routed) };
     const chat = await withTimeout(
       context.chatPipeline.buildChatPayload({ prompt: parsed.prompt, ...(sessionId ? { sessionId } : {}) }, requestId),
@@ -972,7 +980,7 @@ export function createFlowCreditServer(options = {}) {
 
   }
   const context = { security, idempotency, assessmentRunner: options.assessmentRunner, assessmentService, chatPipeline, riskAgent,
-    riskClient, riskTools, research, finchContext,
+    riskClient, riskTools, research, finchContext, cases,
     publicDemoEnabled, demoLimiter, demoDailyLimiter,
     studyBusinessQuestion: runBusinessResearch, researchHistory };
   const server = createServer(async (req, res) => {

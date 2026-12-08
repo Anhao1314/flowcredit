@@ -274,6 +274,8 @@ test("stream path emits delta/tool/done with identical authority semantics", asy
 
 test("system prompt keeps the engineered routing, boundary and language rules", () => {
   for (const directive of [
+    "DATA DISCOVERY — fetch before asking",
+    "PUBLIC vs OPERATOR",
     "call lookup_public_company FIRST with the name or ticker",
     "call assess_public_company (SEC facts → capital-structure overlay)",
     "call build_research_panel, then factor_report",

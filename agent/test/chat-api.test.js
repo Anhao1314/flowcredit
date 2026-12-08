@@ -225,7 +225,7 @@ test("English prompts get an English assessment message", async () => {
   await withServer(async base => {
     const { data } = await chat(base, { prompt: "Assess an AI inference provider: period 2026-08-01 to 2026-08-31, input tokens 64 million, output tokens 16 million, valid rate 94%, H100 GPU 4200 hours, monthly revenue 100000 USD, compute spend 58000 USD, repayment rate 96%, 30-day overdue rate 2%, 168 paying customers, top 5 concentration 36%, operating history 720 days, data coverage 100%." }).then(response => response.json());
     assert.match(data.answer, /FlowCredit preliminary risk assessment/);
-    assert.match(data.answer, /Identified \(user-provided\):/);
+    assert.match(data.answer, /Identified input data:/);
     assert.doesNotMatch(data.answer, /[\u4e00-\u9fff]/);
   }, { env: NO_MODEL_ENV });
 });

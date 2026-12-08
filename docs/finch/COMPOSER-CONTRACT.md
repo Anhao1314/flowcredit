@@ -118,7 +118,8 @@ Schema：`agent/contracts/finch-chat-output.schema.json`（1,221 字节，2020-1
 
 ## 7. 人面入口 `/finch-chat`
 
-- 快捷示例：查 CoreWeave 收入 / 评估示例运营商 / 回款率降到 85% / 回放历史表现 / 校准表。
+- 快捷示例：查 CoreWeave 收入 / 评估 CoreWeave / 评估示例运营商 / 回款率降到 85% / 回放历史表现 / 校准表。
+- 公司名 + 评估/风险且未给经营数据时，先自动查 SEC（`assess_public_company`），返回公开 facts + 资本结构 overlay，只问公开源没有的 ≤3 项经营字段；partial draft 留在 session。
 - 会话 id 与会话记录存在浏览器 `sessionStorage`；刷新页面保留当前会话，点「新对话」清空并换新 session。
 - `Enter` 发送，`Shift+Enter` 换行；发送中禁用输入与按钮。
 - 工具结果会显示 `工具` 徽章；评估结果继续显示 TAI/CCI/等级/缺口/指纹。

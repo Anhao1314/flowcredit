@@ -129,7 +129,7 @@ export function buildChatUserMessage({ extractedDraft = {}, assessment = {}, mis
   const presentation = buildChatPresentation({ assessment, missingByGroup, requiredActions });
   const sections = [TITLE];
   const facts = identifiedFacts(extractedDraft);
-  if (facts.length) sections.push(`已识别（用户提供）：\n${facts.map(line => `- ${line}`).join("\n")}`);
+  if (facts.length) sections.push(`已识别（输入数据）：\n${facts.map(line => `- ${line}`).join("\n")}`);
   const dimensions = Object.entries(presentation.availableScores ?? {});
   if (dimensions.length) {
     const qualification = assessment.evidenceStrength === "low" && assessment.decisionStatus === "insufficient-evidence"
@@ -177,7 +177,7 @@ export function buildChatUserMessageEnglish({ extractedDraft = {}, assessment = 
   const presentation = buildChatPresentation({ assessment, missingByGroup, requiredActions });
   const sections = ["FlowCredit preliminary risk assessment"];
   const facts = identifiedFactsEnglish(extractedDraft);
-  if (facts.length) sections.push(`Identified (user-provided):\n${facts.map(line => `- ${line}`).join("\n")}`);
+  if (facts.length) sections.push(`Identified input data:\n${facts.map(line => `- ${line}`).join("\n")}`);
   const dimensions = Object.entries(presentation.availableScores ?? {});
   if (dimensions.length) {
     const qualification = assessment.evidenceStrength === "low" && assessment.decisionStatus === "insufficient-evidence"
