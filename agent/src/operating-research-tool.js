@@ -104,6 +104,7 @@ function buildRequestSchema(researchSchemas) {
  *   context { prompt, sessionId?, signal? }；prompt 是用户原文，用于 grounding
  */
 export function createOperatingResearchTool({
+  ledgerStore = null,
   studyBusinessQuestion = null,
   validateResearchRequest,
   researchSchemas
@@ -139,14 +140,23 @@ export function createOperatingResearchTool({
         throw new TypeError("model consent and research identity are owned by the runtime");
       }
 
+      // Evidence reuse: a ledger submitted earlier in this session is legitimate only if the
+      // runtime recorded it for this principal. The model may reference it by value, but it
+      // cannot invent a ledger the user never sent, nor reuse another principal's.
       const submitted = submittedResearchObjects(context.prompt);
-      if (request.operatingData && !submitted.some(value => sameData(value.operatingData, request.operatingData))) {
+      // Session evidence: only the runtime's ledger store can return a previously submitted
+      // ledger, and only for the same principal+session. The model cannot widen this.
+      const ledgerKey = ledgerStore && context.sessionId
+        ? `${context.principal || "legacy-single-tenant"}|${context.sessionId}` : null;
+      const priorLedger = ledgerKey ? ledgerStore.get(ledgerKey) ?? null : null;
+      const reusedLedger = Boolean(request.operatingData && priorLedger && sameData(priorLedger, request.operatingData));
+      if (request.operatingData && !reusedLedger && !submitted.some(value => sameData(value.operatingData, request.operatingData))) {
         return {
           ok: false, code: "UNGROUNDED_OPERATING_DATA",
           message: "Supply the operatingData JSON in the user message; model-created or changed ledger rows cannot be treated as submitted records."
         };
       }
-      if (request.operatingData && !submitted.some(value =>
+      if (request.operatingData && !reusedLedger && !submitted.some(value =>
         sameData(value.operatingData, request.operatingData) &&
         ["company", "period", "question"].every(key => value[key] === request[key])
       )) {
@@ -175,7 +185,11 @@ export function createOperatingResearchTool({
           message: "Business research service is not configured."
         };
       }
-      return studyBusinessQuestion(checked.input, context);
+      const output = await studyBusinessQuestion(checked.input, context);
+      // Remember the raw submitted ledger (the validated input carries bridged ledgers,
+      // not the original operatingData), keyed by principal+session.
+      if (ledgerKey && request.operatingData) ledgerStore.set(ledgerKey, request.operatingData);
+      return output;
     }
   });
 }

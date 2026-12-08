@@ -973,6 +973,9 @@ export function createFlowCreditServer(options = {}) {
   const riskClient = options.riskAgentClient || createRiskClient({ env: options.env || process.env });
   const researchHistory = createResearchHistory({ directory: (options.env || process.env).FC_RESEARCH_HISTORY_DIR || null });
   const researchOwnership = createResearchOwnership();
+  // Raw submitted ledgers for evidence reuse, keyed by principal+session. Process-local,
+  // same boundary as sessions; a restart simply asks the user for the ledger again.
+  const sessionLedgers = new Map();
   // The tool service owns only the runtime-scoped research identity. It binds the SEC
   // lookup and reuses the published /api/v1/research history/version semantics.
   async function runAgentBusinessResearch(input, { signal, sessionId, principal = "legacy-single-tenant" } = {}) {
@@ -993,6 +996,7 @@ export function createFlowCreditServer(options = {}) {
   let riskTools;
   riskTools = baseRiskTools.extend([
     createOperatingResearchTool({
+      ledgerStore: sessionLedgers,
       studyBusinessQuestion: runAgentBusinessResearch,
       validateResearchRequest,
       researchSchemas

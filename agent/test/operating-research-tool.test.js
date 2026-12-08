@@ -188,3 +188,27 @@ test("an aborted runtime signal stops before the research service runs", async (
   );
   assert.equal(spy.calls.length, 0);
 });
+
+test("a ledger submitted earlier in the same principal session can be reused, but not invented or shared", async () => {
+  const ledger = { currency: "USD", periodEnd: "2026-09-30", capacity: { capacityHours: 100, committedPaymentCents: 5000, sellingPricePerHourCents: 120, variableCostPerHourCents: 20, signedDemandHours: 35, paymentDueOn: "2026-10-05" } };
+  const ledgerStore = new Map();
+  const executions = [];
+  const tool = createOperatingResearchTool({
+    ledgerStore,
+    studyBusinessQuestion: async input => { executions.push(input); return { ok: true, answer: "ok" }; },
+    validateResearchRequest,
+    researchSchemas
+  });
+  const context = { prompt: "first " + JSON.stringify({ company: "A", period: "2026-09-30", question: "q", operatingData: ledger }), sessionId: "s1", principal: "alice" };
+  const first = await tool.execute({ request: { company: "A", period: "2026-09-30", question: "q", operatingData: ledger } }, context);
+  assert.equal(first.ok, true);
+  const reuse = await tool.execute({ request: { company: "A", period: "2026-09-30", question: "q2", operatingData: ledger } }, { ...context, prompt: "q2" });
+  assert.equal(reuse.ok, true, "a previously submitted ledger is reusable in the same session");
+  const otherSession = await tool.execute({ request: { company: "A", period: "2026-09-30", question: "q3", operatingData: ledger } }, { ...context, sessionId: "s2", prompt: "q3" });
+  assert.equal(otherSession.code, "UNGROUNDED_OPERATING_DATA", "another session cannot borrow the ledger");
+  const otherPrincipal = await tool.execute({ request: { company: "A", period: "2026-09-30", question: "q4", operatingData: ledger } }, { ...context, principal: "bob", prompt: "q4" });
+  assert.equal(otherPrincipal.code, "UNGROUNDED_OPERATING_DATA", "another principal cannot borrow the ledger");
+  const tampered = { ...ledger, capacity: { ...ledger.capacity, committedPaymentCents: 9999 } };
+  const modified = await tool.execute({ request: { company: "A", period: "2026-09-30", question: "q5", operatingData: tampered } }, { ...context, prompt: "q5" });
+  assert.equal(modified.code, "UNGROUNDED_OPERATING_DATA", "a modified ledger is not the submitted one");
+});
