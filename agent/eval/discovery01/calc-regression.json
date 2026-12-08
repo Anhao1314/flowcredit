@@ -1,0 +1,226 @@
+{
+  "generatedAt": "2026-12-08T19:59:35.375Z",
+  "evidence": "OFFLINE_DETERMINISTIC",
+  "cases": [
+    {
+      "id": "A1-customer1-new",
+      "expression": "180*1.20",
+      "expected": 216,
+      "actual": 216,
+      "pass": true,
+      "note": "million USD"
+    },
+    {
+      "id": "A1-customer1-old",
+      "expression": "100*1.30",
+      "expected": 130,
+      "actual": 130,
+      "pass": true,
+      "note": "million USD"
+    },
+    {
+      "id": "A1-customer1-delta",
+      "expression": "216-130",
+      "expected": 86,
+      "actual": 86,
+      "pass": true,
+      "note": "million USD"
+    },
+    {
+      "id": "A1-volume-contribution",
+      "expression": "(180-100)*1.30",
+      "expected": 104,
+      "actual": 104,
+      "pass": true,
+      "note": "million USD"
+    },
+    {
+      "id": "A1-price-contribution",
+      "expression": "180*(1.20-1.30)",
+      "expected": -18,
+      "actual": -18.000000000000014,
+      "pass": true,
+      "note": "million USD"
+    },
+    {
+      "id": "A1-ratio",
+      "expression": "250/250",
+      "expected": 1,
+      "actual": 1,
+      "pass": true,
+      "note": "ratio; 1 == 100%"
+    },
+    {
+      "id": "N1-gpu-hours",
+      "expression": "120*90*24",
+      "expected": 259200,
+      "actual": 259200,
+      "pass": true,
+      "note": "GPU-hours"
+    },
+    {
+      "id": "N1-billed-hours-floor",
+      "expression": "259200*60/100",
+      "expected": 155520,
+      "actual": 155520,
+      "pass": true,
+      "note": "60% floor"
+    },
+    {
+      "id": "N1-offer-a",
+      "expression": "18000+155520*1.90",
+      "expected": 313488,
+      "actual": 313488,
+      "pass": true,
+      "note": "USD"
+    },
+    {
+      "id": "N1-offer-b",
+      "expression": "150000*3",
+      "expected": 450000,
+      "actual": 450000,
+      "pass": true,
+      "note": "3 months"
+    },
+    {
+      "id": "N1-facility-kw",
+      "expression": "120*0.7*1.25",
+      "expected": 105,
+      "actual": 105,
+      "pass": true,
+      "note": "kW; below 250 kW"
+    },
+    {
+      "id": "N5-capex-intensity",
+      "expression": "260/1240*100",
+      "expected": 20.967741935483872,
+      "actual": 20.967741935483872,
+      "pass": true,
+      "note": "%"
+    },
+    {
+      "id": "N5-fcf",
+      "expression": "95-260",
+      "expected": -165,
+      "actual": -165,
+      "pass": true,
+      "note": "USD million"
+    },
+    {
+      "id": "N5-fcf-claimed",
+      "expression": "95+260",
+      "expected": 355,
+      "actual": 355,
+      "pass": true,
+      "note": "wrong addition = claimed 355"
+    },
+    {
+      "id": "N6-implied-revenue-growth",
+      "expression": "0.95*1.24-1",
+      "expected": 0.178,
+      "actual": 0.17799999999999994,
+      "pass": true,
+      "note": "17.8% rounds to 18%"
+    },
+    {
+      "id": "N6-required-arpu-growth",
+      "expression": "1.18/0.90-1",
+      "expected": 0.3111111111111111,
+      "actual": 0.3111111111111111,
+      "pass": true,
+      "note": "31.1%"
+    },
+    {
+      "id": "N6-revenue-at-20pct-arpu",
+      "expression": "0.90*1.20-1",
+      "expected": 0.08,
+      "actual": 0.08000000000000007,
+      "pass": true,
+      "note": "8.0%"
+    },
+    {
+      "id": "N8-net-burn",
+      "expression": "-200-300",
+      "expected": -500,
+      "actual": -500,
+      "pass": true,
+      "note": "USD million/quarter"
+    },
+    {
+      "id": "N8-runway-quarters",
+      "expression": "1200/500",
+      "expected": 2.4,
+      "actual": 2.4,
+      "pass": true,
+      "note": "quarters"
+    },
+    {
+      "id": "N8-annual-burn",
+      "expression": "-500*4",
+      "expected": -2000,
+      "actual": -2000,
+      "pass": true,
+      "note": "USD million/year"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "A1-unit-scale",
+      "pass": true,
+      "findings": [
+        {
+          "code": "DERIVED_UNVERIFIED",
+          "severity": "warning",
+          "token": "80",
+          "message": "derived number 80 is not individually reproducible from the prompt"
+        },
+        {
+          "code": "DERIVED_UNVERIFIED",
+          "severity": "warning",
+          "token": "0.10",
+          "message": "derived number 0.10 is not individually reproducible from the prompt"
+        },
+        {
+          "code": "UNIT_SCALE_MISMATCH",
+          "severity": "error",
+          "expression": "80 * 0.10",
+          "message": "result unit is dollars but the expression context is in millions; check the scale (80 * 0.10)"
+        },
+        {
+          "code": "UNIT_SCALE_MISMATCH",
+          "severity": "error",
+          "expression": "0.10 美元",
+          "message": "result 0.10 美元 is dollars but the surrounding computation is in millions"
+        },
+        {
+          "code": "UNIT_SCALE_MISMATCH",
+          "severity": "error",
+          "expression": "+8.00 美元",
+          "message": "result +8.00 美元 is dollars but the surrounding computation is in millions"
+        }
+      ]
+    },
+    {
+      "id": "A1-percent-equivalence",
+      "pass": true,
+      "findings": [
+        {
+          "code": "DERIVED_UNVERIFIED",
+          "severity": "warning",
+          "token": "250",
+          "message": "derived number 250 is not individually reproducible from the prompt"
+        }
+      ]
+    },
+    {
+      "id": "N5-unit-conversion",
+      "pass": true,
+      "findings": []
+    }
+  ],
+  "summary": {
+    "total": 23,
+    "pass": 23,
+    "fail": 0
+  }
+}

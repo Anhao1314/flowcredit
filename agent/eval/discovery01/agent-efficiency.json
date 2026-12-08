@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-12-09T00:00:00.000Z",
+  "evidence": "OFFLINE_DETERMINISTIC",
+  "note": "Derived from existing 02C/02D run records. Local model has zero marginal vendor price; no USD cost or user value is asserted.",
+  "experiments": [
+    { "id": "02C-after", "commit": "ac7d60c", "file": "../reform02c/runs-local.json", "rows": 5, "tokens": 32137, "ms": 214136, "meanTokens": 6427, "meanMs": 42827 },
+    { "id": "02C-before", "commit": "dcee707", "file": "../reform02c/runs-local-before.json", "rows": 5, "tokens": 25161, "ms": 221049, "meanTokens": 5032, "meanMs": 44210 },
+    { "id": "02D-C0", "commit": "5ccbe79", "file": "../reform02d/runs-c0b.json", "rows": 5, "tokens": 32092, "ms": 217426, "meanTokens": 6418, "meanMs": 43485 },
+    { "id": "02D-C1", "commit": "3da5a5e", "file": "../reform02d/runs-c1.json", "rows": 5, "tokens": 26582, "ms": 460617, "meanTokens": 5316, "meanMs": 92123 },
+    { "id": "02D-new-tasks", "commit": "3da5a5e", "file": "../reform02d/runs-new-c1.json", "rows": 4, "tokens": 43446, "ms": 333658, "meanTokens": 10862, "meanMs": 83415 }
+  ],
+  "c1Quality": [
+    { "task": "A1", "quality": "FAIL", "reason": "USD magnitude error", "tokens": 6627, "ms": 138305 },
+    { "task": "B1", "quality": "NOT_RUN", "reason": "MODEL_ABORTED", "tokens": null, "ms": 179108 },
+    { "task": "C2", "quality": "PASS", "reason": "correct SEC vs billing reconciliation", "tokens": 6148, "ms": 24503 },
+    { "task": "D1", "quality": "FAIL", "reason": "over-redacted / unusable", "tokens": 7731, "ms": 89931 },
+    { "task": "F2", "quality": "FAIL", "reason": "semantic error: said 96% and 50% cannot coexist", "tokens": 6076, "ms": 28770 }
+  ],
+  "unknowns": [
+    "vendor invoice price (local model, zero marginal price)",
+    "electricity and hardware depreciation",
+    "human review time",
+    "user willingness-to-pay / paid conversion"
+  ]
+}

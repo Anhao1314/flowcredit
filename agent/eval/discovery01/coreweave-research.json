@@ -1,0 +1,875 @@
+{
+  "generatedAt": "2026-12-08T20:04:05.688Z",
+  "evidence": "PUBLIC_DOCUMENTED",
+  "entity": {
+    "name": "CoreWeave, Inc.",
+    "cik": "0001769628",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json",
+    "userAgent": "FlowCredit research contact@flowcredit.local"
+  },
+  "facts": {
+    "q3_26": {
+      "revenue": {
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "start": "2026-07-01",
+        "end": "2026-09-30",
+        "val": 3661000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "cost": {
+        "concept": "CostOfGoodsAndServicesSold",
+        "start": "2026-07-01",
+        "end": "2026-09-30",
+        "val": 1183000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "operatingIncome": {
+        "concept": "OperatingIncomeLoss",
+        "start": "2026-07-01",
+        "end": "2026-09-30",
+        "val": 207000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "netIncome": {
+        "concept": "NetIncomeLoss",
+        "start": "2026-07-01",
+        "end": "2026-09-30",
+        "val": -709000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "interest": {
+        "concept": "InterestExpenseDebt",
+        "start": "2026-07-01",
+        "end": "2026-09-30",
+        "val": 769000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      }
+    },
+    "q3_25": {
+      "revenue": {
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "val": 1365000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "cost": {
+        "concept": "CostOfGoodsAndServicesSold",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "val": 369000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "operatingIncome": {
+        "concept": "OperatingIncomeLoss",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "val": 52000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "netIncome": {
+        "concept": "NetIncomeLoss",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "val": -110000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "interest": {
+        "concept": "InterestExpenseDebt",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "val": 283000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      }
+    },
+    "ytd_26": {
+      "revenue": {
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "start": "2026-01-01",
+        "end": "2026-09-30",
+        "val": 8314000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "cost": {
+        "concept": "CostOfGoodsAndServicesSold",
+        "start": "2026-01-01",
+        "end": "2026-09-30",
+        "val": 2778000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "ocf": {
+        "concept": "NetCashProvidedByUsedInOperatingActivities",
+        "start": "2026-01-01",
+        "end": "2026-09-30",
+        "val": 5638000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "capex": {
+        "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "start": "2026-01-01",
+        "end": "2026-09-30",
+        "val": 23558000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      }
+    },
+    "ytd_25": {
+      "revenue": {
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "start": "2025-01-01",
+        "end": "2025-09-30",
+        "val": 3559000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "cost": {
+        "concept": "CostOfGoodsAndServicesSold",
+        "start": "2025-01-01",
+        "end": "2025-09-30",
+        "val": 944000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "ocf": {
+        "concept": "NetCashProvidedByUsedInOperatingActivities",
+        "start": "2025-01-01",
+        "end": "2025-09-30",
+        "val": 1499000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "capex": {
+        "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "start": "2025-01-01",
+        "end": "2025-09-30",
+        "val": 6249000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      }
+    },
+    "balance": {
+      "debt": {
+        "concept": "DebtInstrumentCarryingAmount",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 47505000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "operatingLease": {
+        "concept": "OperatingLeaseLiability",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 18697000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "financeLease": {
+        "concept": "FinanceLeaseLiability",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 649000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "cash": {
+        "concept": "CashAndCashEquivalentsAtCarryingValue",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 4122000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "restrictedCurrent": {
+        "concept": "RestrictedCashAndCashEquivalentsAtCarryingValue",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 1405000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "restrictedNoncurrent": {
+        "concept": "RestrictedCashAndCashEquivalentsNoncurrent",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 877000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "equity": {
+        "concept": "StockholdersEquity",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 4025000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "backlog": {
+        "concept": "RevenueRemainingPerformanceObligation",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 132300000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "grossPpe": {
+        "concept": "PropertyPlantAndEquipmentGross",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 64554000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "accumulatedDepreciation": {
+        "concept": "AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipment",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 7776000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "netPpe": {
+        "concept": "PropertyPlantAndEquipmentNet",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 56778000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "deferredRevenue": {
+        "concept": "ContractWithCustomerLiability",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 10000000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "debtDueNext12m": {
+        "concept": "LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 10974000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      }
+    }
+  },
+  "calculations": [
+    {
+      "id": "q3_revenue_growth_pct",
+      "formula": "((r26 / r25) - 1) * 100",
+      "inputs": {
+        "r26": 3661000000,
+        "r25": 1365000000
+      },
+      "value": 168.20512820512818,
+      "unit": "%",
+      "note": "Q3 2026 vs Q3 2025"
+    },
+    {
+      "id": "q3_gross_margin_pct",
+      "formula": "((r26 - c26) / r26) * 100",
+      "inputs": {
+        "r26": 3661000000,
+        "c26": 1183000000
+      },
+      "value": 67.68642447418738,
+      "unit": "%",
+      "note": "SEC gross profit proxy = revenue - cost of goods/services"
+    },
+    {
+      "id": "q3_gross_margin_prior_pct",
+      "formula": "((r25 - c25) / r25) * 100",
+      "inputs": {
+        "r25": 1365000000,
+        "c25": 369000000
+      },
+      "value": 72.96703296703296,
+      "unit": "%",
+      "note": "Q3 2025"
+    },
+    {
+      "id": "q3_operating_margin_pct",
+      "formula": "(oi26 / r26) * 100",
+      "inputs": {
+        "oi26": 207000000,
+        "r26": 3661000000
+      },
+      "value": 5.6541928434853865,
+      "unit": "%",
+      "note": "Q3 2026"
+    },
+    {
+      "id": "q3_operating_margin_prior_pct",
+      "formula": "(oi25 / r25) * 100",
+      "inputs": {
+        "oi25": 52000000,
+        "r25": 1365000000
+      },
+      "value": 3.8095238095238098,
+      "unit": "%",
+      "note": "Q3 2025"
+    },
+    {
+      "id": "q3_net_margin_pct",
+      "formula": "(ni26 / r26) * 100",
+      "inputs": {
+        "ni26": -709000000,
+        "r26": 3661000000
+      },
+      "value": -19.36629336246927,
+      "unit": "%",
+      "note": "Q3 2026"
+    },
+    {
+      "id": "q3_net_margin_prior_pct",
+      "formula": "(ni25 / r25) * 100",
+      "inputs": {
+        "ni25": -110000000,
+        "r25": 1365000000
+      },
+      "value": -8.058608058608058,
+      "unit": "%",
+      "note": "Q3 2025"
+    },
+    {
+      "id": "q3_interest_coverage_x",
+      "formula": "oi26 / int26",
+      "inputs": {
+        "oi26": 207000000,
+        "int26": 769000000
+      },
+      "value": 0.26918075422626786,
+      "unit": "x",
+      "note": "Operating income / interest expense; <1 means operations do not cover interest"
+    },
+    {
+      "id": "q3_interest_coverage_prior_x",
+      "formula": "oi25 / int25",
+      "inputs": {
+        "oi25": 52000000,
+        "int25": 283000000
+      },
+      "value": 0.18374558303886926,
+      "unit": "x",
+      "note": "Q3 2025"
+    },
+    {
+      "id": "ytd_interest_coverage_x",
+      "formula": "oi26 / int26",
+      "inputs": {
+        "oi26": 14000000,
+        "int26": 1754000000
+      },
+      "value": 0.00798175598631699,
+      "unit": "x",
+      "note": "9M 2026 operating income / interest expense on debt"
+    },
+    {
+      "id": "ytd_interest_coverage_prior_x",
+      "formula": "oi25 / int25",
+      "inputs": {
+        "oi25": 44000000,
+        "int25": 797000000
+      },
+      "value": 0.05520702634880803,
+      "unit": "x",
+      "note": "9M 2025"
+    },
+    {
+      "id": "ytd_revenue_growth_pct",
+      "formula": "((r26 / r25) - 1) * 100",
+      "inputs": {
+        "r26": 8314000000,
+        "r25": 3559000000
+      },
+      "value": 133.60494520932846,
+      "unit": "%",
+      "note": "9M 2026 vs 9M 2025"
+    },
+    {
+      "id": "ytd_capex_intensity_prior_pct",
+      "formula": "(capex25 / r25) * 100",
+      "inputs": {
+        "capex25": 6249000000,
+        "r25": 3559000000
+      },
+      "value": 175.5830289407137,
+      "unit": "%",
+      "note": "9M 2025 capex / revenue"
+    },
+    {
+      "id": "ytd_gross_margin_pct",
+      "formula": "((r26 - c26) / r26) * 100",
+      "inputs": {
+        "r26": 8314000000,
+        "c26": 2778000000
+      },
+      "value": 66.58648063507337,
+      "unit": "%",
+      "note": "9M 2026"
+    },
+    {
+      "id": "ytd_gross_margin_prior_pct",
+      "formula": "((r25 - c25) / r25) * 100",
+      "inputs": {
+        "r25": 3559000000,
+        "c25": 944000000
+      },
+      "value": 73.47569542006181,
+      "unit": "%",
+      "note": "9M 2025"
+    },
+    {
+      "id": "ytd_net_margin_pct",
+      "formula": "((ni26) / r26) * 100",
+      "inputs": {
+        "ni26": -2075000000,
+        "r26": 8314000000
+      },
+      "value": -24.95790233341352,
+      "unit": "%",
+      "note": "9M 2026; net loss from the same 10-Q"
+    },
+    {
+      "id": "ytd_net_margin_prior_pct",
+      "formula": "((ni25) / r25) * 100",
+      "inputs": {
+        "ni25": -715000000,
+        "r25": 3559000000
+      },
+      "value": -20.089912896881145,
+      "unit": "%",
+      "note": "9M 2025"
+    },
+    {
+      "id": "ytd_fcf_margin_prior_pct",
+      "formula": "((ocf25 - capex25) / r25) * 100",
+      "inputs": {
+        "ocf25": 1499000000,
+        "capex25": 6249000000,
+        "r25": 3559000000
+      },
+      "value": -133.46445630795168,
+      "unit": "%",
+      "note": "9M 2025"
+    },
+    {
+      "id": "ytd_ocf_m",
+      "formula": "ocf26 / 1000000",
+      "inputs": {
+        "ocf26": 5638000000
+      },
+      "value": 5638,
+      "unit": "USD million",
+      "note": "9M 2026"
+    },
+    {
+      "id": "ytd_capex_m",
+      "formula": "capex26 / 1000000",
+      "inputs": {
+        "capex26": 23558000000
+      },
+      "value": 23558,
+      "unit": "USD million",
+      "note": "9M 2026"
+    },
+    {
+      "id": "ytd_fcf_m",
+      "formula": "(ocf26 - capex26) / 1000000",
+      "inputs": {
+        "ocf26": 5638000000,
+        "capex26": 23558000000
+      },
+      "value": -17920,
+      "unit": "USD million",
+      "note": "OCF - capex; not a substitute for full FCF"
+    },
+    {
+      "id": "ytd_fcf_prior_m",
+      "formula": "(ocf25 - capex25) / 1000000",
+      "inputs": {
+        "ocf25": 1499000000,
+        "capex25": 6249000000
+      },
+      "value": -4750,
+      "unit": "USD million",
+      "note": "9M 2025"
+    },
+    {
+      "id": "ytd_capex_intensity_pct",
+      "formula": "(capex26 / r26) * 100",
+      "inputs": {
+        "capex26": 23558000000,
+        "r26": 8314000000
+      },
+      "value": 283.3533798412317,
+      "unit": "%",
+      "note": "9M 2026 capex / revenue"
+    },
+    {
+      "id": "ytd_fcf_margin_pct",
+      "formula": "((ocf26 - capex26) / r26) * 100",
+      "inputs": {
+        "ocf26": 5638000000,
+        "capex26": 23558000000,
+        "r26": 8314000000
+      },
+      "value": -215.54005292278083,
+      "unit": "%",
+      "note": "9M 2026"
+    },
+    {
+      "id": "total_debt_and_leases_bn",
+      "formula": "(debt + oplease + fleases) / 1000000000",
+      "inputs": {
+        "debt": 47505000000,
+        "oplease": 18697000000,
+        "fleases": 649000000
+      },
+      "value": 66.851,
+      "unit": "USD billion",
+      "note": "Debt carrying amount + operating lease liability + finance lease liability"
+    },
+    {
+      "id": "cash_including_restricted_bn",
+      "formula": "(cash + rc + rnc) / 1000000000",
+      "inputs": {
+        "cash": 4122000000,
+        "rc": 1405000000,
+        "rnc": 877000000
+      },
+      "value": 6.404,
+      "unit": "USD billion",
+      "note": "Cash + current/noncurrent restricted cash"
+    },
+    {
+      "id": "net_debt_bn",
+      "formula": "(debt + oplease + fleases - cash - rc - rnc) / 1000000000",
+      "inputs": {
+        "debt": 47505000000,
+        "oplease": 18697000000,
+        "fleases": 649000000,
+        "cash": 4122000000,
+        "rc": 1405000000,
+        "rnc": 877000000
+      },
+      "value": 60.447,
+      "unit": "USD billion",
+      "note": "Debt+leases minus cash/restricted; not a solvency conclusion"
+    },
+    {
+      "id": "debt_to_equity_x",
+      "formula": "(debt + oplease + fleases) / equity",
+      "inputs": {
+        "debt": 47505000000,
+        "oplease": 18697000000,
+        "fleases": 649000000,
+        "equity": 4025000000
+      },
+      "value": 16.60894409937888,
+      "unit": "x",
+      "note": "Balance-sheet leverage; leases included"
+    },
+    {
+      "id": "backlog_to_ytd_revenue_x",
+      "formula": "backlog / r26",
+      "inputs": {
+        "backlog": 132300000000,
+        "r26": 8314000000
+      },
+      "value": 15.91291796968968,
+      "unit": "x",
+      "note": "Remaining performance obligation / 9M revenue; not cash"
+    },
+    {
+      "id": "rpo_near_24m_bn",
+      "formula": "backlog * 36 / 100 / 1000000000",
+      "inputs": {
+        "backlog": 132300000000
+      },
+      "value": 47.628,
+      "unit": "USD billion",
+      "note": "36% of RPO expected over the initial 24 months (company disclosure)"
+    },
+    {
+      "id": "rpo_24m_to_annualized_q3_revenue_x",
+      "formula": "(backlog * 36 / 100) / (q3r * 4)",
+      "inputs": {
+        "backlog": 132300000000,
+        "q3r": 3661000000
+      },
+      "value": 3.2523900573613767,
+      "unit": "x",
+      "note": "Near-term RPO / annualized Q3 revenue; not cash"
+    },
+    {
+      "id": "q3_da_to_revenue_pct",
+      "formula": "(da26 / r26) * 100",
+      "inputs": {
+        "da26": 1476333333.3333333,
+        "r26": 3661000000
+      },
+      "value": 40.32595829918966,
+      "unit": "%",
+      "note": "Cash-flow D&A / 3 used as a Q3 proxy; disclosed only for 9M"
+    },
+    {
+      "id": "ytd_da_to_revenue_pct",
+      "formula": "(da26 / r26) * 100",
+      "inputs": {
+        "da26": 4429000000,
+        "r26": 8314000000
+      },
+      "value": 53.271590089006494,
+      "unit": "%",
+      "note": "9M 2026 cash-flow D&A / revenue"
+    },
+    {
+      "id": "ytd_ebitda_proxy_m",
+      "formula": "(oi26 + da26) / 1000000",
+      "inputs": {
+        "oi26": 14000000,
+        "da26": 4429000000
+      },
+      "value": 4443,
+      "unit": "USD million",
+      "note": "Operating income + D&A; a proxy, not a covenant EBITDA"
+    },
+    {
+      "id": "ytd_interest_to_ocf_pct",
+      "formula": "(netInt26 / ocf26) * 100",
+      "inputs": {
+        "netInt26": 2022000000,
+        "ocf26": 5638000000
+      },
+      "value": 35.86378148279532,
+      "unit": "%",
+      "note": "Net interest expense / operating cash flow"
+    },
+    {
+      "id": "ytd_capex_to_ocf_x",
+      "formula": "capex26 / ocf26",
+      "inputs": {
+        "capex26": 23558000000,
+        "ocf26": 5638000000
+      },
+      "value": 4.178432068109259,
+      "unit": "x",
+      "note": "Capex / OCF; >1 means capex exceeds operating cash generation"
+    },
+    {
+      "id": "ytd_ocf_growth_pct",
+      "formula": "((ocf26 / ocf25) - 1) * 100",
+      "inputs": {
+        "ocf26": 5638000000,
+        "ocf25": 1499000000
+      },
+      "value": 276.1174116077385,
+      "unit": "%",
+      "note": "9M 2026 vs 9M 2025"
+    },
+    {
+      "id": "ytd_capex_growth_pct",
+      "formula": "((capex26 / capex25) - 1) * 100",
+      "inputs": {
+        "capex26": 23558000000,
+        "capex25": 6249000000
+      },
+      "value": 276.98831813090095,
+      "unit": "%",
+      "note": "9M 2026 vs 9M 2025"
+    },
+    {
+      "id": "ytd_revenue_growth_minus_ocf_growth_pp",
+      "formula": "(((r26 / r25) - 1) - ((ocf26 / ocf25) - 1)) * 100",
+      "inputs": {
+        "r26": 8314000000,
+        "r25": 3559000000,
+        "ocf26": 5638000000,
+        "ocf25": 1499000000
+      },
+      "value": -142.51246639841006,
+      "unit": "pp",
+      "note": "Revenue growth minus OCF growth; positive = revenue outgrows cash generation"
+    },
+    {
+      "id": "deferred_revenue_to_ytd_revenue_pct",
+      "formula": "(deferred / r26) * 100",
+      "inputs": {
+        "deferred": 10000000000,
+        "r26": 8314000000
+      },
+      "value": 120.27904738994468,
+      "unit": "%",
+      "note": "Deferred revenue balance / 9M revenue"
+    },
+    {
+      "id": "debt_due_12m_to_cash_x",
+      "formula": "debt12 / (cash + rc + rnc)",
+      "inputs": {
+        "debt12": 10974000000,
+        "cash": 4122000000,
+        "rc": 1405000000,
+        "rnc": 877000000
+      },
+      "value": 1.7136164896939412,
+      "unit": "x",
+      "note": "Principal due next 12 months / cash incl. restricted; not a liquidity conclusion because revolver/undrawn facilities are excluded"
+    },
+    {
+      "id": "debt_due_12m_to_ocf_x",
+      "formula": "debt12 / ocf26",
+      "inputs": {
+        "debt12": 10974000000,
+        "ocf26": 5638000000
+      },
+      "value": 1.9464349059950337,
+      "unit": "x",
+      "note": "Principal due next 12 months / 9M OCF"
+    }
+  ],
+  "qualitative": {
+    "filing": {
+      "accession": "0001769628-26-000465",
+      "form": "10-Q",
+      "filed": "2026-11-12",
+      "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm"
+    },
+    "customerConcentration": {
+      "q3_2026_topTwoPct": [
+        30,
+        24
+      ],
+      "q3_2025_topOnePct": 67,
+      "note": "10-Q states top two customers were ~30% and ~24% of Q3 2026 revenue; prior-year top customer was ~67%; no other customer >=10%."
+    },
+    "committedContracts": "Committed take-or-pay contracts were 98% of revenue in both Q3 2026 and Q3 2025.",
+    "rpoSchedule": "RPO $132.3B at 2026-09-30; 36% expected over initial 24 months, 38% months 25-48, remainder months 49-86.",
+    "namedCommitments": [
+      "OpenAI committed up to ~$6.5B through 2031-05-31.",
+      "Meta committed up to ~$21.0B through 2032-12-20 (including an option through 2032-04-10)."
+    ]
+  },
+  "interpretationBoundaries": [
+    "XBRL facts are filed figures; they do not reveal token volume, GPU utilization, inference price, unit cost or contract-level margins.",
+    "FCF here is OCF minus capex; it is not a full free-cash-flow-to-firm measure and ignores lease principal, capitalized interest and working-capital timing.",
+    "Debt includes operating and finance lease liabilities; it is a balance-sheet measure, not a maturity schedule.",
+    "Backlog is remaining performance obligation, not cash and not a guarantee of margin.",
+    "Revenue growth and accounting margins do not by themselves establish economic value creation; ROIC versus cost of capital and asset life are not available from these facts."
+  ],
+  "missingAIEconomics": [
+    "Token usage / inference volume by model and customer",
+    "GPU utilization and effective capacity",
+    "Inference price and unit cost per token",
+    "Contract duration, take-or-pay terms and customer credit quality",
+    "Depreciation policy / useful life by asset class",
+    "Cost of capital and return on invested capital"
+  ]
+}

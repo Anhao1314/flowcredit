@@ -1,0 +1,362 @@
+{
+  "generatedAt": "2026-12-08T20:04:05.688Z",
+  "entity": {
+    "name": "CoreWeave, Inc.",
+    "cik": "0001769628",
+    "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json",
+    "userAgent": "FlowCredit research contact@flowcredit.local"
+  },
+  "facts": {
+    "q3_26": {
+      "revenue": {
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "start": "2026-07-01",
+        "end": "2026-09-30",
+        "val": 3661000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "cost": {
+        "concept": "CostOfGoodsAndServicesSold",
+        "start": "2026-07-01",
+        "end": "2026-09-30",
+        "val": 1183000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "operatingIncome": {
+        "concept": "OperatingIncomeLoss",
+        "start": "2026-07-01",
+        "end": "2026-09-30",
+        "val": 207000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "netIncome": {
+        "concept": "NetIncomeLoss",
+        "start": "2026-07-01",
+        "end": "2026-09-30",
+        "val": -709000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "interest": {
+        "concept": "InterestExpenseDebt",
+        "start": "2026-07-01",
+        "end": "2026-09-30",
+        "val": 769000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      }
+    },
+    "q3_25": {
+      "revenue": {
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "val": 1365000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "cost": {
+        "concept": "CostOfGoodsAndServicesSold",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "val": 369000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "operatingIncome": {
+        "concept": "OperatingIncomeLoss",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "val": 52000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "netIncome": {
+        "concept": "NetIncomeLoss",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "val": -110000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "interest": {
+        "concept": "InterestExpenseDebt",
+        "start": "2025-07-01",
+        "end": "2025-09-30",
+        "val": 283000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      }
+    },
+    "ytd_26": {
+      "revenue": {
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "start": "2026-01-01",
+        "end": "2026-09-30",
+        "val": 8314000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "cost": {
+        "concept": "CostOfGoodsAndServicesSold",
+        "start": "2026-01-01",
+        "end": "2026-09-30",
+        "val": 2778000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "ocf": {
+        "concept": "NetCashProvidedByUsedInOperatingActivities",
+        "start": "2026-01-01",
+        "end": "2026-09-30",
+        "val": 5638000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "capex": {
+        "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "start": "2026-01-01",
+        "end": "2026-09-30",
+        "val": 23558000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      }
+    },
+    "ytd_25": {
+      "revenue": {
+        "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "start": "2025-01-01",
+        "end": "2025-09-30",
+        "val": 3559000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "cost": {
+        "concept": "CostOfGoodsAndServicesSold",
+        "start": "2025-01-01",
+        "end": "2025-09-30",
+        "val": 944000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "ocf": {
+        "concept": "NetCashProvidedByUsedInOperatingActivities",
+        "start": "2025-01-01",
+        "end": "2025-09-30",
+        "val": 1499000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "capex": {
+        "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "start": "2025-01-01",
+        "end": "2025-09-30",
+        "val": 6249000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      }
+    },
+    "balance": {
+      "debt": {
+        "concept": "DebtInstrumentCarryingAmount",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 47505000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "operatingLease": {
+        "concept": "OperatingLeaseLiability",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 18697000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "financeLease": {
+        "concept": "FinanceLeaseLiability",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 649000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "cash": {
+        "concept": "CashAndCashEquivalentsAtCarryingValue",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 4122000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "restrictedCurrent": {
+        "concept": "RestrictedCashAndCashEquivalentsAtCarryingValue",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 1405000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "restrictedNoncurrent": {
+        "concept": "RestrictedCashAndCashEquivalentsNoncurrent",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 877000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "equity": {
+        "concept": "StockholdersEquity",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 4025000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "backlog": {
+        "concept": "RevenueRemainingPerformanceObligation",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 132300000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "grossPpe": {
+        "concept": "PropertyPlantAndEquipmentGross",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 64554000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "accumulatedDepreciation": {
+        "concept": "AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipment",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 7776000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "netPpe": {
+        "concept": "PropertyPlantAndEquipmentNet",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 56778000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "deferredRevenue": {
+        "concept": "ContractWithCustomerLiability",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 10000000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      },
+      "debtDueNext12m": {
+        "concept": "LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths",
+        "start": null,
+        "end": "2026-09-30",
+        "val": 10974000000,
+        "form": "10-Q",
+        "filed": "2026-11-12",
+        "accn": "0001769628-26-000465",
+        "fy": 2026,
+        "fp": "Q3"
+      }
+    }
+  }
+}
