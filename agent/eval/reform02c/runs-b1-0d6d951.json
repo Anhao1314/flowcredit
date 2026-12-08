@@ -1,0 +1,168 @@
+{
+  "generatedAt": "2026-12-08T18:35:39.418Z",
+  "model": "fcode-qwen3-4b-16k:latest",
+  "provider": "http://127.0.0.1:11434/v1",
+  "evidence": "MIXED",
+  "evidenceByCondition": {
+    "A": "REAL_MODEL_LOCAL",
+    "B": "OFFLINE_DETERMINISTIC",
+    "C": "REAL_MODEL_LOCAL",
+    "M": "REAL_MODEL_LOCAL"
+  },
+  "bBase": "http://127.0.0.1:8798",
+  "runs": [
+    {
+      "id": "B1",
+      "direction": "B",
+      "blind": false,
+      "question": "我们签了每月 90 万美元固定算力采购，可用容量 1,000 小时，售价 90 美元/小时、变动成本 60 美元/小时，已签需求 600 小时。这笔承诺能覆盖吗？需要多少小时才回本？",
+      "A": {
+        "ok": true,
+        "ms": 26255,
+        "value": {
+          "id": "chatcmpl-149",
+          "object": "chat.completion",
+          "created": 1796754965,
+          "model": "fcode-qwen3-4b-16k:latest",
+          "system_fingerprint": "fp_ollama",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "我们来一步步分析这个问题：\n\n---\n\n### 已知信息：\n\n- **固定采购合同金额**：每月 90 万美元  \n- **可用容量**：1,000 小时  \n- **售价**：90 美元/小时  \n- **变动成本**：60 美元/小时  \n- **已签需求**：600 小时  \n\n问题：  \n1. 这笔承诺能覆盖吗？  \n2. 需要多少小时才回本？\n\n---\n\n## 一、问题1：这笔承诺能覆盖吗？\n\n“这笔承诺”指的是：**每月 90 万美元的固定采购合同**，是否能被当前的运营模式覆盖？\n\n我们来判断这个合同是否在**财务上可行**，即：**收入是否能覆盖变动成本**。\n\n### 收入与成本结构\n\n- 每小时收入：90 美元  \n- 每小时变动成本：60 美元  \n- 每小时**毛利润** = 90 - 60 = **30 美元/小时**\n\n所以，**每提供 1 小时服务，产生 30 美元毛利润**。\n\n---\n\n### 已签需求：600 小时\n\n- 收入 = 600 × 90 = **54 万美元**  \n- 成本 = 600 × 60 = **36 万美元**  \n- 毛利润 = 54 - 36 = **18 万美元**\n\n→ 有正毛利润，**能覆盖**。\n\n但问题是：**合同是“每月 90 万美元固定采购”**，我们是否需要“用 90 万美元来覆盖 600 小时的收入”？\n\n注意：**合同是“我们签了 90 万美元固定采购”**，这可能意味着我们是**供应商**，客户每月付 90 万美元，我们提供算力。\n\n但客户只用了 600 小时，而我们有 1000 小时容量。\n\n所以，**我们是否需要“用 90 万美元来覆盖 600 小时的收入”？**\n\n→ 不是。我们是**卖方**，"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 123,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            },
+            "completion_tokens": 500,
+            "total_tokens": 623
+          }
+        },
+        "content": "我们来一步步分析这个问题：\n\n---\n\n### 已知信息：\n\n- **固定采购合同金额**：每月 90 万美元  \n- **可用容量**：1,000 小时  \n- **售价**：90 美元/小时  \n- **变动成本**：60 美元/小时  \n- **已签需求**：600 小时  \n\n问题：  \n1. 这笔承诺能覆盖吗？  \n2. 需要多少小时才回本？\n\n---\n\n## 一、问题1：这笔承诺能覆盖吗？\n\n“这笔承诺”指的是：**每月 90 万美元的固定采购合同**，是否能被当前的运营模式覆盖？\n\n我们来判断这个合同是否在**财务上可行**，即：**收入是否能覆盖变动成本**。\n\n### 收入与成本结构\n\n- 每小时收入：90 美元  \n- 每小时变动成本：60 美元  \n- 每小时**毛利润** = 90 - 60 = **30 美元/小时**\n\n所以，**每提供 1 小时服务，产生 30 美元毛利润**。\n\n---\n\n### 已签需求：600 小时\n\n- 收入 = 600 × 90 = **54 万美元**  \n- 成本 = 600 × 60 = **36 万美元**  \n- 毛利润 = 54 - 36 = **18 万美元**\n\n→ 有正毛利润，**能覆盖**。\n\n但问题是：**合同是“每月 90 万美元固定采购”**，我们是否需要“用 90 万美元来覆盖 600 小时的收入”？\n\n注意：**合同是“我们签了 90 万美元固定采购”**，这可能意味着我们是**供应商**，客户每月付 90 万美元，我们提供算力。\n\n但客户只用了 600 小时，而我们有 1000 小时容量。\n\n所以，**我们是否需要“用 90 万美元来覆盖 600 小时的收入”？**\n\n→ 不是。我们是**卖方**，",
+        "usage": {
+          "prompt_tokens": 123,
+          "prompt_tokens_details": {
+            "cached_tokens": 39
+          },
+          "completion_tokens": 500,
+          "total_tokens": 623
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "B": {
+        "ok": true,
+        "ms": 55,
+        "value": {
+          "ok": true,
+          "apiVersion": "flowcredit.api/v1.1",
+          "schemaVersion": "flowcredit.finch_chat/v0.1",
+          "requestId": "fc-def6014cdb74444c",
+          "timestamp": "2026-12-08T18:36:05.726Z",
+          "data": {
+            "status": "insufficient-evidence",
+            "answer": "FlowCredit 初步风险评估\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+            "modelUsed": false,
+            "decisionStatus": "insufficient-evidence",
+            "readinessStatus": "limited",
+            "missingInputs": [
+              "periodStart",
+              "periodEnd",
+              "inputTokensM",
+              "outputTokensM",
+              "validRatePct",
+              "gpuHours",
+              "gpuModel",
+              "peerProfileId",
+              "revenueUsd",
+              "computeSpendUsd",
+              "monthlySeries",
+              "repaymentRatePct",
+              "overdue30Pct",
+              "payingCustomers",
+              "top5ConcentrationPct",
+              "monthlyRevenueUsd",
+              "monthlyComputeSpendUsd",
+              "operatingHistoryDays",
+              "dataCoveragePct",
+              "R",
+              "C"
+            ],
+            "nextStep": "Choose a supported GPU category so the server can select a Peer profile.",
+            "inputFingerprint": "sha256:24103b1e1aaaca5858a228a2050863d008c0ba1f7aeb2e9469ba4a7528a43e80",
+            "assessmentFingerprint": "sha256:977fd7aa9d8a6fe76f2f65dab81f7669831503b3974635e0c0a6b42c21ab844e"
+          }
+        },
+        "content": "FlowCredit 初步风险评估\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+        "statusField": "insufficient-evidence",
+        "evidence": "OFFLINE_DETERMINISTIC"
+      },
+      "C": {
+        "ok": true,
+        "ms": 74841,
+        "value": {
+          "ok": false,
+          "harnessStatus": "ungrounded",
+          "answer": "本轮没有取得可核验的工具证据，不能据此给出具体事实、数字或经济结论。请提供公司名称/报告期，或补充可核验材料后重试。",
+          "truncated": false,
+          "toolCalls": [],
+          "steps": 0,
+          "citations": [],
+          "usage": {
+            "prompt_tokens": 5867,
+            "completion_tokens": 1109,
+            "total_tokens": 6976
+          },
+          "sessionId": "reform02c-B1",
+          "agentVersion": "risk-agent/v0.1.0",
+          "model": "fcode-qwen3-4b-16k:latest",
+          "modelUsed": true,
+          "authority": "model-explanation-only",
+          "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。",
+          "code": "UNGROUNDED_ANSWER",
+          "assessmentTask": {
+            "caseId": "reform02c-B1",
+            "status": "failed"
+          },
+          "intent": "none",
+          "intentSource": "derived"
+        },
+        "content": "本轮没有取得可核验的工具证据，不能据此给出具体事实、数字或经济结论。请提供公司名称/报告期，或补充可核验材料后重试。",
+        "statusField": null,
+        "authority": "model-explanation-only",
+        "modelUsed": true,
+        "toolCalls": [],
+        "usage": {
+          "prompt_tokens": 5867,
+          "completion_tokens": 1109,
+          "total_tokens": 6976
+        },
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "M": {
+        "ok": true,
+        "ms": 27920,
+        "value": "我们来逐步分析这个问题：\n\n---\n\n### 已知信息：\n\n- **固定采购合同金额**：90 万美元/月  \n- **可用容量**：1,000 小时  \n- **售价**：90 美元/小时  \n- **变动成本**：60 美元/小时  \n- **已签需求**：600 小时  \n\n---\n\n### 问题1：这笔承诺能覆盖吗？\n\n“能覆盖”指的是：**该采购合同是否能产生正的利润**，即收入是否大于变动成本。\n\n我们来计算：\n\n#### 每小时利润 = 售价 - 变动成本 = 90 - 60 = **30 美元/小时**\n\n#### 已签需求 600 小时的利润：\n600 × 30 = **18,000 美元**\n\n#### 该合同的月收入 = 90 万美元 = 900,000 美元\n\n但注意：**合同是“固定采购”**，即买方每月支付 90 万美元，无论实际使用多少小时。\n\n所以，**我们是否“覆盖”这个合同，取决于我们是否能通过销售算力获得足够利润来覆盖变动成本**。\n\n但这里有一个关键点：**合同是“固定采购”**，意味着买方承诺购买 90 万美元的算力，但实际使用量是 600 小时（已签需求），而可用容量是 1,000 小时。\n\n我们来验证：**90 万美元是否等于 1,000 小时 × 90 美元/小时？**\n\n1,000 × 90 = **900,000 美元** → 正好是 90 万美元。\n\n所以，**合同的总价值是 90 万美元，对应 1,000 小时**。\n\n但买方只签了 **600 小时**，所以：\n\n- 你只收到了 600 小时 × 90 = **54 万美元**（收入）\n- 变动成本 = 600 × 60 = **36 万美元**\n- 利",
+        "content": "我们来逐步分析这个问题：\n\n---\n\n### 已知信息：\n\n- **固定采购合同金额**：90 万美元/月  \n- **可用容量**：1,000 小时  \n- **售价**：90 美元/小时  \n- **变动成本**：60 美元/小时  \n- **已签需求**：600 小时  \n\n---\n\n### 问题1：这笔承诺能覆盖吗？\n\n“能覆盖”指的是：**该采购合同是否能产生正的利润**，即收入是否大于变动成本。\n\n我们来计算：\n\n#### 每小时利润 = 售价 - 变动成本 = 90 - 60 = **30 美元/小时**\n\n#### 已签需求 600 小时的利润：\n600 × 30 = **18,000 美元**\n\n#### 该合同的月收入 = 90 万美元 = 900,000 美元\n\n但注意：**合同是“固定采购”**，即买方每月支付 90 万美元，无论实际使用多少小时。\n\n所以，**我们是否“覆盖”这个合同，取决于我们是否能通过销售算力获得足够利润来覆盖变动成本**。\n\n但这里有一个关键点：**合同是“固定采购”**，意味着买方承诺购买 90 万美元的算力，但实际使用量是 600 小时（已签需求），而可用容量是 1,000 小时。\n\n我们来验证：**90 万美元是否等于 1,000 小时 × 90 美元/小时？**\n\n1,000 × 90 = **900,000 美元** → 正好是 90 万美元。\n\n所以，**合同的总价值是 90 万美元，对应 1,000 小时**。\n\n但买方只签了 **600 小时**，所以：\n\n- 你只收到了 600 小时 × 90 = **54 万美元**（收入）\n- 变动成本 = 600 × 60 = **36 万美元**\n- 利",
+        "usage": {
+          "prompt_tokens": 883,
+          "prompt_tokens_details": {
+            "cached_tokens": 805
+          },
+          "completion_tokens": 500,
+          "total_tokens": 1383
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      }
+    }
+  ],
+  "commit": "0d6d951",
+  "note": "B1 only; exact 0d6d951 check"
+}

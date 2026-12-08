@@ -1,0 +1,104 @@
+{
+  "generatedAt": "2026-12-08T18:37:56.719Z",
+  "model": "fcode-qwen3-4b-16k:latest",
+  "provider": "http://127.0.0.1:11434/v1",
+  "evidence": "REAL_MODEL_LOCAL",
+  "runs": [
+    {
+      "prompt": "explicit-tool",
+      "condition": "minimal-4",
+      "toolsAvailable": 4,
+      "ok": true,
+      "ms": 1680,
+      "error": null,
+      "finishReason": "tool_calls",
+      "toolCalls": [
+        {
+          "name": "lookup_public_company",
+          "arguments": "{\"query\":\"CoreWeave\"}"
+        }
+      ],
+      "content": "",
+      "usage": {
+        "prompt_tokens": 829,
+        "prompt_tokens_details": {
+          "cached_tokens": 3
+        },
+        "completion_tokens": 23,
+        "total_tokens": 852
+      }
+    },
+    {
+      "prompt": "explicit-tool",
+      "condition": "full-22",
+      "toolsAvailable": 22,
+      "ok": true,
+      "ms": 12572,
+      "error": null,
+      "finishReason": "tool_calls",
+      "toolCalls": [
+        {
+          "name": "lookup_public_company",
+          "arguments": "{\"query\":\"CoreWeave\"}"
+        }
+      ],
+      "content": "",
+      "usage": {
+        "prompt_tokens": 3920,
+        "prompt_tokens_details": {
+          "cached_tokens": 70
+        },
+        "completion_tokens": 23,
+        "total_tokens": 3943
+      }
+    },
+    {
+      "prompt": "implicit-question",
+      "condition": "minimal-4",
+      "toolsAvailable": 4,
+      "ok": true,
+      "ms": 1911,
+      "error": null,
+      "finishReason": "tool_calls",
+      "toolCalls": [
+        {
+          "name": "lookup_public_company",
+          "arguments": "{\"query\":\"CoreWeave\"}"
+        }
+      ],
+      "content": "",
+      "usage": {
+        "prompt_tokens": 811,
+        "prompt_tokens_details": {
+          "cached_tokens": 787
+        },
+        "completion_tokens": 23,
+        "total_tokens": 834
+      }
+    },
+    {
+      "prompt": "implicit-question",
+      "condition": "full-22",
+      "toolsAvailable": 22,
+      "ok": true,
+      "ms": 2034,
+      "error": null,
+      "finishReason": "tool_calls",
+      "toolCalls": [
+        {
+          "name": "lookup_public_company",
+          "arguments": "{\"query\":\"CoreWeave\"}"
+        }
+      ],
+      "content": "",
+      "usage": {
+        "prompt_tokens": 3902,
+        "prompt_tokens_details": {
+          "cached_tokens": 3878
+        },
+        "completion_tokens": 23,
+        "total_tokens": 3925
+      }
+    }
+  ]
+}

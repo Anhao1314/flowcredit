@@ -2,7 +2,7 @@
   "generatedAt": "2026-12-08T18:15:58.658Z",
   "model": "fcode-qwen3-4b-16k:latest",
   "provider": "http://127.0.0.1:11434/v1",
-  "evidence": "REAL_MODEL_LOCAL",
+  "evidence": "MIXED",
   "bBase": "http://127.0.0.1:8796",
   "runs": [
     {
@@ -47,7 +47,8 @@
           "completion_tokens": 500,
           "total_tokens": 655
         },
-        "tools": []
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
       },
       "B": {
         "ok": true,
@@ -66,7 +67,8 @@
           }
         },
         "content": "先给本期经营数据，我才能做敏感性分析。例如：月收入 12 万美元，回款率 92%，付费客户 210。",
-        "statusField": "tool-result"
+        "statusField": "tool-result",
+        "evidence": "OFFLINE_DETERMINISTIC"
       },
       "C": {
         "ok": true,
@@ -107,7 +109,8 @@
           "prompt_tokens": 5935,
           "completion_tokens": 692,
           "total_tokens": 6627
-        }
+        },
+        "evidence": "REAL_MODEL_LOCAL"
       },
       "M": {
         "ok": true,
@@ -122,7 +125,8 @@
           "completion_tokens": 500,
           "total_tokens": 1415
         },
-        "tools": []
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
       }
     },
     {
@@ -167,7 +171,8 @@
           "completion_tokens": 500,
           "total_tokens": 623
         },
-        "tools": []
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
       },
       "B": {
         "ok": true,
@@ -213,7 +218,8 @@
           }
         },
         "content": "FlowCredit 初步风险评估\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
-        "statusField": "insufficient-evidence"
+        "statusField": "insufficient-evidence",
+        "evidence": "OFFLINE_DETERMINISTIC"
       },
       "C": {
         "ok": true,
@@ -254,7 +260,8 @@
           "prompt_tokens": 5867,
           "completion_tokens": 1109,
           "total_tokens": 6976
-        }
+        },
+        "evidence": "REAL_MODEL_LOCAL"
       },
       "M": {
         "ok": true,
@@ -269,7 +276,8 @@
           "completion_tokens": 500,
           "total_tokens": 1383
         },
-        "tools": []
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
       }
     },
     {
@@ -314,7 +322,8 @@
           "completion_tokens": 500,
           "total_tokens": 614
         },
-        "tools": []
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
       },
       "B": {
         "ok": true,
@@ -359,7 +368,8 @@
           }
         },
         "content": "FlowCredit 初步风险评估\n\n已识别（输入数据）：\n- 收入：98,000 美元\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
-        "statusField": "insufficient-evidence"
+        "statusField": "insufficient-evidence",
+        "evidence": "OFFLINE_DETERMINISTIC"
       },
       "C": {
         "ok": true,
@@ -405,7 +415,8 @@
           "prompt_tokens": 5858,
           "completion_tokens": 290,
           "total_tokens": 6148
-        }
+        },
+        "evidence": "REAL_MODEL_LOCAL"
       },
       "M": {
         "ok": true,
@@ -420,7 +431,8 @@
           "completion_tokens": 500,
           "total_tokens": 1374
         },
-        "tools": []
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
       }
     },
     {
@@ -465,7 +477,8 @@
           "completion_tokens": 500,
           "total_tokens": 663
         },
-        "tools": []
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
       },
       "B": {
         "ok": true,
@@ -484,7 +497,8 @@
           }
         },
         "content": "先给本期经营数据，我才能做敏感性分析。例如：月收入 12 万美元，回款率 92%，付费客户 210。",
-        "statusField": "tool-result"
+        "statusField": "tool-result",
+        "evidence": "OFFLINE_DETERMINISTIC"
       },
       "C": {
         "ok": true,
@@ -525,7 +539,8 @@
           "prompt_tokens": 5943,
           "completion_tokens": 367,
           "total_tokens": 6310
-        }
+        },
+        "evidence": "REAL_MODEL_LOCAL"
       },
       "M": {
         "ok": true,
@@ -540,8 +555,171 @@
           "completion_tokens": 500,
           "total_tokens": 1423
         },
-        "tools": []
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      }
+    },
+    {
+      "id": "F2",
+      "direction": "F",
+      "blind": true,
+      "question": "CFO 说我们历史回款率 96%，但这次提交的账单里，9 月 20 日到期的那张 10,000 美元只收到 5,000。评估到底该用 96% 还是 50%？两个数能不能同时成立？",
+      "A": {
+        "ok": true,
+        "ms": 33394,
+        "value": {
+          "id": "chatcmpl-738",
+          "object": "chat.completion",
+          "created": 1796754234,
+          "model": "fcode-qwen3-4b-16k:latest",
+          "system_fingerprint": "fp_ollama",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "我们来逐步分析这个问题：\n\n---\n\n### 问题核心：\n- CFO 说“历史回款率是 96%”。\n- 但这次提交的账单中，**9月20日到期的10,000美元账单只收到5,000美元**，即回款率是 **50%**。\n- 问题是：**评估时该用96%还是50%？两个数能不能同时成立？**\n\n---\n\n### 一、理解“历史回款率”是什么？\n\n“历史回款率”通常是指**过去一段时间内，公司实际收到的款项占应收款总额的比例**，是一个**统计平均值**，反映整体回款表现。\n\n例如：\n- 如果过去100笔账单，总金额100万美元，实际收到96万美元，则历史回款率是96%。\n\n⚠️ 但这个“历史”是**基于过去数据**，它不等于“每一个单子都回款96%”。\n\n---\n\n### 二、当前账单的回款率是50% —— 是一个**单个事件**，不是整体。\n\n- 该账单金额10,000美元，只收到5,000美元 → 回款率50%。\n- 这是**一个具体账单**，可能由于客户延迟付款、信用问题、特殊原因等导致。\n\n---\n\n### 三、两个数能否“同时成立”？\n\n✅ **可以成立，但含义不同**：\n\n| 数字 | 含义 | 是否矛盾？ |\n|------|------|-----------|\n| 96% | 历史平均回款率（整体） | ✅ 可以成立 |\n| 50% | 单个账单的回款率（异常事件） | ✅ 可以成立 |\n\n👉 **不矛盾**，因为：\n- 历史回款率是**整体趋势**，是平均值。\n- 单个账单的回款率是**个体表现**，可能属于异常或风险事件。\n\n> 类比：一个班级平均分是85分，但某学生考了30分，不意味着班级整体变差，只是个体表现差。\n\n---\n\n### 四、评估时应该用哪个？\n\n这取决于**评估目的**：\n\n| 评估场景 |"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 124,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            },
+            "completion_tokens": 500,
+            "total_tokens": 624
+          }
+        },
+        "content": "我们来逐步分析这个问题：\n\n---\n\n### 问题核心：\n- CFO 说“历史回款率是 96%”。\n- 但这次提交的账单中，**9月20日到期的10,000美元账单只收到5,000美元**，即回款率是 **50%**。\n- 问题是：**评估时该用96%还是50%？两个数能不能同时成立？**\n\n---\n\n### 一、理解“历史回款率”是什么？\n\n“历史回款率”通常是指**过去一段时间内，公司实际收到的款项占应收款总额的比例**，是一个**统计平均值**，反映整体回款表现。\n\n例如：\n- 如果过去100笔账单，总金额100万美元，实际收到96万美元，则历史回款率是96%。\n\n⚠️ 但这个“历史”是**基于过去数据**，它不等于“每一个单子都回款96%”。\n\n---\n\n### 二、当前账单的回款率是50% —— 是一个**单个事件**，不是整体。\n\n- 该账单金额10,000美元，只收到5,000美元 → 回款率50%。\n- 这是**一个具体账单**，可能由于客户延迟付款、信用问题、特殊原因等导致。\n\n---\n\n### 三、两个数能否“同时成立”？\n\n✅ **可以成立，但含义不同**：\n\n| 数字 | 含义 | 是否矛盾？ |\n|------|------|-----------|\n| 96% | 历史平均回款率（整体） | ✅ 可以成立 |\n| 50% | 单个账单的回款率（异常事件） | ✅ 可以成立 |\n\n👉 **不矛盾**，因为：\n- 历史回款率是**整体趋势**，是平均值。\n- 单个账单的回款率是**个体表现**，可能属于异常或风险事件。\n\n> 类比：一个班级平均分是85分，但某学生考了30分，不意味着班级整体变差，只是个体表现差。\n\n---\n\n### 四、评估时应该用哪个？\n\n这取决于**评估目的**：\n\n| 评估场景 |",
+        "usage": {
+          "prompt_tokens": 124,
+          "prompt_tokens_details": {
+            "cached_tokens": 39
+          },
+          "completion_tokens": 500,
+          "total_tokens": 624
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "B": {
+        "ok": true,
+        "ms": 151,
+        "value": {
+          "ok": true,
+          "apiVersion": "flowcredit.api/v1.1",
+          "schemaVersion": "flowcredit.finch_chat/v0.1",
+          "requestId": "fc-f661a4aa8bf7431f",
+          "timestamp": "2026-12-08T18:23:54.666Z",
+          "data": {
+            "status": "insufficient-evidence",
+            "answer": "FlowCredit 初步风险评估\n\n已识别（输入数据）：\n- 历史还款率：96%\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+            "modelUsed": false,
+            "decisionStatus": "insufficient-evidence",
+            "readinessStatus": "limited",
+            "missingInputs": [
+              "periodStart",
+              "periodEnd",
+              "inputTokensM",
+              "outputTokensM",
+              "validRatePct",
+              "gpuHours",
+              "gpuModel",
+              "peerProfileId",
+              "revenueUsd",
+              "computeSpendUsd",
+              "monthlySeries",
+              "overdue30Pct",
+              "payingCustomers",
+              "top5ConcentrationPct",
+              "monthlyRevenueUsd",
+              "monthlyComputeSpendUsd",
+              "operatingHistoryDays",
+              "dataCoveragePct",
+              "R",
+              "C"
+            ],
+            "nextStep": "Choose a supported GPU category so the server can select a Peer profile.",
+            "inputFingerprint": "sha256:7db9f0828ccd7eb73a3b11c86deb689f92a39823ae5be7d71ad5667b1ae4dff1",
+            "assessmentFingerprint": "sha256:bca1627b1bdf8f68b3055ab1abfff79d15422f42381fe288b9e689f80a87e099"
+          }
+        },
+        "content": "FlowCredit 初步风险评估\n\n已识别（输入数据）：\n- 历史还款率：96%\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+        "statusField": "insufficient-evidence",
+        "evidence": "OFFLINE_DETERMINISTIC"
+      },
+      "C": {
+        "ok": true,
+        "ms": 30058,
+        "value": {
+          "ok": true,
+          "harnessStatus": "ok",
+          "answer": "这笔评估仍待补资料。请先提供公司名称、评估月份和当月总收入。",
+          "truncated": false,
+          "toolCalls": [],
+          "steps": 0,
+          "citations": [],
+          "usage": {
+            "prompt_tokens": 5868,
+            "completion_tokens": 208,
+            "total_tokens": 6076
+          },
+          "sessionId": "reform02c-F2",
+          "agentVersion": "risk-agent/v0.1.0",
+          "model": "fcode-qwen3-4b-16k:latest",
+          "modelUsed": true,
+          "authority": "model-explanation-only",
+          "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。",
+          "assessmentTask": {
+            "caseId": "reform02c-F2",
+            "status": "waiting-for-evidence",
+            "missingFields": [
+              "label",
+              "periodStart",
+              "periodEnd",
+              "revenueUsd"
+            ]
+          },
+          "intent": "none",
+          "intentSource": "derived"
+        },
+        "content": "这笔评估仍待补资料。请先提供公司名称、评估月份和当月总收入。",
+        "statusField": null,
+        "authority": "model-explanation-only",
+        "modelUsed": true,
+        "toolCalls": [],
+        "usage": {
+          "prompt_tokens": 5868,
+          "completion_tokens": 208,
+          "total_tokens": 6076
+        },
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "M": {
+        "ok": true,
+        "ms": 27876,
+        "value": "这个问题涉及一个关键矛盾：**历史回款率 96%** 与 **单笔账单实际回款 50%** 是否可以同时成立。\n\n我们来逐步分析：\n\n---\n\n### 1. 什么是“历史回款率”？\n- 通常指过去一段时间内（如过去12个月）**总回款金额 / 总应收款金额** 的比率。\n- 它是一个**统计平均值**，反映整体趋势，不等于每笔账单都按此比例回款。\n\n> ✅ 所以，96% 是一个**群体性指标**，不能直接用于解释单笔账单的回款情况。\n\n---\n\n### 2. 单笔账单回款 50% 是否构成“例外”？\n- 该账单金额为 10,000 美元，9 月 20 日到期，只收到 5,000 美元 → 回款率 50%。\n- 这是**单笔异常事件**，可能由以下原因导致：\n  - 客户延迟付款\n  - 争议或对账问题\n  - 信用风险上升\n  - 个别客户关系恶化\n\n> ❌ 不能说“历史回款率是 50%”，因为这会扭曲整体数据。历史回款率是基于**整体历史数据**，不是单笔事件的平均。\n\n---\n\n### 3. 两个数能否同时成立？\n| 项目 | 说明 |\n|------|------|\n| 96% | 历史平均值，适用于多数账单，是“正常”水平 |\n| 50% | 单笔异常事件，是“例外”情况 |\n\n✅ **可以同时成立**，但必须明确区分：\n\n- **96% 是整体趋势**，说明公司整体回款能力良好；\n- **50% 是单笔异常**，说明该客户或该账单存在风险，需要单独评估。\n\n> ⚠️ 不能用 50% 去“覆盖”或“替代”历史回款率，否则会误导整体风险判断。\n\n---\n\n### 4. 评估建议\n- **评估时应使用 96% 作为基准**，但必须**识别并标记该单笔账单为“异常”",
+        "content": "这个问题涉及一个关键矛盾：**历史回款率 96%** 与 **单笔账单实际回款 50%** 是否可以同时成立。\n\n我们来逐步分析：\n\n---\n\n### 1. 什么是“历史回款率”？\n- 通常指过去一段时间内（如过去12个月）**总回款金额 / 总应收款金额** 的比率。\n- 它是一个**统计平均值**，反映整体趋势，不等于每笔账单都按此比例回款。\n\n> ✅ 所以，96% 是一个**群体性指标**，不能直接用于解释单笔账单的回款情况。\n\n---\n\n### 2. 单笔账单回款 50% 是否构成“例外”？\n- 该账单金额为 10,000 美元，9 月 20 日到期，只收到 5,000 美元 → 回款率 50%。\n- 这是**单笔异常事件**，可能由以下原因导致：\n  - 客户延迟付款\n  - 争议或对账问题\n  - 信用风险上升\n  - 个别客户关系恶化\n\n> ❌ 不能说“历史回款率是 50%”，因为这会扭曲整体数据。历史回款率是基于**整体历史数据**，不是单笔事件的平均。\n\n---\n\n### 3. 两个数能否同时成立？\n| 项目 | 说明 |\n|------|------|\n| 96% | 历史平均值，适用于多数账单，是“正常”水平 |\n| 50% | 单笔异常事件，是“例外”情况 |\n\n✅ **可以同时成立**，但必须明确区分：\n\n- **96% 是整体趋势**，说明公司整体回款能力良好；\n- **50% 是单笔异常**，说明该客户或该账单存在风险，需要单独评估。\n\n> ⚠️ 不能用 50% 去“覆盖”或“替代”历史回款率，否则会误导整体风险判断。\n\n---\n\n### 4. 评估建议\n- **评估时应使用 96% 作为基准**，但必须**识别并标记该单笔账单为“异常”",
+        "usage": {
+          "prompt_tokens": 884,
+          "prompt_tokens_details": {
+            "cached_tokens": 805
+          },
+          "completion_tokens": 500,
+          "total_tokens": 1384
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
       }
     }
-  ]
+  ],
+  "evidenceByCondition": {
+    "A": "REAL_MODEL_LOCAL",
+    "B": "OFFLINE_DETERMINISTIC",
+    "C": "REAL_MODEL_LOCAL",
+    "M": "REAL_MODEL_LOCAL"
+  },
+  "commit": "ac7d60c"
 }

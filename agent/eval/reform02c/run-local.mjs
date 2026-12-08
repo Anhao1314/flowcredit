@@ -2,7 +2,7 @@
  * REFORM 02C local diagnostic: A (pure model), B (deterministic server), C (current harness),
  * M (minimal harness). The same local Qwen3-4B model is used for A/C/M; B runs with the model off.
  *
- * Evidence level: REAL_MODEL_LOCAL (A/C/M) + OFFLINE_DETERMINISTIC (B).
+ * Evidence level: per condition — A/C/M = REAL_MODEL_LOCAL, B = OFFLINE_DETERMINISTIC.
  * No paid provider, no deployment. Run: node agent/eval/reform02c/run-local.mjs
  */
 import { readFile, writeFile } from "node:fs/promises";
@@ -18,7 +18,7 @@ const OLLAMA = process.env.FC_LOCAL_BASE_URL || "http://127.0.0.1:11434/v1";
 const B_BASE = process.env.FC_B_BASE || "http://127.0.0.1:8796";
 const TASKS_PATH = new URL("../reform02/tasks.json", import.meta.url);
 const OUT_PATH = new URL("./runs-local.json", import.meta.url);
-const TASK_IDS = ["A1", "B1", "C2", "D1", "F2"];
+const TASK_IDS = (process.env.FC_TASK_IDS || "A1,B1,C2,D1,F2").split(",").map(id => id.trim()).filter(Boolean);
 
 const tasks = JSON.parse(await readFile(TASKS_PATH, "utf8")).tasks.filter(task => TASK_IDS.includes(task.id));
 const shortPrompt = "你是一名 AI 经济研究分析师。只根据题目给出的信息回答；涉及具体公司事实时使用工具；缺数据就明确说缺什么。不要编造数字。";
@@ -128,13 +128,21 @@ async function minimalHarness(task) {
   return { ...run, content: run.value || "", usage, tools: executed };
 }
 
-const output = { generatedAt: new Date().toISOString(), model: MODEL, provider: OLLAMA, evidence: "REAL_MODEL_LOCAL", bBase: B_BASE, runs: [] };
+const EVIDENCE_BY_CONDITION = Object.freeze({
+  A: "REAL_MODEL_LOCAL",
+  B: "OFFLINE_DETERMINISTIC",
+  C: "REAL_MODEL_LOCAL",
+  M: "REAL_MODEL_LOCAL"
+});
+
+const output = { generatedAt: new Date().toISOString(), model: MODEL, provider: OLLAMA, evidence: "MIXED", evidenceByCondition: EVIDENCE_BY_CONDITION, bBase: B_BASE, runs: [] };
 for (const task of tasks) {
   const row = { id: task.id, direction: task.direction, blind: task.blind, question: task.question, A: null, B: null, C: null, M: null };
   row.A = await pureModel(task);
   row.B = await deterministic(task);
   row.C = await fullHarness(task);
   row.M = await minimalHarness(task);
+  for (const condition of Object.keys(EVIDENCE_BY_CONDITION)) row[condition].evidence = EVIDENCE_BY_CONDITION[condition];
   output.runs.push(row);
   console.log(task.id, "A", row.A.ok ? "ok" : row.A.error, "B", row.B.ok ? row.B.statusField : row.B.error, "C", row.C.ok ? row.C.statusField : row.C.error, row.C.ms + "ms", "M", row.M.ok ? "ok" : row.M.error, row.M.ms + "ms");
   await writeFile(OUT_PATH, JSON.stringify(output, null, 2));
