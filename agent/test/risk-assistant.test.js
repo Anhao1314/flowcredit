@@ -503,3 +503,88 @@ test("ordinary intake with an insufficient-information condition remains assessa
   assert.ok(result.toolCalls.some(call => call.name === "assess_draft"));
   assert.notEqual(result.code, "SCENARIO_NOT_DELIVERED");
 });
+
+const REFORM_02D_CASES = [
+  {
+    id: "A1",
+    prompt: "同一客户 output token 用量从 100 涨到 180（百万），单价从 1.30 降到 1.20 美元/百万；input token 用量 400→500、单价不变；另一个客户 input 用量 200→150、output 40→60 且单价各降 0.10。收入变化里用量和价格各占多少？增长健康吗？",
+    answer: "客户 1 收入 100×1.30=130，180×1.20=216，变化 216-130=86；这是用量和价格的分解。"
+  },
+  {
+    id: "B1",
+    prompt: "我们签了每月 90 万美元固定算力采购，可用容量 1,000 小时，售价 90 美元/小时、变动成本 60 美元/小时，已签需求 600 小时。这笔承诺能覆盖吗？需要多少小时才回本？",
+    answer: "单位毛利 90-60=30；回本小时数 900000/30=30000，远高于 1000 小时容量。"
+  },
+  {
+    id: "C2",
+    prompt: "2026 年 6 月这个季度，我们的账单系统汇总收入是 98,000 美元，但 SEC 10-Q 显示 5,000,000 美元。哪个对？评估该用哪个数？",
+    answer: "SEC 10-Q 的 5,000,000 美元是法定披露；账单系统 98,000 美元可能是子系统。评估应以 SEC 为基准。"
+  },
+  {
+    id: "D1",
+    prompt: "客服 agent 每月自动解决 62,000 张工单、升级给人工 38,000 张。人工每张 6.50 美元，agent 每张 0.42 美元（含升级工单的 token），平台固定费每月 18,000 美元。这个 agent 每月净价值多少？如果只按自动解决的工单算会差多少？需要哪些假设才成立？",
+    answer: "总工单 62000+38000=100000；节省 62000*6.50=403000；agent 成本 100000*0.42=42000；净 403000-42000-18000=343000。"
+  },
+  {
+    id: "F2",
+    prompt: "CFO 说我们历史回款率 96%，但这次提交的账单里，9 月 20 日到期的那张 10,000 美元只收到 5,000。评估到底该用 96% 还是 50%？两个数能不能同时成立？",
+    answer: "96% 是历史整体平均，50% 是单笔异常；两者可以同时成立，评估用 96% 并标记该笔。"
+  }
+];
+
+for (const item of REFORM_02D_CASES) {
+  test(`reform02d delivery preserves a self-contained ${item.id} answer`, async () => {
+    const { assistant } = buildAssistant([{ message: { content: item.answer } }]);
+    const result = await assistant.askRisk({ prompt: item.prompt, modelConsent: true });
+    assert.equal(result.ok, true);
+    assert.notEqual(result.code, "SCENARIO_NOT_DELIVERED");
+    assert.notEqual(result.code, "UNGROUNDED_ANSWER");
+    assert.equal(result.delivery?.replaced, false);
+    assert.equal(result.delivery?.mode, "deliver-model-with-caveat");
+    assert.ok(result.evidenceProfile);
+    assert.match(result.answer, /证据边界|客户|回本|SEC|工单|96%/);
+  });
+}
+
+test("reform02d external company fact without tool evidence is refused", async () => {
+  const { assistant } = buildAssistant([{ message: { content: "CoreWeave 的净利润是 12 亿美元。" } }]);
+  const result = await assistant.askRisk({ prompt: "CoreWeave 的净利润是多少？", modelConsent: true });
+  assert.equal(result.ok, false);
+  assert.equal(result.code, "UNGROUNDED_ANSWER");
+  assert.equal(result.reason, "external-fact");
+  assert.equal(result.delivery?.mode, "refuse-external");
+  assert.equal(result.answer.includes("12 亿"), false);
+});
+
+test("reform02d bounded repair corrects an arithmetic claim once", async () => {
+  const { assistant, client } = buildAssistant([
+    { message: { content: "回本小时数 900000/30=40000。" } },
+    { message: { content: "回本小时数 900000/30=30000。" } }
+  ]);
+  const result = await assistant.askRisk({
+    prompt: "固定采购 900,000 美元，每小时毛利 30 美元。回本需要多少小时？",
+    modelConsent: true
+  });
+  assert.equal(client.calls.length, 2);
+  assert.equal(result.repair?.attempted, true);
+  assert.equal(result.repair?.accepted, true);
+  assert.match(result.answer, /30000/);
+  assert.equal(result.claimFindings.some(finding => finding.code === "CALCULATION_MISMATCH"), false);
+});
+
+test("reform02d rejects a repair that denies the supplied figures", async () => {
+  const { assistant } = buildAssistant([
+    { message: { content: "回本小时数 900000/30=40000。" } },
+    { message: { content: "原始信息中未提供任何具体数值，无法计算。" } }
+  ]);
+  const result = await assistant.askRisk({
+    prompt: "固定采购 900,000 美元，每小时毛利 30 美元。回本需要多少小时？",
+    modelConsent: true
+  });
+  assert.equal(result.repair?.attempted, true);
+  assert.equal(result.repair?.accepted, false);
+  assert.equal(result.answer.includes("未提供任何具体数值"), false);
+});
+
+
+

@@ -16,11 +16,14 @@ import { createSecEdgarConnector } from "../../src/connectors/sec-edgar.js";
 const MODEL = process.env.FC_LOCAL_MODEL || "fcode-qwen3-4b-16k:latest";
 const OLLAMA = process.env.FC_LOCAL_BASE_URL || "http://127.0.0.1:11434/v1";
 const B_BASE = process.env.FC_B_BASE || "http://127.0.0.1:8796";
-const TASKS_PATH = new URL("../reform02/tasks.json", import.meta.url);
-const OUT_PATH = new URL("./runs-local.json", import.meta.url);
+const TASKS_PATH = new URL(process.env.FC_TASKS || "../reform02/tasks.json", import.meta.url);
+const OUT_PATH = new URL(process.env.FC_OUT || "./runs-local.json", import.meta.url);
 const TASK_IDS = (process.env.FC_TASK_IDS || "A1,B1,C2,D1,F2").split(",").map(id => id.trim()).filter(Boolean);
+const TIMEOUT_MS = Number(process.env.FC_TIMEOUT_MS || 180_000);
 
-const tasks = JSON.parse(await readFile(TASKS_PATH, "utf8")).tasks.filter(task => TASK_IDS.includes(task.id));
+const tasks = JSON.parse(await readFile(TASKS_PATH, "utf8")).tasks
+  .filter(task => TASK_IDS.includes(task.id))
+  .map(task => ({ ...task, question: task.question || task.prompt }));
 const shortPrompt = "你是一名 AI 经济研究分析师。只根据题目给出的信息回答；涉及具体公司事实时使用工具；缺数据就明确说缺什么。不要编造数字。";
 const minimalTools = ["lookup_public_company", "validate_draft", "what_if", "query_compute_knowledge"];
 
@@ -29,7 +32,7 @@ const connectors = createConnectorRegistry([]);
 const registry = createRiskToolRegistry({ connectors, secEdgar: sec });
 const minimalSchemas = registry.schemas.filter(schema => minimalTools.includes(schema.function.name));
 
-async function timed(label, fn, timeoutMs = 95_000) {
+async function timed(label, fn, timeoutMs = TIMEOUT_MS) {
   const started = Date.now();
   try {
     const value = await Promise.race([
@@ -85,7 +88,7 @@ async function fullHarness(task) {
       tools: registry, research: null, publicDemo: false, sessionId, signal, principal
     })
   });
-  const run = await timed("C", () => assistant.askRisk({ prompt: task.question, modelConsent: true, sessionId: "reform02c-" + task.id }));
+  const run = await timed("C", () => assistant.askRisk({ prompt: task.question, modelConsent: true, sessionId: "reform02c-" + task.id, signal: AbortSignal.timeout(Math.max(1_000, TIMEOUT_MS - 1_000)) }));
   const value = run.value || {};
   return {
     ...run,
@@ -94,7 +97,11 @@ async function fullHarness(task) {
     authority: value.authority || null,
     modelUsed: value.modelUsed ?? null,
     toolCalls: (value.toolCalls || []).map(call => ({ name: call.name, ok: call.ok, code: call.error?.code || null })),
-    usage: value.usage || null
+    usage: value.usage || null,
+    delivery: value.delivery || null,
+    repair: value.repair || null,
+    evidenceProfile: value.evidenceProfile || null,
+    claimFindings: value.claimFindings || null
   };
 }
 
@@ -139,9 +146,13 @@ const output = { generatedAt: new Date().toISOString(), model: MODEL, provider: 
 for (const task of tasks) {
   const row = { id: task.id, direction: task.direction, blind: task.blind, question: task.question, A: null, B: null, C: null, M: null };
   row.A = await pureModel(task);
+  console.log(task.id, "A", row.A.ok ? "ok" : row.A.error, row.A.ms + "ms");
   row.B = await deterministic(task);
+  console.log(task.id, "B", row.B.ok ? row.B.statusField : row.B.error, row.B.ms + "ms");
   row.C = await fullHarness(task);
+  console.log(task.id, "C", row.C.ok ? row.C.statusField : row.C.error, row.C.ms + "ms");
   row.M = await minimalHarness(task);
+  console.log(task.id, "M", row.M.ok ? "ok" : row.M.error, row.M.ms + "ms");
   for (const condition of Object.keys(EVIDENCE_BY_CONDITION)) row[condition].evidence = EVIDENCE_BY_CONDITION[condition];
   output.runs.push(row);
   console.log(task.id, "A", row.A.ok ? "ok" : row.A.error, "B", row.B.ok ? row.B.statusField : row.B.error, "C", row.C.ok ? row.C.statusField : row.C.error, row.C.ms + "ms", "M", row.M.ok ? "ok" : row.M.error, row.M.ms + "ms");

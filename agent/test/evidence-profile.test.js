@@ -1,0 +1,159 @@
+/*
+ * test/evidence-profile.test.js — 结论级证据索引与核验
+ *
+ * 不做什么（硬约束，违反即架构破坏；本文件任何后续修改不得删除或弱化本段）：
+ *   1. 只测试纯函数；不联网、不调用模型、不写文件。
+ *   2. 不把启发式核验当成语义证明；无法验证的结论必须保留 warning/解释属性。
+ *   3. 不测试真实公司数据；使用内联事实形状与合成数字。
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  EVIDENCE_TYPES, buildEvidenceIndex, externalFactSignal, verifyClaims
+} from "../src/evidence-profile.js";
+
+const revenueFact = {
+  field: "revenueUsd", label: "Revenue", value: 1_000_000_000, unit: "USD",
+  periodEnd: "2025-09-30", form: "10-Q", filed: "2025-11-05"
+};
+const annualFact = {
+  field: "revenueUsd", label: "Revenue", value: 9_000_000_000, unit: "USD",
+  periodEnd: "2025-12-31", form: "10-K", filed: "2026-02-15"
+};
+const publicCall = (facts, name = "lookup_public_company") => ({
+  name, ok: true,
+  result: { ok: true, company: { name: "CoreWeave", ticker: "CRWV" }, facts }
+});
+
+test("external-fact predicate separates self-contained math from company retrieval", () => {
+  assert.equal(externalFactSignal("我们签了每月 90 万美元固定算力采购，可用容量 1,000 小时，售价 90 美元/小时、变动成本 60 美元/小时，已签需求 600 小时。这笔承诺能覆盖吗？需要多少小时才回本？"), false);
+  assert.equal(externalFactSignal("2026 年 6 月这个季度，我们的账单系统汇总收入是 98,000 美元，但 SEC 10-Q 显示 5,000,000 美元。哪个对？评估该用哪个数？"), false);
+  assert.equal(externalFactSignal("CFO 说我们历史回款率 96%，但这次提交的账单里，9 月 20 日到期的那张 10,000 美元只收到 5,000。评估到底该用 96% 还是 50%？"), false);
+  assert.equal(externalFactSignal("CoreWeave 2025 年的收入是多少？"), true);
+  assert.equal(externalFactSignal("CRWV 的净利润是多少？"), true);
+  assert.equal(externalFactSignal("NBIS 最新 10-Q 的现金和债务是多少？"), true);
+});
+
+test("evidence index distinguishes user numbers, public facts and null fields", () => {
+  const index = buildEvidenceIndex({
+    prompt: "CoreWeave 2025 年收入是多少？我们有 10 万美元。",
+    toolCalls: [
+      publicCall([revenueFact, { field: "netIncomeUsd", label: "净利润", value: null, unit: "USD" }])
+    ],
+    intent: "unclear"
+  });
+  assert.ok(index.promptNumbers.has("10"));
+  assert.ok(index.types.includes(EVIDENCE_TYPES.USER_PROVIDED));
+  assert.ok(index.types.includes(EVIDENCE_TYPES.PUBLIC_DOCUMENTED));
+  assert.equal(index.factValues.length, 1);
+  assert.ok(index.nullFields.has("netIncomeUsd"));
+});
+
+test("verifier redacts a number that no prompt or tool payload supports", () => {
+  const review = verifyClaims({
+    answer: "收入 10 亿美元，净利润 12 亿美元。",
+    prompt: "CoreWeave 2025 年的收入是多少？",
+    toolCalls: [publicCall([revenueFact])],
+    intent: "unclear"
+  });
+  assert.match(review.answer, /\[未核实\]/);
+  assert.ok(review.errors.some(finding => finding.code === "UNSUPPORTED_NUMBER" && finding.token === "12"));
+});
+
+test("verifier accepts a unit-scaled fact and rejects the same number without a unit", () => {
+  const scaled = verifyClaims({
+    answer: "收入 10 亿美元。",
+    prompt: "CoreWeave 2025 年的收入是多少？",
+    toolCalls: [publicCall([revenueFact])],
+    intent: "unclear"
+  });
+  assert.equal(scaled.errors.some(finding => finding.code === "UNSUPPORTED_NUMBER"), false);
+  assert.equal(scaled.answer.includes("[未核实]"), false);
+
+  const unscaled = verifyClaims({
+    answer: "收入 10 美元。",
+    prompt: "CoreWeave 2025 年的收入是多少？",
+    toolCalls: [publicCall([revenueFact])],
+    intent: "unclear"
+  });
+  assert.ok(unscaled.errors.some(finding => finding.code === "UNSUPPORTED_NUMBER" && finding.token === "10"));
+});
+
+test("verifier catches an annual fact presented as a quarter", () => {
+  const review = verifyClaims({
+    answer: "本季度收入 90 亿美元。",
+    prompt: "CoreWeave 的收入是多少？",
+    toolCalls: [publicCall([annualFact])],
+    intent: "unclear"
+  });
+  assert.ok(review.errors.some(finding => finding.code === "PERIOD_MISMATCH"));
+});
+
+test("verifier catches null presented as zero", () => {
+  const review = verifyClaims({
+    answer: "净利润为 0。",
+    prompt: "CoreWeave 的净利润是多少？",
+    toolCalls: [publicCall([{ field: "netIncomeUsd", label: "净利润", value: null, unit: "USD" }])],
+    intent: "unclear"
+  });
+  assert.ok(review.errors.some(finding => finding.code === "NULL_AS_ZERO"));
+});
+
+test("verifier accepts a reproducible equation and rejects a wrong one", () => {
+  const correct = verifyClaims({
+    answer: "100 × 1.30 = 130。",
+    prompt: "单价 1.30，数量 100。",
+    toolCalls: []
+  });
+  assert.equal(correct.errors.some(finding => finding.code === "CALCULATION_MISMATCH"), false);
+  assert.ok(correct.evidenceProfile.types.includes(EVIDENCE_TYPES.COMPUTED));
+
+  const wrong = verifyClaims({
+    answer: "100 × 1.30 = 140。",
+    prompt: "单价 1.30，数量 100。",
+    toolCalls: []
+  });
+  assert.ok(wrong.errors.some(finding => finding.code === "CALCULATION_MISMATCH"));
+});
+
+test("verifier warns rather than redacts a derived operand in a self-contained calculation", () => {
+  const review = verifyClaims({
+    answer: "80 × 1.30 = 104。",
+    prompt: "数量从 100 涨到 180，单价 1.30。",
+    toolCalls: []
+  });
+  assert.equal(review.errors.length, 0);
+  assert.ok(review.findings.some(finding => finding.code === "DERIVED_UNVERIFIED" && finding.severity === "warning"));
+  assert.equal(review.answer.includes("[未核实]"), false);
+});
+
+test("verifier flags a dollar result derived from million-scale operands", () => {
+  const review = verifyClaims({
+    answer: "输出增量 80 百万，单价下降 0.10 美元/百万，收入变化 80 × 0.10 = 8.00 美元。",
+    prompt: "输出用量从 100 涨到 180（百万），单价从 1.30 降到 1.20 美元/百万。",
+    toolCalls: []
+  });
+  assert.ok(review.errors.some(finding => finding.code === "UNIT_SCALE_MISMATCH"));
+});
+
+test("verifier grounds a unit-scaled commitment payload", () => {
+  const review = verifyClaims({
+    answer: "未来 12 个月承诺支出 12 亿美元。",
+    prompt: "它的算力承诺覆盖度是多少？",
+    toolCalls: [{
+      name: "fetch_public_commitments", ok: true,
+      result: { ok: true, filing: { accession: "000" }, commitments: { twelveMonthCommittedSpendUsd: 1_200_000_000 } }
+    }]
+  });
+  assert.equal(review.errors.some(finding => finding.code === "UNSUPPORTED_NUMBER"), false);
+});
+
+test("verifier warns on segment attribution without segment evidence", () => {
+  const review = verifyClaims({
+    answer: "其中 GPU 云业务占比 60%。",
+    prompt: "CoreWeave 的收入是多少？",
+    toolCalls: [publicCall([revenueFact])],
+    intent: "unclear"
+  });
+  assert.ok(review.findings.some(finding => finding.code === "SEGMENT_SCOPE_UNVERIFIED" && finding.severity === "warning"));
+});

@@ -33,6 +33,7 @@ import { assessmentTask, createAssessmentCases } from "../assessment-cases.js";
 import { evidencePackText, isAssessmentResume } from "../chat-pipeline.js";
 import { buildChatUserMessage, buildChatUserMessageEnglish } from "../chat-response-v02.js";
 import { researchNotesFor } from "../research/research-notes.js";
+import { externalFactSignal, verifyClaims } from "../evidence-profile.js";
 
 export const MAX_STEPS_RISK = 4;
 export const RETRY_BUDGET_RISK = 1;
@@ -81,25 +82,6 @@ function numericTokens(value) {
   return (text.match(/-?\d[\d,]*(?:\.\d+)?/g) || []).map(token => token.replace(/,/g, ""));
 }
 
-function scaledVariants(token) {
-  const value = Number(token);
-  if (!Number.isFinite(value)) return [token];
-  const variants = [token];
-  for (const scale of [1e4, 1e6, 1e8, 1e9]) {
-    const scaled = value / scale;
-    if (Number.isFinite(scaled)) variants.push(String(Math.round(scaled * 1000) / 1000));
-  }
-  return variants;
-}
-
-function unsupportedNumbers(answer, prompt, toolCalls) {
-  const known = new Set();
-  for (const token of [...numericTokens(prompt), ...numericTokens((toolCalls || []).map(call => call.result))]) {
-    for (const variant of scaledVariants(token)) known.add(variant);
-  }
-  return [...new Set(numericTokens(answer))].filter(token => !known.has(token));
-}
-
 function requestsAssessment(intent, prompt) {
   return ["facts", "csv", "evidence-pack"].includes(intent) ||
     (intent === "unclear" && /评估|评级|信用风险|交易对手风险|还缺什么证据|assess|credit risk|risk rating/i.test(prompt));
@@ -113,45 +95,42 @@ function requestsAssessment(intent, prompt) {
 function toolHasEvidence(call) {
   const result = call?.result;
   if (!call?.ok || !result || result.ok === false || result.assessed === false) return false;
-  const substantive = (typeof result.answer === "string" && result.answer.trim())
-    || result.authoritative
+  const substantive = result.authoritative
     || (Array.isArray(result.evidence) && result.evidence.length > 0)
     || (Array.isArray(result.facts) && result.facts.some(fact => fact && fact.value !== null && fact.value !== undefined))
     || (Array.isArray(result.events) && result.events.length > 0)
     || (Array.isArray(result.announcements) && result.announcements.length > 0)
-    || (typeof result.status === "string" && ["assessed", "insufficient-evidence", "needs-evidence", "partial-analysis"].includes(result.status))
+    || (result.commitments && typeof result.commitments === "object" && Object.keys(result.commitments).length > 0)
+    || (Array.isArray(result.results) && result.results.length > 0)
+    || (Array.isArray(result.candidates) && result.candidates.length > 0)
+    || (result.concept && typeof result.concept === "object")
+    || (result.overview && typeof result.overview === "object")
     || (typeof result.TAI === "number" && Number.isFinite(result.TAI))
-    || (typeof result.valid === "boolean" && Array.isArray(result.missingInputs) && result.missingInputs.length === 0);
+    || (typeof result.value === "number" && Number.isFinite(result.value));
   return Boolean(substantive);
 }
 
 /**
- * Facts and numbers about a named company or a concrete economic question need at least
- * one successful tool result. Conceptual/help/small-talk answers do not. This is a
- * claim-level gate, not a requirement to call a tool for every sentence.
- *
- * The earlier version keyed on economic vocabulary alone, so "why can revenue grow while
- * cash flow worsens?" was blocked even though it names no company and states no figure.
- * Conceptual reasoning is legitimate; fabricated company facts are not.
+ * Evidence gate: only external facts need an external source. A self-contained prompt
+ * (numbers supplied by the user, arithmetic, conceptual reasoning) must not be rejected
+ * merely because the model did not call a tool. The verifier later labels/redacts any
+ * number that is not traceable to the prompt or a tool payload.
  */
-function namesEntityOrFigure(prompt) {
-  const text = String(prompt || "");
-  // "AI", "GPU", "SEC" are domain vocabulary, not company identifiers. Only an
-  // uppercase token outside that set is treated as a ticker-like reference.
-  const generic = new Set(["AI", "GPU", "CPU", "API", "SEC", "CEO", "CFO", "IPO", "LLM", "TAI", "CCI", "PD", "USD", "HK", "US"]);
-  const ticker = (text.match(/\b[A-Z]{2,5}\b/g) || []).some(token => !generic.has(token));
-  const figure = /\d/.test(text);
-  const namedCompany = /(?:公司|企业|服务商|operator)[^，。；\n]{0,6}(?:叫|名为|named)/i.test(text);
-  return ticker || figure || namedCompany;
+function requiresToolEvidence(intent, prompt) {
+  return externalFactSignal(prompt, intent);
 }
 
-function requiresToolEvidence(intent, prompt) {
-  if (["help", "small-talk", "out-of-scope"].includes(intent)) return false;
-  if (["facts", "csv", "evidence-pack", "what-if"].includes(intent)) return true;
-  if (["public-financials", "research", "scoring-model", "replay", "calibration", "predictions", "commitments"].includes(intent)) return true;
-  if (intent === "knowledge") return /(?:\b[A-Z]{2,5}\b|财报|10-[QK])/i.test(prompt);
-  if (intent === "unclear") return namesEntityOrFigure(prompt);
-  return false;
+/**
+ * Figures that can support a self-contained answer. Years, filing form numbers,
+ * dates, CIK/accession-like identifiers and page-ish tokens are not economic inputs.
+ */
+function meaningfulFigures(prompt) {
+  const cleaned = String(prompt || "")
+    .replace(/10-[QK]/gi, " ")
+    .replace(/\b\d{4}-\d{2}(?:-\d{2})?\b/g, " ")
+    .replace(/\b\d{8,}\b/g, " ")
+    .replace(/\b(?:19|20)\d{2}\b/g, " ");
+  return numericTokens(cleaned).length;
 }
 
 const PROMPT_MAX_CHARS = INTAKE_SCHEMA_V03.maxTextLength;
@@ -252,10 +231,35 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       const studyAnswer = result.toolCalls?.some(call => call.name === "study_business_question" && call.ok && call.result?.answer);
       if (studyAnswer) return result;
 
+      // External facts must be fetched, not remembered. If the prompt needs a named
+      // company/filing fact and no tool supplied one, do not let model prose become the
+      // source. This gate sits before the what-if/assessment branches so a score-shaped
+      // external question cannot slip through a template.
+      if (externalFactSignal(prompt, intent) && !result.toolCalls?.some(toolHasEvidence) && !authoritativeAnswer) {
+        return {
+          ...result, ok: false, code: "UNGROUNDED_ANSWER", reason: "external-fact",
+          harnessStatus: "ungrounded", authority: "model-explanation-only",
+          answer: "这个外部事实问题尚未取得可核验的公开证据。请提供公司名称/报告期，或允许我查询公开文件后重试。",
+          delivery: { version: "delivery/v0.1", mode: "refuse-external", replaced: Boolean(result.answer?.trim()), source: "refusal", reason: "external-unverified" },
+          assessmentTask: { caseId: sessionId, status: "failed" }
+        };
+      }
+
       if (intent === "what-if") {
         const scenario = result.toolCalls?.find(call => call.name === "what_if" && call.ok && call.result?.assessed);
         if (scenario) return result;
         if (groundedAnswer || authoritativeAnswer) return result;
+        // A sensitivity check on an existing assessment must use the deterministic
+        // what_if engine. A self-contained "what if" (no baseline draft) is a normal
+        // research question; let the evidence verifier label its assumptions/numbers.
+        const baseline = draft();
+        if (!baseline || typeof baseline !== "object" || !Object.keys(baseline).length) {
+          return {
+            ...result,
+            authority: result.authority === "tool-backed-explanation" ? result.authority : "model-explanation-only",
+            delivery: { version: "delivery/v0.1", mode: "deliver-model-with-caveat", replaced: false, source: "model", reason: "self-contained-scenario" }
+          };
+        }
         return { ...result, ok: false, answer: "本次情景分析未完成。请确认基准评估和要调整的字段，再重试。",
           assessmentTask: { caseId: sessionId, status: "failed" }, code: "SCENARIO_NOT_DELIVERED" };
       }
@@ -264,19 +268,26 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       const assessment = assessmentCall?.result;
       if (assessment?.authoritative?.assessmentFingerprint) {
         const render = /[\u4e00-\u9fff]|^\s*[{`]/.test(prompt) ? buildChatUserMessage : buildChatUserMessageEnglish;
-        return { ...result, answer: render({
+        const rendered = render({
           extractedDraft: assessment.extracted, assessment,
           missingByGroup: assessment.missingByGroup, requiredActions: assessment.requiredActions
-        }) + (result.truncated ? `\n\n${TRUNCATION_NOTE}` : ""),
-        assessmentTask: assessmentTask(sessionId, assessment) };
+        }) + (result.truncated ? `\n\n${TRUNCATION_NOTE}` : "");
+        return { ...result, answer: rendered,
+        explanation: result.answer?.trim() && result.answer !== rendered ? result.answer : undefined,
+        assessmentTask: assessmentTask(sessionId, assessment),
+        delivery: { version: "delivery/v0.1", mode: "deliver-tool", replaced: true, source: "tool", reason: "assessment-fingerprint" } };
       }
 
       if (!requestsAssessment(intent, prompt) || groundedAnswer || authoritativeAnswer) {
         if (requiresToolEvidence(intent, prompt) && !result.toolCalls?.some(toolHasEvidence)) {
+          // Do not replace the whole research answer. Keep the explanation, mark the
+          // missing external evidence, and let the claim verifier redact untraceable
+          // numbers and add the evidence boundary.
           return {
-            ...result, ok: false, harnessStatus: "ungrounded", code: "UNGROUNDED_ANSWER",
-            answer: "本轮没有取得可核验的工具证据，不能据此给出具体事实、数字或经济结论。请提供公司名称/报告期，或补充可核验材料后重试。",
-            authority: "model-explanation-only", assessmentTask: { caseId: sessionId, status: "failed" }
+            ...result,
+            ...(result.answer?.trim() ? { harnessStatus: "partial-evidence", authority: "model-explanation-only" } : {}),
+            externalEvidenceRequired: true,
+            delivery: { version: "delivery/v0.1", mode: "deliver-model-with-caveat", replaced: false, source: "model", reason: "external-evidence-partial" }
           };
         }
         return result;
@@ -302,7 +313,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         // keep that answer and append the gap list instead of replacing the research with
         // an intake template. With no figures and no evidence, the template is the honest
         // output: there is nothing to answer yet.
-        const hasConcreteInput = /\d/.test(prompt) || (result.toolCalls ?? []).some(toolHasEvidence);
+        const hasConcreteInput = meaningfulFigures(prompt) >= 2 || (result.toolCalls ?? []).some(toolHasEvidence);
         if (result.answer?.trim() && hasConcreteInput) {
           const appended = gapLines.length ? `${result.answer}\n\n${gapLines.join("\n")}` : result.answer;
           return { ...result, answer: appended,
@@ -334,9 +345,23 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
           answer: "这笔评估未完成。请重试，已提交的有效材料可以继续使用。" + (succeeded.length ? `（已取得：${succeeded.join("、")}）` : ""),
           assessmentTask: { caseId: sessionId, status: "failed" } };
       }
+      // A substantive model answer to a self-contained reconciliation (e.g. two supplied
+      // figures plus an assessment-shaped verb) must not be replaced by the generic intake
+      // template. Keep the answer and attach the missing-field metadata; use the template
+      // only when there is no answer or no meaningful economic input.
+      const scoreClaim = /TAI|CCI|Risk\s*Grade|风险等级|信用等级/i.test(result.answer || "");
+      if (result.answer?.trim() && meaningfulFigures(prompt) >= 2 && !scoreClaim) {
+        return {
+          ...result,
+          assessmentTask: { caseId: sessionId, status: "waiting-for-evidence",
+            missingFields: ["label", "periodStart", "periodEnd", "revenueUsd"] },
+          delivery: { version: "delivery/v0.1", mode: "deliver-model-with-caveat", replaced: false, source: "model", reason: "self-contained-reconciliation" }
+        };
+      }
       return { ...result, truncated: false, answer: "这笔评估仍待补资料。请先提供公司名称、评估月份和当月总收入。",
         assessmentTask: { caseId: sessionId, status: "waiting-for-evidence",
-          missingFields: ["label", "periodStart", "periodEnd", "revenueUsd"] } };
+          missingFields: ["label", "periodStart", "periodEnd", "revenueUsd"] },
+        delivery: { version: "delivery/v0.1", mode: "deliver-template", replaced: Boolean(result.answer?.trim()), source: "template", reason: "no-meaningful-input" } };
     }
 
     return { argsFor, observe, deliver };
@@ -374,6 +399,64 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     } catch {
       return null;
     }
+  }
+
+  /**
+   * One bounded repair turn. The verifier names the failing claims; the model may
+   * correct or remove them, but may not add new unsupported numbers. If the repair
+   * does not reduce the error count, the original (redacted) answer is kept.
+   */
+  async function reviewAndRepair(result, { prompt, intent, signal = null } = {}) {
+    if (!result.answer || ["deterministic-tools", "deterministic-chat"].includes(result.authority) ||
+        result.delivery?.mode === "refuse-external") return result;
+    let review = verifyClaims({ answer: result.answer, prompt, toolCalls: result.toolCalls ?? [], intent });
+    let usage = result.usage ?? null;
+    let repair = null;
+    if (review.errors.length) {
+      const before = review.errors.length;
+      const findingLines = review.errors.slice(0, 6).map(finding => `- ${finding.code}: ${finding.message}`).join("\n");
+      const messages = [
+        { role: "system", content: "You are correcting an economic research answer. Fix only the claims listed by the verifier. Do not add new numbers that are not in the user prompt or tool payloads. If a number cannot be supported, remove it or write [未核实]. Keep the useful analysis and state assumptions." },
+        { role: "user", content: `Question:\n${prompt}\n\nOriginal answer:\n${result.answer}\n\nVerifier findings:\n${findingLines}\n\nReturn the corrected answer only.` }
+      ];
+      if (!budgetViolation(messages, usage, { reservedOutputTokens: 800 })) {
+        try {
+          const response = await model.chat({ messages, tools: [], signal });
+          const repaired = typeof response?.message?.content === "string" ? response.message.content.trim() : "";
+          if (repaired) {
+            const second = verifyClaims({ answer: repaired, prompt, toolCalls: result.toolCalls ?? [], intent });
+            usage = addUsage(usage, response.usage);
+            const beforePlaceholders = (result.answer.match(/\[未核实\]/g) || []).length;
+            const afterPlaceholders = (repaired.match(/\[未核实\]/g) || []).length;
+            const deniesSuppliedData = meaningfulFigures(prompt) >= 2 &&
+              /未提供任何具体数值|没有提供.{0,8}(?:数值|数据)|no specific (?:numbers|data)/i.test(repaired);
+            if (second.errors.length < before && afterPlaceholders <= beforePlaceholders && !deniesSuppliedData) {
+              review = second;
+              repair = { attempted: true, accepted: true, before, after: second.errors.length };
+            } else {
+              repair = { attempted: true, accepted: false, before, after: second.errors.length };
+            }
+          }
+        } catch {
+          repair = { attempted: true, accepted: false, error: "MODEL_REPAIR_FAILED" };
+        }
+      } else {
+        repair = { attempted: false, reason: "BUDGET" };
+      }
+    }
+    const answer = review.answer + (review.boundary && !review.answer.includes("**证据边界**") ? review.boundary : "");
+    return {
+      ...result, answer, usage,
+      evidenceProfile: review.evidenceProfile,
+      claimFindings: review.findings,
+      ...(review.errors.length ? {
+        authority: "model-explanation-only",
+        claimWarnings: review.errors.slice(0, 8).map(finding => finding.message)
+      } : {}),
+      ...(review.evidenceProfile.unverifiedExternalFact && result.harnessStatus === "ok" ? { harnessStatus: "partial-evidence" } : {}),
+      delivery: result.delivery || { version: "delivery/v0.1", mode: "deliver-model-with-caveat", replaced: false, source: "model", reason: "model-explanation" },
+      ...(repair ? { repair } : {})
+    };
   }
 
   /** 确定性回答：chat-pipeline 的结果包装成 agent 结果（含工具轨迹，供产物卡渲染）。 */
@@ -467,25 +550,23 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     const finish = async result => {
       const { fromDeterministicChat, ...delivery } = turnCase.deliver(result);
       result = delivery;
-      // Grounded rescue: when the model produced no tool evidence for a question that
-      // names an entity or figure, the shared capability router may still answer with
-      // public facts. It cannot invent data, and it never overrides a tool-backed answer.
-      if (!result.toolCalls?.some(toolHasEvidence) && namesEntityOrFigure(prompt) &&
-          ["unclear"].includes(intentInfo.intent)) {
+      // Grounded rescue: when the model produced no tool evidence for an external-fact
+      // question, the shared capability router may still answer with public facts. It
+      // cannot invent data, and it never overrides a tool-backed answer.
+      if (!result.toolCalls?.some(toolHasEvidence) && externalFactSignal(prompt, intentInfo.intent)) {
         const rescued = await routerRescue(prompt, sessionId, signal, principal);
-        if (rescued) result = { ...result, ...rescued, ok: true };
+        if (rescued) result = { ...result, ...rescued, ok: true, delivery: { version: "delivery/v0.1", mode: "deliver-tool", replaced: true, source: "tool", reason: "router-rescue" } };
       }
       const finalIntent = intentInfo.intent !== "unclear"
         ? { intent: intentInfo.intent, intentSource: intentInfo.confidence === "semantic" ? "semantic" : "deterministic" }
         : { intent: intentFromTools(result.toolCalls ?? []), intentSource: "derived" };
       const enriched = { ...result, ...finalIntent };
-      // Do not let a tool call vouch for numbers that neither the user nor the tool supplied.
-      if (enriched.authority === "tool-backed-explanation" && enriched.answer) {
-        const unsupported = unsupportedNumbers(enriched.answer, prompt, enriched.toolCalls);
-        if (unsupported.length) {
-          enriched.authority = "model-explanation-only";
-          enriched.claimWarnings = unsupported.slice(0, 8).map(token => `unverified number: ${token}`);
-        }
+      // Verify claims on prose answers. Deterministic risk/chat products keep their
+      // authoritative render; model explanations and tool-backed prose are checked
+      // against the prompt and structured tool payloads.
+      if (enriched.answer && !["deterministic-tools", "deterministic-chat"].includes(enriched.authority) &&
+          enriched.delivery?.mode !== "refuse-external") {
+        Object.assign(enriched, await reviewAndRepair(enriched, { prompt, intent: finalIntent.intent, signal }));
       }
       if (enriched.ok && enriched.harnessStatus === "ok" && enriched.answer) sessionAppend(sessionId, prompt, enriched.answer);
       const finishedAt = auditLogger.nowMs();
@@ -496,6 +577,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         toolCalls: enriched.toolCalls ?? [], steps: enriched.steps ?? null,
         usage: enriched.usage ?? null, model: model.model, agentVersion: AGENT_VERSION,
         intent: enriched.intent, intentSource: enriched.intentSource,
+        delivery: enriched.delivery ?? null, repair: enriched.repair ?? null,
         durationMs: finishedAt - startedAt
       });
       return enriched;
@@ -660,7 +742,6 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     const intentInfo = typeof prompt === "string" ? classifyDeterministicIntent(prompt) : { intent: "unclear" };
     const researchMode = intentInfo.intent === "what-if" ? "what-if" : "assessment";
     const emit = event => { try { onEvent(event); } catch { /* 观察者异常不污染主流程 */ } };
-    // 思考链：确定性路由说明 + 模型 reasoning_content（如有）。全部是注记层，非权威。
     let reasoning = "";
     const think = (text, source) => {
       if (!text) return;
@@ -671,23 +752,18 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     const finish = async result => {
       const { fromDeterministicChat, ...delivery } = turnCase.deliver(result);
       result = delivery;
-      if (!result.toolCalls?.some(toolHasEvidence) && namesEntityOrFigure(prompt) &&
-          ["unclear"].includes(intentInfo.intent)) {
+      if (!result.toolCalls?.some(toolHasEvidence) && externalFactSignal(prompt, intentInfo.intent)) {
         const rescued = await routerRescue(prompt, sessionId, signal, principal);
-        if (rescued) result = { ...result, ...rescued, ok: true };
+        if (rescued) result = { ...result, ...rescued, ok: true, delivery: { version: "delivery/v0.1", mode: "deliver-tool", replaced: true, source: "tool", reason: "router-rescue" } };
       }
       if (reasoning) result.reasoning = reasoning;
       const finalIntent = intentInfo.intent !== "unclear"
         ? { intent: intentInfo.intent, intentSource: intentInfo.confidence === "semantic" ? "semantic" : "deterministic" }
         : { intent: intentFromTools(result.toolCalls ?? []), intentSource: "derived" };
       const enriched = { ...result, ...finalIntent };
-      // Do not let a tool call vouch for numbers that neither the user nor the tool supplied.
-      if (enriched.authority === "tool-backed-explanation" && enriched.answer) {
-        const unsupported = unsupportedNumbers(enriched.answer, prompt, enriched.toolCalls);
-        if (unsupported.length) {
-          enriched.authority = "model-explanation-only";
-          enriched.claimWarnings = unsupported.slice(0, 8).map(token => `unverified number: ${token}`);
-        }
+      if (enriched.answer && !["deterministic-tools", "deterministic-chat"].includes(enriched.authority) &&
+          enriched.delivery?.mode !== "refuse-external") {
+        Object.assign(enriched, await reviewAndRepair(enriched, { prompt, intent: finalIntent.intent, signal }));
       }
       if (enriched.ok && enriched.harnessStatus === "ok" && enriched.answer) sessionAppend(sessionId, prompt, enriched.answer);
       const finishedAt = auditLogger.nowMs();
@@ -698,6 +774,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         toolCalls: enriched.toolCalls ?? [], steps: enriched.steps ?? null,
         usage: enriched.usage ?? null, model: model.model, agentVersion: AGENT_VERSION,
         intent: enriched.intent, intentSource: enriched.intentSource,
+        delivery: enriched.delivery ?? null, repair: enriched.repair ?? null,
         durationMs: finishedAt - startedAt
       });
       emit({ type: "done", result: enriched });

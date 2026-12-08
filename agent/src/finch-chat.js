@@ -96,9 +96,10 @@ export function projectAgentResponse(result = {}) {
   const taskStatus = result.assessmentTask?.status;
   const reportedStatus = typeof result.status === "string" ? result.status : null;
   const allowedStatus = new Set(["assessed", "insufficient-evidence", "help", "small-talk", "tool-result",
-    "unsupported-scope", "no-assessment", "scenario-unavailable", "invalid-input", "case-conflict"]);
+    "unsupported-scope", "no-assessment", "scenario-unavailable", "ungrounded-external-fact", "invalid-input", "case-conflict"]);
   const status = result.ok === false
-    ? "invalid-input"
+    ? result.delivery?.mode === "refuse-external" ? "ungrounded-external-fact"
+      : result.code === "SCENARIO_NOT_DELIVERED" ? "scenario-unavailable" : "invalid-input"
     : taskStatus === "completed" ? "assessed"
       : taskStatus === "waiting-for-evidence" ? "insufficient-evidence"
         : reportedStatus && allowedStatus.has(reportedStatus) ? reportedStatus
@@ -107,6 +108,14 @@ export function projectAgentResponse(result = {}) {
   if (typeof result.harnessStatus === "string" && result.harnessStatus) data.harnessStatus = result.harnessStatus;
   if (typeof result.code === "string" && result.code) data.code = result.code;
   if (typeof result.authority === "string" && result.authority) data.authority = result.authority;
+  if (typeof result.delivery?.mode === "string" && result.delivery.mode) data.deliveryMode = result.delivery.mode;
+  if (result.evidenceProfile && typeof result.evidenceProfile === "object") {
+    data.evidence = {
+      types: Array.isArray(result.evidenceProfile.types) ? result.evidenceProfile.types : [],
+      factCount: result.evidenceProfile.factCount ?? 0,
+      unverifiedExternalFact: result.evidenceProfile.unverifiedExternalFact === true
+    };
+  }
   const source = assessment ?? result;
   for (const field of ["TAI", "CCI"]) {
     if (typeof source[field] === "number" && Number.isFinite(source[field])) data[field] = source[field];
