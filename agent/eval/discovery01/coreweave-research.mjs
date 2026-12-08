@@ -188,7 +188,13 @@ const output = {
     "Contract duration, take-or-pay terms and customer credit quality",
     "Depreciation policy / useful life by asset class",
     "Cost of capital and return on invested capital"
-  ]
+  ],
+  assetLifeDisclosure: {
+    source: "FY2025 10-K (accession 0001769628-26-000104), property and equipment policy note",
+    technologyEquipmentLifeYears: 6,
+    change: "Effective 2023-01-01, computing equipment useful life changed from 5 to 6 years; 2023 total expense reduction $20M.",
+    note: "Management estimate; not a machine-readable XBRL fact for this filer. Longer life lowers annual D&A and flatters near-term margin versus a 4-5 year view."
+  }
 };
 await writeFile(new URL("./coreweave-research.json", import.meta.url), JSON.stringify(output, null, 2));
 await writeFile(new URL("./coreweave-facts.json", import.meta.url), JSON.stringify({ generatedAt: retrievedAt, entity: output.entity, facts }, null, 2));
