@@ -12,7 +12,7 @@
 | `company-quick-assessment` | 公司快速评估 | `assess_public_company` → `validate_draft` | 公开 facts + 资本结构 overlay + 仍缺 ≤3 项经营字段 |
 | `public-company-deep-dive` | 公开公司深挖 | `assess_public_company` → `validate_draft` → `fetch_public_commitments` → `query_governance_events` | 财务/资本结构 + 承诺/流动性 + 治理事件，逐项披露失败 |
 | `full-credit-assessment` | 完整信用评估 | `assess_prompt` 或 `validate_draft` + `assess_draft` | TAI/CCI/grade/decision + 缺口 + 指纹 |
-| `quant-research` | 量化研究裁决 | `build_research_panel` → `factor_report`（含因子诊断）→ `build_scoring_model` → `replay_report` → `calibration_report` | 面板、因子诊断（IC、多重检验校正、Δ\|IC\| vs DD、不可算分量）、评分草案、回放、校准 |
+| `quant-research` | 量化研究裁决 | `build_research_panel` → `factor_report`（含因子诊断）→ `build_scoring_model` → `replay_report` → `calibration_report` | 面板、因子诊断（IC、多重检验校正、逐期 DD 缺口/原因、代理标签 DD 伴随 Δ\|IC\|）、评分草案、回放、校准 |
 | `prediction-referee` | 预测裁判 | `check_predictions` | PASS/FAIL/PENDING/UNVERIFIABLE；FAIL 永久记录 |
 | `data-health` | 数据健康检查 | `build_research_panel` | 公司/观测/季度覆盖、DD 覆盖、标签覆盖、价格失败、特征缺口 |
 
@@ -96,7 +96,7 @@ curl -s -X POST https://<domain>/api/v1/workflows/data-health \
 - 公开数据与经营数据分开：SEC/HKEX/价格是公开源；token/GPU/回款/客户集中度必须用户提供。
 - 标签是市场代理时必须标注“不是信用事件”；小样本回放/校准不是预测有效性证明。
 - 搜索/研究结果只读；工作流不会自动晋升模型或修改权重。
-- 因子诊断只转录 `factor_report` 已算结果：`significantAdjusted=false` 的因子不能称为显著；`incrementalAbsIcVsDd` 是同一批样本的绝对 IC 差，不是增量检验。
+- 因子诊断只转录 `factor_report` 已算结果：`significantAdjusted=false` 的因子不能称为显著；`incrementalAbsIcVsDd` 是同一批样本的绝对 IC 差，不是增量检验。事件标签稀疏时，`proxyCompanion` 用市场代理标签单独计算 DD 基准/Δ，必须标注“不是主证据”，不能与主标签 IC 混用。
 - 公开 SEC 面板不含 Token/GPU/回款/客户字段，对应引擎分量在诊断里明确列为“不可算”，不用 0 或估算值填充。
 
 ## 5. 测试
@@ -106,4 +106,4 @@ cd agent
 node --test test/workflows.test.js test/workflows-api.test.js test/finch-intents.test.js
 ```
 
-当前全量：**392 agent tests + 164 quant tests**。
+当前全量：**395 agent tests + 164 quant tests**。

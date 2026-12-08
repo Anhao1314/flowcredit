@@ -69,7 +69,7 @@ export async function runQuantResearch(input = {}, { tools } = {}) {
   ];
   let diagnostics = null;
   if (factor?.ok) {
-    diagnostics = buildFactorDiagnostics(factor);
+    diagnostics = buildFactorDiagnostics(factor, { panelStats: panel.stats });
     lines.push("", renderFactorDiagnostics(diagnostics));
   } else {
     lines.push("", `**因子 IC**：未完成（${factor?.message || factor?.code || "unknown"}）。`);

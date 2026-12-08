@@ -26,7 +26,7 @@ function report(overrides = {}) {
 
 test("diagnostics rank factors by absolute IC and carry adjusted significance only", () => {
   const diagnostics = buildFactorDiagnostics(report());
-  assert.equal(diagnostics.version, "flowcredit.factor_diagnostics/v0.1");
+  assert.equal(diagnostics.version, "flowcredit.factor_diagnostics/v0.2");
   assert.deepEqual(diagnostics.rows.map(row => row.factor), ["assetTurnoverX", "grossMarginPct", "marginSlopePctPerQ"]);
   assert.deepEqual(diagnostics.adjustedSignificant, ["assetTurnoverX"]);
   assert.deepEqual(diagnostics.rawSignificant, ["assetTurnoverX", "grossMarginPct"]);
@@ -60,9 +60,51 @@ test("missing labels or empty summaries produce no fabricated IC", () => {
   assert.equal(diagnostics.benchmark, null);
   assert.equal(diagnostics.adjustedSignificant.length, 0);
   const text = renderFactorDiagnostics(diagnostics);
-  assert.match(text, /DD 基准：不可用（面板没有足够的市值\/波动观测/);
+  assert.match(text, /DD 基准：不可用（逐期截面可用 DD 观测不足 3 个/);
   assert.match(text, /没有可报告的因子/);
   assert.match(text, /校正后显著：无/);
+});
+
+test("diagnostics expose per-period DD gaps and missing reasons from panel stats", () => {
+  const diagnostics = buildFactorDiagnostics(report(), {
+    panelStats: {
+      observations: 96,
+      ddCoverage: 20,
+      ddCoverageByPeriod: {
+        "2026-06-30": { observations: 12, ddUsable: 2, labeled: 12, ddLabeled: 2 },
+        "2026-09-30": { observations: 12, ddUsable: 4, labeled: 12, ddLabeled: 4 }
+      },
+      ddReasons: { "no-debt": 76 }
+    }
+  });
+  assert.equal(diagnostics.ddCoverage, 20);
+  assert.equal(diagnostics.ddObservations, 96);
+  assert.deepEqual(diagnostics.ddWeakPeriods.map(item => item.period), ["2026-06-30"]);
+  assert.equal(diagnostics.ddReasons["no-debt"], 76);
+  const text = renderFactorDiagnostics(diagnostics);
+  assert.match(text, /DD 覆盖：20\/96/);
+  assert.match(text, /标签期 DD 不足 3：2026-06-30=2\/12/);
+  assert.match(text, /DD 缺失原因：no-debt 76/);
+});
+
+test("proxy companion computes Δ|IC| vs DD separately from the primary event labels", () => {
+  const diagnostics = buildFactorDiagnostics(report({
+    proxyCompanion: {
+      labelStatus: "proxy-market",
+      labels: { source: "proxy-market", periods: 20 },
+      benchmark: { factor: "dd", periods: 16, meanIc: 0.116, icir: 0.197, tStat: 0.786 },
+      icSummary: [{ factor: "grossMarginPct", periods: 20, meanIc: 0.435, tStat: 2.63 }],
+      multipleTesting: { factors: [{ factor: "grossMarginPct", significantAdjusted: true }] }
+    }
+  }));
+  assert.ok(diagnostics.proxyCompanion);
+  assert.equal(diagnostics.proxyCompanion.benchmark.meanIc, 0.116);
+  assert.equal(diagnostics.proxyCompanion.rows[0].incrementalAbsIcVsDd, 0.319);
+  const text = renderFactorDiagnostics(diagnostics);
+  assert.match(text, /代理标签伴随诊断/);
+  assert.match(text, /代理标签 DD 基准：meanIC 0.116（16 期）/);
+  assert.match(text, /Δ\|IC\| vs DD \+0.319/);
+  assert.match(text, /不是主证据/);
 });
 
 test("renderer surfaces family size and adjusted factors", () => {

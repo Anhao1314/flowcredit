@@ -60,6 +60,12 @@ export async function runDataHealth(input = {}, { tools } = {}) {
   const marketFailures = Array.isArray(panel.marketFailures) ? panel.marketFailures : [];
   const resolved = Array.isArray(panel.resolved) ? panel.resolved : [];
   const featureCoverage = stats.featureCoverage && typeof stats.featureCoverage === "object" ? stats.featureCoverage : {};
+  const ddByPeriod = stats.ddCoverageByPeriod && typeof stats.ddCoverageByPeriod === "object" ? stats.ddCoverageByPeriod : {};
+  const ddReasons = stats.ddReasons && typeof stats.ddReasons === "object" ? stats.ddReasons : {};
+  const weakPeriods = Object.entries(ddByPeriod)
+    .map(([period, value]) => ({ period, ...value }))
+    .filter(item => item.labeled > 0 && item.ddUsable < 3)
+    .sort((a, b) => a.period.localeCompare(b.period));
   const sparse = Object.entries(featureCoverage)
     .map(([factor, count]) => ({ factor, count, coveragePct: pct(count, observations) }))
     .filter(item => item.count < observations)
@@ -72,6 +78,17 @@ export async function runDataHealth(input = {}, { tools } = {}) {
     `- DD 覆盖：${ddCoverage}/${observations}（${pct(ddCoverage, observations) ?? "n/a"}%）；标签覆盖：${labeled}/${observations}（${pct(labeled, observations) ?? "n/a"}%）`,
     `- 标签状态：${panel.labelStatus ?? "n/a"}`
   ];
+  const reasonEntries = Object.entries(ddReasons).sort((a, b) => b[1] - a[1]);
+  if (reasonEntries.length) {
+    lines.push(`- DD 缺失原因：${reasonEntries.map(([reason, count]) => `${reason} ${count}`).join(" · ")}`);
+  }
+  if (weakPeriods.length) {
+    lines.push("", "**DD 逐期不足（标签期每期至少需要 3 个可用 DD）**");
+    for (const item of weakPeriods.slice(0, 8)) {
+      lines.push(`- ${item.period}：DD ${item.ddUsable}/${item.observations}，有标签 ${item.labeled}，DD+标签 ${item.ddLabeled}`);
+    }
+    if (weakPeriods.length > 8) lines.push(`- 还有 ${weakPeriods.length - 8} 个期次未显示`);
+  }
   if (sparse.length) {
     lines.push("", "**特征覆盖不足**（count/observations，不是把缺失当 0）：");
     for (const item of sparse) lines.push(`- ${item.factor}：${item.count}/${observations}（${item.coveragePct ?? "n/a"}%）`);
@@ -104,6 +121,9 @@ export async function runDataHealth(input = {}, { tools } = {}) {
     steps: [{ tool: "build_research_panel", ok: true }],
     data: {
       stats,
+      ddCoverageByPeriod: ddByPeriod,
+      ddReasons,
+      weakPeriods,
       labelStatus: panel.labelStatus ?? null,
       failures,
       marketFailures,

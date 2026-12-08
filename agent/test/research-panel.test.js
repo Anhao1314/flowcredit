@@ -227,13 +227,36 @@ test("forward labels are filed-aligned proxies and flag distress below threshold
   assert.equal(short.labelAvailable, false);
 });
 
+test("credit-event labels keep the primary report and add a separate proxy companion", async () => {
+  const service = createResearchService({
+    secEdgar,
+    priceFeed,
+    creditEvents: { events: [{ ticker: "AAA", eventType: "bankruptcy", eventDate: "2026-06-15" }] },
+    now: () => Date.parse("2026-11-18T00:00:00Z")
+  });
+  const built = await service.buildPanel({ tickers: ["AAA", "BBB", "CCC"], periods: 4 });
+  assert.equal(built.labelStatus, "credit-events");
+  const report = service.factorReport({ panelId: built.panelId });
+  assert.equal(report.labels.source, "credit-events-file");
+  assert.ok(report.proxyCompanion, "event labels must carry a clearly separate proxy companion");
+  assert.equal(report.proxyCompanion.labelStatus, "proxy-market");
+  assert.equal(report.proxyCompanion.labels.source, "proxy-market");
+  assert.ok(report.proxyCompanion.benchmark);
+});
+
 test("panel with price feed attaches market cap, DD and proxy labels; report adds DD benchmark", async () => {
   const panel = await buildResearchPanel({ secEdgar, priceFeed, tickers: ["AAA", "BBB", "CCC"], periods: 4, now: () => Date.parse("2026-11-18T00:00:00Z") });
   assert.equal(panel.labelStatus, "proxy-market");
   assert.ok(panel.stats.ddCoverage > 0);
   assert.ok(panel.stats.labeledObservations > 0);
+  assert.ok(panel.stats.ddCoverageByPeriod && Object.keys(panel.stats.ddCoverageByPeriod).length > 0);
+  assert.equal(
+    Object.values(panel.stats.ddCoverageByPeriod).reduce((sum, item) => sum + item.ddUsable, 0),
+    panel.stats.ddCoverage
+  );
   const latest = panel.observations.filter(item => item.ticker === "AAA" && item.periodEnd === "2026-09-30")[0];
   assert.ok(Number.isFinite(latest.dd));
+  assert.equal(latest.ddReason, null);
   assert.ok(latest.marketCapUsd > 0);
   assert.ok(Number.isFinite(latest.labelForwardReturnPct));
 
@@ -259,6 +282,8 @@ test("price feed failures surface as marketFailures and keep labelStatus unavail
   assert.equal(panel.labelStatus, "unavailable");
   assert.equal(panel.marketFailures.length, 3);
   assert.equal(panel.stats.ddCoverage, 0);
+  assert.ok(panel.observations.every(item => item.ddReason === "no-price"));
+  assert.equal(panel.stats.ddReasons["no-price"], panel.observations.length);
   const report = computeFactorReport(panel);
   assert.equal(report.labelStatus, "unavailable");
 });

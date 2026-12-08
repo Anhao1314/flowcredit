@@ -139,21 +139,33 @@ export function observationsForCompany(lookup) {
 
 /** 市值/DD/前瞻标签：filed 对齐，缺失即 null，绝不插值。 */
 function attachMarketFields(observations, { shares, closes }) {
-  if (!closes || !Array.isArray(closes) || !closes.length) return observations;
+  if (!closes || !Array.isArray(closes) || !closes.length) {
+    for (const item of observations) item.ddReason = "no-price";
+    return observations;
+  }
   for (const item of observations) {
     const asOf = item.filed;
-    if (!asOf) continue;
+    if (!asOf) { item.ddReason = "no-filed"; continue; }
     const base = closeAsOf(closes, asOf);
-    if (!base) continue;
+    if (!base) { item.ddReason = "no-price-at-filed"; continue; }
     const upTo = closes.filter(row => row.date <= asOf);
     const vol = annualizedVolPct(upTo);
     if (finite(vol) && vol > 0) item.equityVolPct = vol;
     if (finite(shares) && shares > 0 && base.close > 0) item.marketCapUsd = Math.round(shares * base.close);
-    if (item.marketCapUsd && finite(item.debtUsd) && finite(vol) && vol > 0) {
+    if (!item.marketCapUsd) {
+      item.ddReason = !finite(shares) || shares <= 0 ? "no-shares" : base.close <= 0 ? "no-price" : "no-market-cap";
+    } else if (!finite(item.debtUsd) || item.debtUsd <= 0) {
+      item.ddReason = "no-debt";
+    } else if (!finite(vol) || vol <= 0) {
+      item.ddReason = "insufficient-vol-window";
+    } else {
       const dd = distanceToDefault({ equityUsd: item.marketCapUsd, debtUsd: item.debtUsd, equityVolPct: vol });
       if (dd) {
         item.dd = dd.dd;
         item.merton = { version: dd.modelVersion, assetVolPct: dd.assetVolPct, mertonLeverage: dd.mertonLeverage, reason: dd.reason ?? null };
+        item.ddReason = null;
+      } else {
+        item.ddReason = "dd-unavailable";
       }
     }
     const label = forwardMarketLabels({ closes, asOfDate: asOf, horizonDays: 90 });
@@ -208,6 +220,17 @@ export async function buildResearchPanel({ secEdgar, priceFeed = null, tickers =
   for (const factor of PANEL_FACTORS) {
     featureCoverage[factor] = observations.filter(item => finite(item[factor])).length;
   }
+  const ddCoverageByPeriod = {};
+  const ddReasons = {};
+  for (const item of observations) {
+    const key = item.periodEnd ?? "unknown";
+    const bucket = ddCoverageByPeriod[key] ?? (ddCoverageByPeriod[key] = { observations: 0, ddUsable: 0, labeled: 0, ddLabeled: 0 });
+    bucket.observations += 1;
+    if (finite(item.dd)) bucket.ddUsable += 1;
+    if (finite(item.labelForwardReturnPct)) bucket.labeled += 1;
+    if (finite(item.dd) && finite(item.labelForwardReturnPct)) bucket.ddLabeled += 1;
+    if (!finite(item.dd)) ddReasons[item.ddReason || "unknown"] = (ddReasons[item.ddReason || "unknown"] ?? 0) + 1;
+  }
   const labeled = observations.filter(item => finite(item.labelForwardReturnPct));
   return {
     version: RESEARCH_PANEL_VERSION,
@@ -225,6 +248,8 @@ export async function buildResearchPanel({ secEdgar, priceFeed = null, tickers =
       quarters: [...new Set(observations.map(item => item.periodEnd))].length,
       featureCoverage,
       ddCoverage: observations.filter(item => finite(item.dd)).length,
+      ddCoverageByPeriod,
+      ddReasons,
       labeledObservations: labeled.length
     }
   };
@@ -654,7 +679,19 @@ export function createResearchService({ secEdgar, priceFeed = null, explicitLabe
       : eventLabels && Object.keys(eventLabels).length ? "credit-events-file"
       : null;
     const report = computeFactorReport(entry.panel, { ...(effective ? { labels: effective } : {}), ...(source ? { labelsSource: source } : {}) });
-    return { ok: true, panelId, ...report };
+    // 事件标签通常稀疏（少数事件期才有 0/1 方差）；额外给一个明确标注的代理标签伴随报告，
+    // 让 DD 基准/Δ|IC| 在代理标签下仍可计算。主报告标签口径不变。
+    const proxyReport = source === "credit-events-file" ? computeFactorReport(entry.panel, {}) : null;
+    const proxyCompanion = proxyReport?.labelStatus === "proxy-market"
+      ? {
+        labelStatus: proxyReport.labelStatus,
+        labels: proxyReport.labels,
+        benchmark: proxyReport.benchmark,
+        icSummary: proxyReport.icSummary,
+        multipleTesting: proxyReport.multipleTesting
+      }
+      : null;
+    return { ok: true, panelId, ...report, ...(proxyCompanion ? { proxyCompanion } : {}) };
   }
 
   function buildScoringModel({ panelId, holdoutPeriods } = {}) {

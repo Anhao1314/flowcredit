@@ -30,7 +30,7 @@ FlowCredit 是面向 **AI 算力经营者 / AI 原生业务** 的信用风险评
 | Agent 版本 | `0.4.3` |
 | API | `flowcredit.api/v1.1` |
 | 引擎 | `flowcredit.risk_result/v0.2.1`；intake `v0.3.1`；capital structure `v0.2.0` |
-| 测试 | **392 agent + 164 quant**（按 `test()` 声明计数；`npm test` + `npm run test:quant`） |
+| 测试 | **395 agent + 164 quant**（按 `test()` 声明计数；`npm test` + `npm run test:quant`） |
 | 最近 CI | `7b69858` 的 GitHub Actions run `46442981963` 成功；`573b543` run `45866082032` 成功 |
 | 工具 / 意图 | 22 个确定性工具；8 个确定性意图 + 8 个语义意图；52 例离线意图评测 52/52 |
 | 前端 | `/chat`，由 `agent/console/chat-build.js` 生成 `agent/console/chat.html`；Codex 式实时执行轨迹、三场景、裁决卡、追问 chips、流式 Markdown |
@@ -133,7 +133,7 @@ FlowCredit 是面向 **AI 算力经营者 / AI 原生业务** 的信用风险评
 ```bash
 cd <repo-root>/agent
 npm install
-npm test                 # 当前应为 392/392
+npm test                 # 当前应为 395/395
 npm run test:quant       # 当前应为 164/164
 npm run check            # syntax + typecheck + agent tests
 npm run check:quant      # quant 隔离检查
@@ -194,7 +194,7 @@ open http://127.0.0.1:8790/chat
 接手后先不要直接相信旧文档里的数字，按实际文件/运行结果核对：
 
 1. **知识图谱计数不一致**：`agent/knowledge/compute-graph.json` 实际 **47 节点 / 47 边 / 5 链**；`docs/agent-handoff.md:74,112`、`docs/compute-knowledge-graph.md:4` 和 commit `fd63540` 的 message 写 **56 节点 / 48 边**。未找到 56/48 对应的数据版本。对外暂用 47/47/5，除非能把缺失节点补回并重新校验。
-2. **测试数不一致**：当前 HEAD 实际 **392 agent + 164 quant = 556**；`573b543` 时是 **296 + 164 = 460**。`README.md:41,184` 还写 107/157——旧数字。以 `npm test` / `npm run test:quant` 输出为准。
+2. **测试数不一致**：当前 HEAD 实际 **395 agent + 164 quant = 559**；`573b543` 时是 **296 + 164 = 460**。`README.md:41,184` 还写 107/157——旧数字。以 `npm test` / `npm run test:quant` 输出为准。
 3. **港交所连接器只到“公告/下载/筛查”**：PDF 数字提取未接线（`docs/agent-intro.md:47`）。不要把它写成“港交所财务数据已打通”。
 4. **Finch 线上版本滞后**：README 写 live deployment `external-alpha-v0.1.1`，仓库 release `external-alpha-v0.2.3`；最新代码未部署。Finch 公开 agent card 的文案仍是 “on-chain business”，与当前“AI compute”定位不完全一致。
 5. **“Finch 调用量 Top 5”没有仓库/公开页面证据**：公开 agent card 没有 ranking/usage 字段，Finch 首页没有单 Agent 调用量；这个说法只在对话里出现过。不要在代码、文档或对外材料里新增类似 claim。
@@ -221,7 +221,7 @@ open http://127.0.0.1:8790/chat
 
 **P0（先做，避免对外口径继续漂移）**
 1. 统一知识图谱计数：要么把 `compute-graph.json` 补到 56/48 并过加载器校验，要么把文档/commit 口径改成 47/47/5。二选一，需用户确认。
-2. 统一测试数：更新 `README.md`、`docs/agent-intro.md` 到当前 392+164（或说明“截至某 commit”）。
+2. 统一测试数：更新 `README.md`、`docs/agent-intro.md` 到当前 395+164（或说明“截至某 commit”）。
 3. 明确部署目标：Render 升级到 v0.2.3，还是继续等 ZCode Sites 配额；不要同时维护两套“线上”叙事。
 4. 修正 Finch Listing/agent card 的定位文案（on-chain → AI compute），如果用户要更新线上 listing。
 
@@ -256,7 +256,7 @@ open http://127.0.0.1:8790/chat
 
 1. 读：本文件 → `README.md` → `docs/agent-intro.md` → `docs/model-card.md` → `docs/public-api-v1.md`。
 2. 查：`git status --short --branch`、`git log --oneline -6`，确认与 `origin/main` 同步。
-3. 跑：`cd agent && npm test` + `npm run test:quant`，确认 392 + 164 全绿；记录实际数字。
+3. 跑：`cd agent && npm test` + `npm run test:quant`，确认 395 + 164 全绿；记录实际数字。
 4. 起服务：source `.env`（不要打印）→ `FC_PORT=8790 node src/server.js`；`/health` 的 harness 为 true；打开 `/chat` 发一条完整评估。
 5. 读目标文件的「不做什么」段；涉及引擎/规则/标签/意图的改动，先出计划等用户确认。
 6. 任何提交/推送前：问用户。
