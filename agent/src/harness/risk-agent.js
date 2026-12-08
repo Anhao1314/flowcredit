@@ -74,6 +74,32 @@ function toolWork(name) {
   return TOOL_WORK_WEIGHTS[name] ?? 1;
 }
 
+
+/** Numbers the model may legitimately use: user prompt or a tool payload. */
+function numericTokens(value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value ?? "");
+  return (text.match(/-?\d[\d,]*(?:\.\d+)?/g) || []).map(token => token.replace(/,/g, ""));
+}
+
+function scaledVariants(token) {
+  const value = Number(token);
+  if (!Number.isFinite(value)) return [token];
+  const variants = [token];
+  for (const scale of [1e4, 1e6, 1e8, 1e9]) {
+    const scaled = value / scale;
+    if (Number.isFinite(scaled)) variants.push(String(Math.round(scaled * 1000) / 1000));
+  }
+  return variants;
+}
+
+function unsupportedNumbers(answer, prompt, toolCalls) {
+  const known = new Set();
+  for (const token of [...numericTokens(prompt), ...numericTokens((toolCalls || []).map(call => call.result))]) {
+    for (const variant of scaledVariants(token)) known.add(variant);
+  }
+  return [...new Set(numericTokens(answer))].filter(token => !known.has(token));
+}
+
 function requestsAssessment(intent, prompt) {
   return ["facts", "csv", "evidence-pack"].includes(intent) ||
     (intent === "unclear" && /评估|评级|信用风险|交易对手风险|还缺什么证据|assess|credit risk|risk rating/i.test(prompt));
@@ -90,7 +116,7 @@ function toolHasEvidence(call) {
   const substantive = (typeof result.answer === "string" && result.answer.trim())
     || result.authoritative
     || (Array.isArray(result.evidence) && result.evidence.length > 0)
-    || (Array.isArray(result.facts) && result.facts.length > 0)
+    || (Array.isArray(result.facts) && result.facts.some(fact => fact && fact.value !== null && fact.value !== undefined))
     || (Array.isArray(result.events) && result.events.length > 0)
     || (Array.isArray(result.announcements) && result.announcements.length > 0)
     || (typeof result.status === "string" && ["assessed", "insufficient-evidence", "needs-evidence", "partial-analysis"].includes(result.status))
@@ -453,6 +479,14 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         ? { intent: intentInfo.intent, intentSource: intentInfo.confidence === "semantic" ? "semantic" : "deterministic" }
         : { intent: intentFromTools(result.toolCalls ?? []), intentSource: "derived" };
       const enriched = { ...result, ...finalIntent };
+      // Do not let a tool call vouch for numbers that neither the user nor the tool supplied.
+      if (enriched.authority === "tool-backed-explanation" && enriched.answer) {
+        const unsupported = unsupportedNumbers(enriched.answer, prompt, enriched.toolCalls);
+        if (unsupported.length) {
+          enriched.authority = "model-explanation-only";
+          enriched.claimWarnings = unsupported.slice(0, 8).map(token => `unverified number: ${token}`);
+        }
+      }
       if (enriched.ok && enriched.harnessStatus === "ok" && enriched.answer) sessionAppend(sessionId, prompt, enriched.answer);
       const finishedAt = auditLogger.nowMs();
       auditLogger.write({
@@ -647,6 +681,14 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         ? { intent: intentInfo.intent, intentSource: intentInfo.confidence === "semantic" ? "semantic" : "deterministic" }
         : { intent: intentFromTools(result.toolCalls ?? []), intentSource: "derived" };
       const enriched = { ...result, ...finalIntent };
+      // Do not let a tool call vouch for numbers that neither the user nor the tool supplied.
+      if (enriched.authority === "tool-backed-explanation" && enriched.answer) {
+        const unsupported = unsupportedNumbers(enriched.answer, prompt, enriched.toolCalls);
+        if (unsupported.length) {
+          enriched.authority = "model-explanation-only";
+          enriched.claimWarnings = unsupported.slice(0, 8).map(token => `unverified number: ${token}`);
+        }
+      }
       if (enriched.ok && enriched.harnessStatus === "ok" && enriched.answer) sessionAppend(sessionId, prompt, enriched.answer);
       const finishedAt = auditLogger.nowMs();
       auditLogger.write({

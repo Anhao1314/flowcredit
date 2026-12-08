@@ -229,3 +229,15 @@ test("pre-flight budgets reject an oversized request before any tool runs", asyn
   assert.equal(executed, 0, "an over-budget batch must not run any tool");
   assert.ok(MAX_INTERNAL_WORK_RISK > 0);
 });
+
+test("a tool call cannot vouch for numbers the tool never returned", async () => {
+  const { createRiskAssistant } = await import("../src/harness/risk-agent.js");
+  const call = { id: "c1", function: { name: "lookup_public_company", arguments: "{}" } };
+  let turn = 0;
+  const client = { configured: () => true, model: "scripted", async chat() { return turn++ === 0 ? { message: { tool_calls: [call] } } : { message: { content: "收入 100 亿美元，利润 20 亿美元。" } }; }, async chatStream() { throw new Error("not used"); } };
+  const registry = { schemas: [], get: () => ({ name: "lookup_public_company", execute: async () => ({ ok: true, facts: [{ field: "revenueUsd", value: 1_000_000_000, unit: "USD" }], company: { name: "CoreWeave" } }) }) };
+  const assistant = createRiskAssistant({ client, registry, audit: { nowMs: () => 1, write() {} }, deterministicChat: async () => ({ status: 200, body: { answer: "fallback" } }) });
+  const result = await assistant.askRisk({ prompt: "CoreWeave 2026Q3 的收入和利润是多少？", modelConsent: true });
+  assert.equal(result.authority, "model-explanation-only", "unsupported numbers must not keep tool-backed authority");
+  assert.ok(result.claimWarnings?.length, "unsupported numbers are disclosed");
+});
