@@ -60,7 +60,7 @@ test("missing labels or empty summaries produce no fabricated IC", () => {
   assert.equal(diagnostics.benchmark, null);
   assert.equal(diagnostics.adjustedSignificant.length, 0);
   const text = renderFactorDiagnostics(diagnostics);
-  assert.match(text, /DD 基准：不可用/);
+  assert.match(text, /DD 基准：不可用（面板没有足够的市值\/波动观测/);
   assert.match(text, /没有可报告的因子/);
   assert.match(text, /校正后显著：无/);
 });

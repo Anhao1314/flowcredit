@@ -89,7 +89,7 @@ export function renderFactorDiagnostics(diagnostics, { maxRows = 6 } = {}) {
   if (benchmark && finite(benchmark.meanIc)) {
     lines.push(`- DD 基准：meanIC ${benchmark.meanIc}（${benchmark.periods} 期）`);
   } else {
-    lines.push("- DD 基准：不可用（价格/波动窗口不足）");
+    lines.push("- DD 基准：不可用（面板没有足够的市值/波动观测；Δ|IC| vs DD 因此不报告）");
   }
   const rows = diagnostics.rows.slice(0, maxRows);
   if (rows.length) {

@@ -97,7 +97,15 @@ export async function runQuantResearch(input = {}, { tools } = {}) {
   } else {
     lines.push("", `**校准表**：未完成（${calibration?.message || calibration?.code || "unknown"}）。`);
   }
-  lines.push("", "边界：标签为市场代理时不是信用事件；小样本回放/校准不是预测有效性证明；评分草案不接入引擎，采纳需人工评审 + 版本升级。");
+  const labelSource = factor?.labels?.source || diagnostics?.labels?.source || null;
+  const labelBoundary = labelSource === "credit-events-file"
+    ? "标签为显式信用事件库（有出处、人工核实），不是市场代理"
+    : diagnostics?.labelStatus === "proxy-market"
+      ? "标签为市场代理（前瞻 90 天市场跌幅），不是信用事件"
+      : diagnostics?.labelStatus === "available"
+        ? "标签为显式标签文件，不是市场代理，也不是自动核实的信用事件"
+        : "无可用标签：IC/回放/校准不构成证据";
+  lines.push("", `边界：${labelBoundary}；小样本回放/校准不是预测有效性证明；评分草案不接入引擎，采纳需人工评审 + 版本升级。`);
   return {
     ok: true,
     workflow: QUANT_RESEARCH_ID,
