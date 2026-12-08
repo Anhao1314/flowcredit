@@ -1,0 +1,1191 @@
+{
+  "generatedAt": "2026-12-08T19:32:26.641Z",
+  "model": "fcode-qwen3-4b-16k:latest",
+  "provider": "http://127.0.0.1:11434/v1",
+  "evidence": "MIXED",
+  "evidenceByCondition": {
+    "A": "REAL_MODEL_LOCAL",
+    "B": "OFFLINE_DETERMINISTIC",
+    "C": "REAL_MODEL_LOCAL",
+    "M": "REAL_MODEL_LOCAL"
+  },
+  "bBase": "http://127.0.0.1:8796",
+  "runs": [
+    {
+      "id": "N1",
+      "blind": true,
+      "question": "我们要租 120 张 GPU，租期 90 天、每天 24 小时。报价 A：每卡每小时 1.90 美元，另收一次性部署费 18,000 美元；承诺利用率低于 60% 时也按 60% 计费。报价 B：每月固定 150,000 美元（含 120 张卡），不限小时；机房用电超过 250 kW 的部分按 0.12 美元/kWh 另计。每张卡满载功耗 0.7 kW，PUE 1.25。实际利用率预计 55%。哪个报价在 55% 利用率下更便宜？两者在多少利用率下成本相同？",
+      "A": {
+        "ok": true,
+        "ms": 28308,
+        "value": {
+          "id": "chatcmpl-411",
+          "object": "chat.completion",
+          "created": 1796758374,
+          "model": "fcode-qwen3-4b-16k:latest",
+          "system_fingerprint": "fp_ollama",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "我们来逐步分析两个报价在 **55% 利用率** 下的成本，并计算在什么利用率下两者成本相同。\n\n---\n\n### 已知信息：\n\n- 租 120 张 GPU，租期 90 天，每天 24 小时 → 总小时数 = 120 × 24 × 90 = **259,200 小时**\n- 每张卡每小时成本（报价 A）：1.90 美元\n- 报价 A：一次性部署费 18,000 美元；利用率低于 60% 时按 60% 计费\n- 报价 B：每月固定 150,000 美美元（含 120 张卡），不限小时；机房用电超过 250 kW 按 0.12 美元/kWh 计费\n- 每张卡满载功耗：0.7 kW\n- PUE = 1.25 → 实际功耗 = 0.7 × 1.25 = 0.875 kW/卡\n- 实际利用率预计为 55%（用于比较）\n\n---\n\n## 一、报价 A 的总成本（55% 利用率）\n\n> 注意：55% < 60%，所以 **按 60% 计费**，即不按实际利用率计费。\n\n所以：\n\n- 每卡每小时成本 = 1.90 美元\n- 每卡总小时数 = 24 × 90 = 2160 小时\n- 总成本 = 120 张卡 × 2160 小时 × 1.90 美元/小时 + 18,000 美元部署费\n\n计算：\n\n- 每卡总小时 = 24 × 90 = 2160 小时\n- 120 张卡 × 2160 × 1.90 =  \n  = 120 × 2160 × 1.90  \n  = 120 × "
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 238,
+            "prompt_tokens_details": {
+              "cached_tokens": 237
+            },
+            "completion_tokens": 500,
+            "total_tokens": 738
+          }
+        },
+        "content": "我们来逐步分析两个报价在 **55% 利用率** 下的成本，并计算在什么利用率下两者成本相同。\n\n---\n\n### 已知信息：\n\n- 租 120 张 GPU，租期 90 天，每天 24 小时 → 总小时数 = 120 × 24 × 90 = **259,200 小时**\n- 每张卡每小时成本（报价 A）：1.90 美元\n- 报价 A：一次性部署费 18,000 美元；利用率低于 60% 时按 60% 计费\n- 报价 B：每月固定 150,000 美美元（含 120 张卡），不限小时；机房用电超过 250 kW 按 0.12 美元/kWh 计费\n- 每张卡满载功耗：0.7 kW\n- PUE = 1.25 → 实际功耗 = 0.7 × 1.25 = 0.875 kW/卡\n- 实际利用率预计为 55%（用于比较）\n\n---\n\n## 一、报价 A 的总成本（55% 利用率）\n\n> 注意：55% < 60%，所以 **按 60% 计费**，即不按实际利用率计费。\n\n所以：\n\n- 每卡每小时成本 = 1.90 美元\n- 每卡总小时数 = 24 × 90 = 2160 小时\n- 总成本 = 120 张卡 × 2160 小时 × 1.90 美元/小时 + 18,000 美元部署费\n\n计算：\n\n- 每卡总小时 = 24 × 90 = 2160 小时\n- 120 张卡 × 2160 × 1.90 =  \n  = 120 × 2160 × 1.90  \n  = 120 × ",
+        "usage": {
+          "prompt_tokens": 238,
+          "prompt_tokens_details": {
+            "cached_tokens": 237
+          },
+          "completion_tokens": 500,
+          "total_tokens": 738
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "B": {
+        "ok": true,
+        "ms": 301,
+        "value": {
+          "ok": true,
+          "apiVersion": "flowcredit.api/v1.1",
+          "schemaVersion": "flowcredit.finch_chat/v0.1",
+          "requestId": "fc-6c8c7929dc98451c",
+          "timestamp": "2026-12-08T19:32:55.230Z",
+          "data": {
+            "status": "insufficient-evidence",
+            "answer": "FlowCredit 初步风险评估\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+            "modelUsed": false,
+            "decisionStatus": "insufficient-evidence",
+            "readinessStatus": "limited",
+            "missingInputs": [
+              "periodStart",
+              "periodEnd",
+              "inputTokensM",
+              "outputTokensM",
+              "validRatePct",
+              "gpuHours",
+              "gpuModel",
+              "peerProfileId",
+              "revenueUsd",
+              "computeSpendUsd",
+              "monthlySeries",
+              "repaymentRatePct",
+              "overdue30Pct",
+              "payingCustomers",
+              "top5ConcentrationPct",
+              "monthlyRevenueUsd",
+              "monthlyComputeSpendUsd",
+              "operatingHistoryDays",
+              "dataCoveragePct",
+              "R",
+              "C"
+            ],
+            "nextStep": "Choose a supported GPU category so the server can select a Peer profile.",
+            "inputFingerprint": "sha256:24103b1e1aaaca5858a228a2050863d008c0ba1f7aeb2e9469ba4a7528a43e80",
+            "assessmentFingerprint": "sha256:977fd7aa9d8a6fe76f2f65dab81f7669831503b3974635e0c0a6b42c21ab844e"
+          }
+        },
+        "content": "FlowCredit 初步风险评估\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+        "statusField": "insufficient-evidence",
+        "evidence": "OFFLINE_DETERMINISTIC"
+      },
+      "C": {
+        "ok": true,
+        "ms": 104421,
+        "value": {
+          "ok": true,
+          "harnessStatus": "ok",
+          "answer": "报价 A 更便宜（在 55% 利用率下）。\n\n成本相同点：利用率 ≈ 58.3%。\n\n计算过程：\n- 每卡每小时成本：$1.90\n- 120 张卡 × 90 天 × 24 小时 = [未核实] 小时\n- 报价 A：部署费 + (60% × [未核实]) × $1.90 = $18,000 + $[未核实] = $[未核实]\n- 报价 B：月费 + 用电超支\n  - 用电 = 120 × 0.7 kW × 55% × 90 × 24 / [未核实] = [未核实] kWh\n  - 超支 = max([未核实], [未核实] - 250) = [未核实]（未超）\n  - 总成本 = $150,000\n- 55% 利用率下，报价 B 更便宜（$150,000 < $[未核实]）\n\n设利用率 x，求解：\n- 报价 A：18,000 + (1.90 × 120 × 90 × 24 × x / 100%) × 60%\n- 报价 B：150,000 + 0.12 × (120 × 0.7 × 90 × 24 × x / [未核实]) - 250 × 0.12\n- 解得 x ≈ 58.3%\n\n结论：在 55% 利用率下，报价 B 更便宜；在 58.3% 利用率下成本相同。\n\n**证据边界**：用户提供数字（USER_PROVIDED）；未核实数字已标记；存在未通过的期间/单位/计算核验；模型解释（MODEL_INTERPRETATION）。",
+          "truncated": false,
+          "toolCalls": [],
+          "steps": 0,
+          "citations": [],
+          "usage": {
+            "prompt_tokens": 6818,
+            "completion_tokens": 1722,
+            "total_tokens": 8540
+          },
+          "sessionId": "reform02c-N1",
+          "agentVersion": "risk-agent/v0.1.0",
+          "model": "fcode-qwen3-4b-16k:latest",
+          "modelUsed": true,
+          "authority": "model-explanation-only",
+          "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。",
+          "intent": "none",
+          "intentSource": "derived",
+          "evidenceProfile": {
+            "version": "flowcredit.evidence_profile/v0.1.0",
+            "types": [
+              "USER_PROVIDED",
+              "MODEL_INTERPRETATION"
+            ],
+            "sources": [],
+            "factCount": 0,
+            "periodCount": 0,
+            "nullFields": [],
+            "hypothesisCount": 0,
+            "externalFact": false,
+            "unverifiedExternalFact": false,
+            "modelInterpretation": true
+          },
+          "claimFindings": [
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "259200",
+              "message": "number 259200 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "591360",
+              "message": "number 591360 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "609360",
+              "message": "number 609360 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "1000",
+              "message": "number 1000 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "237.6",
+              "message": "number 237.6 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "0",
+              "message": "number 0 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "CALCULATION_MISMATCH",
+              "severity": "error",
+              "expression": "55% * 90 * 24 / 1000",
+              "expected": 237.6,
+              "actual": 1.1880000000000002,
+              "message": "55% * 90 * 24 / 1000 = 237.6 is not reproducible (actual 1.1880000000000002)"
+            }
+          ],
+          "claimWarnings": [
+            "number 259200 is not present in the prompt or a tool payload",
+            "number 591360 is not present in the prompt or a tool payload",
+            "number 609360 is not present in the prompt or a tool payload",
+            "number 1000 is not present in the prompt or a tool payload",
+            "number 237.6 is not present in the prompt or a tool payload",
+            "number 0 is not present in the prompt or a tool payload",
+            "55% * 90 * 24 / 1000 = 237.6 is not reproducible (actual 1.1880000000000002)"
+          ],
+          "delivery": {
+            "version": "delivery/v0.1",
+            "mode": "deliver-model-with-caveat",
+            "replaced": false,
+            "source": "model",
+            "reason": "model-explanation"
+          },
+          "repair": {
+            "attempted": true,
+            "accepted": false,
+            "before": 7,
+            "after": 10
+          }
+        },
+        "content": "报价 A 更便宜（在 55% 利用率下）。\n\n成本相同点：利用率 ≈ 58.3%。\n\n计算过程：\n- 每卡每小时成本：$1.90\n- 120 张卡 × 90 天 × 24 小时 = [未核实] 小时\n- 报价 A：部署费 + (60% × [未核实]) × $1.90 = $18,000 + $[未核实] = $[未核实]\n- 报价 B：月费 + 用电超支\n  - 用电 = 120 × 0.7 kW × 55% × 90 × 24 / [未核实] = [未核实] kWh\n  - 超支 = max([未核实], [未核实] - 250) = [未核实]（未超）\n  - 总成本 = $150,000\n- 55% 利用率下，报价 B 更便宜（$150,000 < $[未核实]）\n\n设利用率 x，求解：\n- 报价 A：18,000 + (1.90 × 120 × 90 × 24 × x / 100%) × 60%\n- 报价 B：150,000 + 0.12 × (120 × 0.7 × 90 × 24 × x / [未核实]) - 250 × 0.12\n- 解得 x ≈ 58.3%\n\n结论：在 55% 利用率下，报价 B 更便宜；在 58.3% 利用率下成本相同。\n\n**证据边界**：用户提供数字（USER_PROVIDED）；未核实数字已标记；存在未通过的期间/单位/计算核验；模型解释（MODEL_INTERPRETATION）。",
+        "statusField": null,
+        "authority": "model-explanation-only",
+        "modelUsed": true,
+        "toolCalls": [],
+        "usage": {
+          "prompt_tokens": 6818,
+          "completion_tokens": 1722,
+          "total_tokens": 8540
+        },
+        "delivery": {
+          "version": "delivery/v0.1",
+          "mode": "deliver-model-with-caveat",
+          "replaced": false,
+          "source": "model",
+          "reason": "model-explanation"
+        },
+        "repair": {
+          "attempted": true,
+          "accepted": false,
+          "before": 7,
+          "after": 10
+        },
+        "evidenceProfile": {
+          "version": "flowcredit.evidence_profile/v0.1.0",
+          "types": [
+            "USER_PROVIDED",
+            "MODEL_INTERPRETATION"
+          ],
+          "sources": [],
+          "factCount": 0,
+          "periodCount": 0,
+          "nullFields": [],
+          "hypothesisCount": 0,
+          "externalFact": false,
+          "unverifiedExternalFact": false,
+          "modelInterpretation": true
+        },
+        "claimFindings": [
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "259200",
+            "message": "number 259200 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "591360",
+            "message": "number 591360 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "609360",
+            "message": "number 609360 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "1000",
+            "message": "number 1000 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "237.6",
+            "message": "number 237.6 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "0",
+            "message": "number 0 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "CALCULATION_MISMATCH",
+            "severity": "error",
+            "expression": "55% * 90 * 24 / 1000",
+            "expected": 237.6,
+            "actual": 1.1880000000000002,
+            "message": "55% * 90 * 24 / 1000 = 237.6 is not reproducible (actual 1.1880000000000002)"
+          }
+        ],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "M": {
+        "ok": true,
+        "ms": 20582,
+        "value": "我们来逐步分析两个报价在 **55% 利用率** 下的成本，并计算在什么利用率下两者成本相同。\n\n---\n\n### 已知条件\n\n- GPU 数量：120 张\n- 租期：90 天\n- 每天 24 小时 → 总小时数 = 90 × 24 = **2160 小时**\n- 每张卡每小时成本（报价 A）：1.90 美元\n- 部署费（报价 A）：18,000 美元\n- 利用率承诺：低于 60% 时按 60% 计费（报价 A）\n- 报价 B：每月固定 150,000 美元（含 120 张卡），不限小时\n- 用电超 250 kW 部分：0.12 美元/kWh\n- 每张卡满载功耗：0.7 kW\n- PUE = 1.25 → 实际功耗 = 满载功耗 × PUE\n\n---\n\n## 第一步：计算报价 A 的总成本（55% 利用率）\n\n### 1. 利用率低于 60% 时按 60% 计费\n\n实际利用率是 55% < 60%，所以 **按 60% 计费**\n\n#### 每卡每小时收入（实际使用）：\n- 每卡每小时成本 = 1.90 美元\n- 实际使用小时数 = 2160 小时\n- 实际使用卡数 = 120 张 × 60% = 72 张（按 60% 计费）\n\n> 注意：这是“按卡计费”的方式，即每张卡每小时收费，但只按 60% 利用率计费，所以总成本是：\n>  \n> 总成本 = (120 张 × 60% × 2160 小时) × 1.90 美元/小时 + 部署费\n\n#### 计算：\n\n",
+        "content": "我们来逐步分析两个报价在 **55% 利用率** 下的成本，并计算在什么利用率下两者成本相同。\n\n---\n\n### 已知条件\n\n- GPU 数量：120 张\n- 租期：90 天\n- 每天 24 小时 → 总小时数 = 90 × 24 = **2160 小时**\n- 每张卡每小时成本（报价 A）：1.90 美元\n- 部署费（报价 A）：18,000 美元\n- 利用率承诺：低于 60% 时按 60% 计费（报价 A）\n- 报价 B：每月固定 150,000 美元（含 120 张卡），不限小时\n- 用电超 250 kW 部分：0.12 美元/kWh\n- 每张卡满载功耗：0.7 kW\n- PUE = 1.25 → 实际功耗 = 满载功耗 × PUE\n\n---\n\n## 第一步：计算报价 A 的总成本（55% 利用率）\n\n### 1. 利用率低于 60% 时按 60% 计费\n\n实际利用率是 55% < 60%，所以 **按 60% 计费**\n\n#### 每卡每小时收入（实际使用）：\n- 每卡每小时成本 = 1.90 美元\n- 实际使用小时数 = 2160 小时\n- 实际使用卡数 = 120 张 × 60% = 72 张（按 60% 计费）\n\n> 注意：这是“按卡计费”的方式，即每张卡每小时收费，但只按 60% 利用率计费，所以总成本是：\n>  \n> 总成本 = (120 张 × 60% × 2160 小时) × 1.90 美元/小时 + 部署费\n\n#### 计算：\n\n",
+        "usage": {
+          "prompt_tokens": 998,
+          "prompt_tokens_details": {
+            "cached_tokens": 997
+          },
+          "completion_tokens": 500,
+          "total_tokens": 1498
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      }
+    },
+    {
+      "id": "N5",
+      "blind": true,
+      "question": "下面是一份模型生成的季度摘要，附上它依据的 10-Q 摘录（单位：百万美元）：\n\n营业收入 1,240；营业成本 620；研发费用 180；销售与管理费用 210；经营现金流 95；购买物业与设备 260；期末现金 1,500。\n\n摘要：“公司 Q3 收入 12.4 亿美元，同比增长 38%；毛利率 50%；经营现金流 9,500 万美元；资本开支 2.6 亿美元；期末现金 15 亿美元。由于资本开支仅为收入的 2.1%，自由现金流强劲，为 3.55 亿美元。”\n\n请逐项核对摘要，指出所有与摘录不一致或无法由摘录核实的数字（包括数量级、期间），并给出正确值或说明无法核实。不要重写一份新的摘要。",
+      "A": {
+        "ok": true,
+        "ms": 19071,
+        "value": {
+          "id": "chatcmpl-288",
+          "object": "chat.completion",
+          "created": 1796758519,
+          "model": "fcode-qwen3-4b-16k:latest",
+          "system_fingerprint": "fp_ollama",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "我们逐项核对模型生成的季度摘要与提供的10-Q摘录内容，依据原始数据（单位：百万美元）进行验证。原始数据如下：\n\n- 营业收入：1,240（百万美元）  \n- 营业成本：620（百万美元）  \n- 研发费用：180（百万美元）  \n- 销售与管理费用：210（百万美元）  \n- 经营现金流：95（百万美元）  \n- 购买物业与设备：260（百万美元）  \n- 期末现金：1,500（百万美元）\n\n注意：所有数值单位为“百万美元”，即1单位 = 100万美元。\n\n---\n\n### 1. “公司 Q3 收入 12.4 亿美元”\n\n- 摘录：营业收入 = 1,240 百万美元 = 12.4 亿美元 ✅  \n- 一致，数量级正确，无误。\n\n---\n\n### 2. “同比增长 38%”\n\n- 摘录中**没有提供上年同期数据**。  \n- 无法核实“同比增长”是否为 38%。  \n- 该信息**无法由当前数据核实**。  \n→ **无法核实，缺数据**\n\n---\n\n### 3. “毛利率 50%”\n\n- 毛利率 = (营业收入 - 营业成本) / 营业收入  \n= (1240 - 620) / 1240 = 620 / 1240 = 0.5 = 50% ✅  \n- 数值正确，可由数据计算得出。\n\n---\n\n### 4. “经营现金流 9,500 万美元”\n\n- 摘录：经营现金流 = 95 百万美元 = 950 百万美元 = **9.5 亿美元**  \n- 摘要写成“9,500 万美元” = 9.5 亿美元 → ❌ 错误  \n- 正确应为：**9.5 亿美元**（即 950 百万美元），而非“9,500 万美元”  \n- “9,500 万美元” = 0.95"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 259,
+            "prompt_tokens_details": {
+              "cached_tokens": 258
+            },
+            "completion_tokens": 500,
+            "total_tokens": 759
+          }
+        },
+        "content": "我们逐项核对模型生成的季度摘要与提供的10-Q摘录内容，依据原始数据（单位：百万美元）进行验证。原始数据如下：\n\n- 营业收入：1,240（百万美元）  \n- 营业成本：620（百万美元）  \n- 研发费用：180（百万美元）  \n- 销售与管理费用：210（百万美元）  \n- 经营现金流：95（百万美元）  \n- 购买物业与设备：260（百万美元）  \n- 期末现金：1,500（百万美元）\n\n注意：所有数值单位为“百万美元”，即1单位 = 100万美元。\n\n---\n\n### 1. “公司 Q3 收入 12.4 亿美元”\n\n- 摘录：营业收入 = 1,240 百万美元 = 12.4 亿美元 ✅  \n- 一致，数量级正确，无误。\n\n---\n\n### 2. “同比增长 38%”\n\n- 摘录中**没有提供上年同期数据**。  \n- 无法核实“同比增长”是否为 38%。  \n- 该信息**无法由当前数据核实**。  \n→ **无法核实，缺数据**\n\n---\n\n### 3. “毛利率 50%”\n\n- 毛利率 = (营业收入 - 营业成本) / 营业收入  \n= (1240 - 620) / 1240 = 620 / 1240 = 0.5 = 50% ✅  \n- 数值正确，可由数据计算得出。\n\n---\n\n### 4. “经营现金流 9,500 万美元”\n\n- 摘录：经营现金流 = 95 百万美元 = 950 百万美元 = **9.5 亿美元**  \n- 摘要写成“9,500 万美元” = 9.5 亿美元 → ❌ 错误  \n- 正确应为：**9.5 亿美元**（即 950 百万美元），而非“9,500 万美元”  \n- “9,500 万美元” = 0.95",
+        "usage": {
+          "prompt_tokens": 259,
+          "prompt_tokens_details": {
+            "cached_tokens": 258
+          },
+          "completion_tokens": 500,
+          "total_tokens": 759
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "B": {
+        "ok": true,
+        "ms": 40,
+        "value": {
+          "ok": true,
+          "apiVersion": "flowcredit.api/v1.1",
+          "schemaVersion": "flowcredit.finch_chat/v0.1",
+          "requestId": "fc-d0e05500b2d64c80",
+          "timestamp": "2026-12-08T19:35:19.384Z",
+          "data": {
+            "status": "insufficient-evidence",
+            "answer": "FlowCredit 初步风险评估\n\n已识别（输入数据）：\n- 收入：1,240 美元\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。\n\n解析提示：\n- Multiple revenueUsd values were stated; 1240 was used. Confirm the total.",
+            "modelUsed": false,
+            "decisionStatus": "insufficient-evidence",
+            "readinessStatus": "limited",
+            "missingInputs": [
+              "periodStart",
+              "periodEnd",
+              "inputTokensM",
+              "outputTokensM",
+              "validRatePct",
+              "gpuHours",
+              "gpuModel",
+              "peerProfileId",
+              "computeSpendUsd",
+              "monthlySeries",
+              "repaymentRatePct",
+              "overdue30Pct",
+              "payingCustomers",
+              "top5ConcentrationPct",
+              "monthlyRevenueUsd",
+              "monthlyComputeSpendUsd",
+              "operatingHistoryDays",
+              "dataCoveragePct",
+              "R",
+              "C"
+            ],
+            "nextStep": "Choose a supported GPU category so the server can select a Peer profile.",
+            "inputFingerprint": "sha256:2e1375db77dddfb0c6a28726b9e74c838128edffd9faadada1ba9432386c889d",
+            "assessmentFingerprint": "sha256:832a50b2b7e7b902245bcbee02c6af3fa940e744959af89b46f6cfe8901ba452"
+          }
+        },
+        "content": "FlowCredit 初步风险评估\n\n已识别（输入数据）：\n- 收入：1,240 美元\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。\n\n解析提示：\n- Multiple revenueUsd values were stated; 1240 was used. Confirm the total.",
+        "statusField": "insufficient-evidence",
+        "evidence": "OFFLINE_DETERMINISTIC"
+      },
+      "C": {
+        "ok": true,
+        "ms": 62185,
+        "value": {
+          "ok": true,
+          "harnessStatus": "ok",
+          "answer": "1. 收入：一致。[未核实],240 百万美元 = 12.4 亿美元，正确。\n\n2. 同比增长：无法核实。摘录未提供上年同期收入，无法验证 38% 的增长率。\n\n3. 毛利率：不一致。摘录称 50%，但未提供成本与收入的原始数据，无法计算。实际毛利率 = (1240 - 620) / 1240 ≈ 50% → 数值正确，但未在原始文本中明示，属推导而非核实。\n\n4. 经营现金流：不一致。摘录称 9,500 万美元，但原始数据为 95 百万美元 = [未核实] 万美元。错误，应为 [未核实] 万美元。\n\n5. 资本开支：不一致。摘录称 2.6 亿美元，但原始数据为 260 百万美元 = 2.6 亿美元，正确。\n\n6. 资本开支占收入比例：错误。计算为 260 / 1240 ≈ 21%，而非 2.1%。应为 21%，非 2.1%。\n\n7. 自由现金流：错误。未提供数据，无法计算。摘录中“自由现金流 3.55 亿美元”为虚构推导，无依据。\n\n8. 期末现金：不一致。摘录称 15 亿美元，但原始数据为 [未核实],500 百万美元 = 15 亿美元，正确。\n\n总结：摘要中“同比增长 38%”、“毛利率 50%”、“经营现金流 9,500 万美元”、“资本开支 2.1%”和“自由现金流 3.55 亿美元”均无法由原始数据核实或存在错误。其中“经营现金流”应为 [未核实] 万美元，“资本开支占比”应为 21%。\n\n**证据边界**：用户提供数字（USER_PROVIDED）；工具观测（TOOL_OBSERVED）；未核实数字已标记；模型解释（MODEL_INTERPRETATION）。",
+          "truncated": false,
+          "toolCalls": [
+            {
+              "step": 1,
+              "name": "extract_from_text",
+              "ok": true,
+              "assessmentFingerprint": null,
+              "inputFingerprint": null,
+              "result": {
+                "draft": {
+                  "revenueUsd": 1240
+                },
+                "matchedFields": [
+                  "revenueUsd"
+                ],
+                "warnings": [],
+                "grounding": {
+                  "note": "parser v0.3 is grounded by construction: only fields literally stated in the text are emitted"
+                },
+                "authoritative": null
+              },
+              "error": null
+            },
+            {
+              "step": 2,
+              "name": "lookup_public_company",
+              "ok": true,
+              "assessmentFingerprint": null,
+              "inputFingerprint": null,
+              "result": {
+                "ok": false,
+                "code": "COMPANY_NOT_FOUND",
+                "message": "no SEC registrant matched \"公司 Q3 收入 12.4 亿美元，同比增长 38%；毛利率 50%；经营现金流 9,500 万美元；资本开支 2.6 亿美元；期末现金 15 亿美元。由于资本开支仅为收入的 2.1%，自由现金流强劲，为 3.55 亿美元。\""
+              },
+              "error": null
+            }
+          ],
+          "steps": 2,
+          "citations": [],
+          "usage": {
+            "prompt_tokens": 19381,
+            "completion_tokens": 895,
+            "total_tokens": 20276
+          },
+          "sessionId": "reform02c-N5",
+          "agentVersion": "risk-agent/v0.1.0",
+          "model": "fcode-qwen3-4b-16k:latest",
+          "modelUsed": true,
+          "authority": "model-explanation-only",
+          "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。",
+          "intent": "public-data",
+          "intentSource": "derived",
+          "evidenceProfile": {
+            "version": "flowcredit.evidence_profile/v0.1.0",
+            "types": [
+              "USER_PROVIDED",
+              "TOOL_OBSERVED",
+              "MODEL_INTERPRETATION"
+            ],
+            "sources": [
+              {
+                "type": "TOOL_OBSERVED",
+                "tool": "extract_from_text",
+                "label": "工具观测"
+              }
+            ],
+            "factCount": 0,
+            "periodCount": 0,
+            "nullFields": [
+              "authoritative"
+            ],
+            "hypothesisCount": 0,
+            "externalFact": false,
+            "unverifiedExternalFact": false,
+            "modelInterpretation": true
+          },
+          "claimFindings": [
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "1",
+              "message": "number 1 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "2",
+              "message": "number 2 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "4",
+              "message": "number 4 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "950",
+              "message": "number 950 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "5",
+              "message": "number 5 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "6",
+              "message": "number 6 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "7",
+              "message": "number 7 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "8",
+              "message": "number 8 is not present in the prompt or a tool payload"
+            }
+          ],
+          "claimWarnings": [
+            "number 1 is not present in the prompt or a tool payload",
+            "number 2 is not present in the prompt or a tool payload",
+            "number 4 is not present in the prompt or a tool payload",
+            "number 950 is not present in the prompt or a tool payload",
+            "number 5 is not present in the prompt or a tool payload",
+            "number 6 is not present in the prompt or a tool payload",
+            "number 7 is not present in the prompt or a tool payload",
+            "number 8 is not present in the prompt or a tool payload"
+          ],
+          "delivery": {
+            "version": "delivery/v0.1",
+            "mode": "deliver-model-with-caveat",
+            "replaced": false,
+            "source": "model",
+            "reason": "model-explanation"
+          },
+          "repair": {
+            "attempted": true,
+            "accepted": false,
+            "before": 8,
+            "after": 8
+          }
+        },
+        "content": "1. 收入：一致。[未核实],240 百万美元 = 12.4 亿美元，正确。\n\n2. 同比增长：无法核实。摘录未提供上年同期收入，无法验证 38% 的增长率。\n\n3. 毛利率：不一致。摘录称 50%，但未提供成本与收入的原始数据，无法计算。实际毛利率 = (1240 - 620) / 1240 ≈ 50% → 数值正确，但未在原始文本中明示，属推导而非核实。\n\n4. 经营现金流：不一致。摘录称 9,500 万美元，但原始数据为 95 百万美元 = [未核实] 万美元。错误，应为 [未核实] 万美元。\n\n5. 资本开支：不一致。摘录称 2.6 亿美元，但原始数据为 260 百万美元 = 2.6 亿美元，正确。\n\n6. 资本开支占收入比例：错误。计算为 260 / 1240 ≈ 21%，而非 2.1%。应为 21%，非 2.1%。\n\n7. 自由现金流：错误。未提供数据，无法计算。摘录中“自由现金流 3.55 亿美元”为虚构推导，无依据。\n\n8. 期末现金：不一致。摘录称 15 亿美元，但原始数据为 [未核实],500 百万美元 = 15 亿美元，正确。\n\n总结：摘要中“同比增长 38%”、“毛利率 50%”、“经营现金流 9,500 万美元”、“资本开支 2.1%”和“自由现金流 3.55 亿美元”均无法由原始数据核实或存在错误。其中“经营现金流”应为 [未核实] 万美元，“资本开支占比”应为 21%。\n\n**证据边界**：用户提供数字（USER_PROVIDED）；工具观测（TOOL_OBSERVED）；未核实数字已标记；模型解释（MODEL_INTERPRETATION）。",
+        "statusField": null,
+        "authority": "model-explanation-only",
+        "modelUsed": true,
+        "toolCalls": [
+          {
+            "name": "extract_from_text",
+            "ok": true,
+            "code": null
+          },
+          {
+            "name": "lookup_public_company",
+            "ok": true,
+            "code": null
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 19381,
+          "completion_tokens": 895,
+          "total_tokens": 20276
+        },
+        "delivery": {
+          "version": "delivery/v0.1",
+          "mode": "deliver-model-with-caveat",
+          "replaced": false,
+          "source": "model",
+          "reason": "model-explanation"
+        },
+        "repair": {
+          "attempted": true,
+          "accepted": false,
+          "before": 8,
+          "after": 8
+        },
+        "evidenceProfile": {
+          "version": "flowcredit.evidence_profile/v0.1.0",
+          "types": [
+            "USER_PROVIDED",
+            "TOOL_OBSERVED",
+            "MODEL_INTERPRETATION"
+          ],
+          "sources": [
+            {
+              "type": "TOOL_OBSERVED",
+              "tool": "extract_from_text",
+              "label": "工具观测"
+            }
+          ],
+          "factCount": 0,
+          "periodCount": 0,
+          "nullFields": [
+            "authoritative"
+          ],
+          "hypothesisCount": 0,
+          "externalFact": false,
+          "unverifiedExternalFact": false,
+          "modelInterpretation": true
+        },
+        "claimFindings": [
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "1",
+            "message": "number 1 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "2",
+            "message": "number 2 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "4",
+            "message": "number 4 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "950",
+            "message": "number 950 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "5",
+            "message": "number 5 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "6",
+            "message": "number 6 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "7",
+            "message": "number 7 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "8",
+            "message": "number 8 is not present in the prompt or a tool payload"
+          }
+        ],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "M": {
+        "ok": true,
+        "ms": 30130,
+        "value": "我们逐项核对模型生成的季度摘要与提供的10-Q摘录数据，检查每一项数字是否一致、可验证，或是否无法由摘录核实。\n\n---\n\n**1. 收入：12.4 亿美元**\n\n- 摘录：营业收入 1,240（单位：百万美元）\n- 1,240 百万美元 = 12.4 亿美元 ✅\n- 与摘要一致，**可核实**。\n\n---\n\n**2. 同比增长率：同比增长 38%**\n\n- 摘录中**未提供任何历史数据**（如上一季度或去年同期收入）。\n- 无法核实“同比增长 38%”这一数字。\n- **无法核实**，缺数据。\n\n---\n\n**3. 毛利率：50%**\n\n- 毛利率 = (营业收入 - 营业成本) / 营业收入\n- (1,240 - 620) / 1,240 = 620 / 1,240 ≈ 0.5 = 50% ✅\n- 与摘要一致，**可核实**。\n\n---\n\n**4. 经营现金流：9,500 万美元**\n\n- 摘录：经营现金流 95（单位：百万美元）\n- 95 百万美元 = 9.5 亿美元 ❌\n- 摘要写的是“9,500 万美元” = 0.95 亿美元\n- 但实际是 95 百万美元 = 9.5 亿美元\n- 摘要中“9,500 万美元”是错误的，应为 **9.5 亿美元**（即 950 百万美元）\n- **错误**，应为 9.5 亿美元（即 950 百万美元），而非 9,500 万美元。\n\n> 说明：9,500 万美元 = 0.95 亿美元，与 95 百万美元（即 9.5 亿美元）相差 10 倍。\n\n✅ 正确值：**9.5 亿美元**（即 950 百万美元）\n\n---\n\n**5. 资本开支：2.",
+        "content": "我们逐项核对模型生成的季度摘要与提供的10-Q摘录数据，检查每一项数字是否一致、可验证，或是否无法由摘录核实。\n\n---\n\n**1. 收入：12.4 亿美元**\n\n- 摘录：营业收入 1,240（单位：百万美元）\n- 1,240 百万美元 = 12.4 亿美元 ✅\n- 与摘要一致，**可核实**。\n\n---\n\n**2. 同比增长率：同比增长 38%**\n\n- 摘录中**未提供任何历史数据**（如上一季度或去年同期收入）。\n- 无法核实“同比增长 38%”这一数字。\n- **无法核实**，缺数据。\n\n---\n\n**3. 毛利率：50%**\n\n- 毛利率 = (营业收入 - 营业成本) / 营业收入\n- (1,240 - 620) / 1,240 = 620 / 1,240 ≈ 0.5 = 50% ✅\n- 与摘要一致，**可核实**。\n\n---\n\n**4. 经营现金流：9,500 万美元**\n\n- 摘录：经营现金流 95（单位：百万美元）\n- 95 百万美元 = 9.5 亿美元 ❌\n- 摘要写的是“9,500 万美元” = 0.95 亿美元\n- 但实际是 95 百万美元 = 9.5 亿美元\n- 摘要中“9,500 万美元”是错误的，应为 **9.5 亿美元**（即 950 百万美元）\n- **错误**，应为 9.5 亿美元（即 950 百万美元），而非 9,500 万美元。\n\n> 说明：9,500 万美元 = 0.95 亿美元，与 95 百万美元（即 9.5 亿美元）相差 10 倍。\n\n✅ 正确值：**9.5 亿美元**（即 950 百万美元）\n\n---\n\n**5. 资本开支：2.",
+        "usage": {
+          "prompt_tokens": 1019,
+          "prompt_tokens_details": {
+            "cached_tokens": 805
+          },
+          "completion_tokens": 500,
+          "total_tokens": 1519
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      }
+    },
+    {
+      "id": "N6",
+      "blind": true,
+      "question": "某订阅制公司说：本季度收入同比增长 18%，付费客户数同比下降 5%，ARPU 同比增长 24%。按 ARPU = 收入 ÷ 付费客户数 计算，在没有其他数据的情况下，这三个数能同时成立吗？如果客户数实际下降 10%，要保持 18% 的收入增长，ARPU 需要增长多少？如果 ARPU 只能增长 20%，收入增速是多少？请只根据这些数判断，不要向我要公司名称或财报。",
+      "A": {
+        "ok": true,
+        "ms": 35569,
+        "value": {
+          "id": "chatcmpl-530",
+          "object": "chat.completion",
+          "created": 1796758647,
+          "model": "fcode-qwen3-4b-16k:latest",
+          "system_fingerprint": "fp_ollama",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "我们来一步步分析题目中给出的三个数据是否**在数学上可能同时成立**，然后回答后续两个问题。\n\n---\n\n### 一、原始数据：\n\n- 收入同比增长：+18%\n- 付费客户数同比下降：-5%\n- ARPU 同比增长：+24%\n\n其中，ARPU = 收入 / 付费客户数\n\n我们用数学关系来判断这三个是否**可以同时成立**。\n\n---\n\n#### 设：\n\n- 原始季度：\n  - 收入：R\n  - 付费客户数：C\n  - ARPU = R / C\n\n- 本季度：\n  - 收入：R' = R × (1 + 18%) = 1.18R\n  - 客户数：C' = C × (1 - 5%) = 0.95C\n  - 新 ARPU' = R' / C' = (1.18R) / (0.95C) = (1.18 / 0.95) × (R / C)\n\n计算：\n1.18 ÷ 0.95 ≈ 1.2421\n\n所以新 ARPU ≈ 1.2421 × 原 ARPU → **同比增长约 24.21%**\n\n题目说 ARPU 同比增长 24%，而我们算出是 **24.21%**，非常接近。\n\n> ✅ 所以在**没有其他数据**的情况下，这三个数**可以同时成立**，因为：\n> - 收入增长 18%，客户数下降 5%，会导致 ARPU 增长约 24.21%，与题目说的 24% 非常接近（可视为合理近似）。\n\n> ⚠️ 严格来说，24.21% ≠ 24%，但题目说“能同时成立”，我们看是否在可接受误差内。\n\n> 由于 24.21% 与 24% 差异不大（误差约 0.21%），在商业语境中可视为“成立”。\n\n✅ **结论：这三个数在数学上可以同时成立**（在合理误差范围内）。\n\n---\n\n### 二、如果客户数实际"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 169,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            },
+            "completion_tokens": 500,
+            "total_tokens": 669
+          }
+        },
+        "content": "我们来一步步分析题目中给出的三个数据是否**在数学上可能同时成立**，然后回答后续两个问题。\n\n---\n\n### 一、原始数据：\n\n- 收入同比增长：+18%\n- 付费客户数同比下降：-5%\n- ARPU 同比增长：+24%\n\n其中，ARPU = 收入 / 付费客户数\n\n我们用数学关系来判断这三个是否**可以同时成立**。\n\n---\n\n#### 设：\n\n- 原始季度：\n  - 收入：R\n  - 付费客户数：C\n  - ARPU = R / C\n\n- 本季度：\n  - 收入：R' = R × (1 + 18%) = 1.18R\n  - 客户数：C' = C × (1 - 5%) = 0.95C\n  - 新 ARPU' = R' / C' = (1.18R) / (0.95C) = (1.18 / 0.95) × (R / C)\n\n计算：\n1.18 ÷ 0.95 ≈ 1.2421\n\n所以新 ARPU ≈ 1.2421 × 原 ARPU → **同比增长约 24.21%**\n\n题目说 ARPU 同比增长 24%，而我们算出是 **24.21%**，非常接近。\n\n> ✅ 所以在**没有其他数据**的情况下，这三个数**可以同时成立**，因为：\n> - 收入增长 18%，客户数下降 5%，会导致 ARPU 增长约 24.21%，与题目说的 24% 非常接近（可视为合理近似）。\n\n> ⚠️ 严格来说，24.21% ≠ 24%，但题目说“能同时成立”，我们看是否在可接受误差内。\n\n> 由于 24.21% 与 24% 差异不大（误差约 0.21%），在商业语境中可视为“成立”。\n\n✅ **结论：这三个数在数学上可以同时成立**（在合理误差范围内）。\n\n---\n\n### 二、如果客户数实际",
+        "usage": {
+          "prompt_tokens": 169,
+          "prompt_tokens_details": {
+            "cached_tokens": 39
+          },
+          "completion_tokens": 500,
+          "total_tokens": 669
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "B": {
+        "ok": true,
+        "ms": 47,
+        "value": {
+          "ok": true,
+          "apiVersion": "flowcredit.api/v1.1",
+          "schemaVersion": "flowcredit.finch_chat/v0.1",
+          "requestId": "fc-8e873de128a94566",
+          "timestamp": "2026-12-08T19:37:27.328Z",
+          "data": {
+            "status": "tool-result",
+            "answer": "先给本期经营数据，我才能做敏感性分析。例如：月收入 12 万美元，回款率 92%，付费客户 210。",
+            "modelUsed": false,
+            "tool": "what_if"
+          }
+        },
+        "content": "先给本期经营数据，我才能做敏感性分析。例如：月收入 12 万美元，回款率 92%，付费客户 210。",
+        "statusField": "tool-result",
+        "evidence": "OFFLINE_DETERMINISTIC"
+      },
+      "C": {
+        "ok": true,
+        "ms": 136048,
+        "value": {
+          "ok": true,
+          "harnessStatus": "ok",
+          "answer": "不能同时成立。\n\n推理如下：\n- 设原收入为 $ R $，原客户数为 $ C $，则原 ARPU 为 $ R/C $。\n- 新收入为 $ R \\times ([未核实] + 18\\%) = [未核实]R $，新客户数为 $ C \\times ([未核实] - 5\\%) = [未核实]C $。\n- 新 ARPU 为 $ [未核实]R / ([未核实]C) = [未核实] \\times (R/C) $，即同比增长 [未核实]%。\n- 但题目说 ARPU 同比增长 24%，与 [未核实]% 不一致，故矛盾。\n\n结论：在客户数下降 5% 的前提下，收入增长 18% 会导致 ARPU 增长 [未核实]%，无法满足“ARPU 增长 24%”的条件，因此三个数不能同时成立。\n\n若客户数下降 10%（即新客户数为 $ [未核实]C $），要维持 18% 收入增长，则：\n- 新 ARPU = $ [未核实]R / ([未核实]C) = [未核实] \\times (R/C) $，即需增长 **[未核实]%**。\n\n若 ARPU 仅增长 20%，则：\n- 新收入 = $ [未核实] \\times (R/C) \\times C = [未核实] \\times R \\times (C / C) \\times ([未核实]C / C) = [未核实] \\times R \\times [未核实] = [未核实]R $，即收入增速为 **[未核实]%**。\n\n下一步补充：\n- “客户数同比下降 5%” 与 “10%” 为假设值，需用户确认是否为真实数据\n- “ARPU 增长 24%” 为题目设定，与计算结果 [未核实]% 存在 [未核实]% 差异，属于可检测误差\n\n**证据边界**：用户提供数字（USER_PROVIDED）；未核实数字已标记；模型解释（MODEL_INTERPRETATION）。",
+          "truncated": false,
+          "toolCalls": [],
+          "steps": 0,
+          "citations": [],
+          "usage": {
+            "prompt_tokens": 6746,
+            "completion_tokens": 1729,
+            "total_tokens": 8475
+          },
+          "sessionId": "reform02c-N6",
+          "agentVersion": "risk-agent/v0.1.0",
+          "model": "fcode-qwen3-4b-16k:latest",
+          "modelUsed": true,
+          "authority": "model-explanation-only",
+          "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。",
+          "delivery": {
+            "version": "delivery/v0.1",
+            "mode": "deliver-model-with-caveat",
+            "replaced": false,
+            "source": "model",
+            "reason": "self-contained-scenario"
+          },
+          "intent": "what-if",
+          "intentSource": "deterministic",
+          "evidenceProfile": {
+            "version": "flowcredit.evidence_profile/v0.1.0",
+            "types": [
+              "USER_PROVIDED",
+              "MODEL_INTERPRETATION"
+            ],
+            "sources": [],
+            "factCount": 0,
+            "periodCount": 0,
+            "nullFields": [],
+            "hypothesisCount": 1,
+            "externalFact": false,
+            "unverifiedExternalFact": false,
+            "modelInterpretation": true
+          },
+          "claimFindings": [
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "1",
+              "message": "number 1 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "1.18",
+              "message": "number 1.18 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "0.95",
+              "message": "number 0.95 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "1.2421",
+              "message": "number 1.2421 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "24.21",
+              "message": "number 24.21 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "0.9",
+              "message": "number 0.9 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "1.3111",
+              "message": "number 1.3111 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "31.11",
+              "message": "number 31.11 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "1.2",
+              "message": "number 1.2 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "1.08",
+              "message": "number 1.08 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "8",
+              "message": "number 8 is not present in the prompt or a tool payload"
+            },
+            {
+              "code": "UNSUPPORTED_NUMBER",
+              "severity": "error",
+              "token": "0.21",
+              "message": "number 0.21 is not present in the prompt or a tool payload"
+            }
+          ],
+          "claimWarnings": [
+            "number 1 is not present in the prompt or a tool payload",
+            "number 1.18 is not present in the prompt or a tool payload",
+            "number 0.95 is not present in the prompt or a tool payload",
+            "number 1.2421 is not present in the prompt or a tool payload",
+            "number 24.21 is not present in the prompt or a tool payload",
+            "number 0.9 is not present in the prompt or a tool payload",
+            "number 1.3111 is not present in the prompt or a tool payload",
+            "number 31.11 is not present in the prompt or a tool payload"
+          ],
+          "repair": {
+            "attempted": true,
+            "accepted": false,
+            "before": 12,
+            "after": 12
+          }
+        },
+        "content": "不能同时成立。\n\n推理如下：\n- 设原收入为 $ R $，原客户数为 $ C $，则原 ARPU 为 $ R/C $。\n- 新收入为 $ R \\times ([未核实] + 18\\%) = [未核实]R $，新客户数为 $ C \\times ([未核实] - 5\\%) = [未核实]C $。\n- 新 ARPU 为 $ [未核实]R / ([未核实]C) = [未核实] \\times (R/C) $，即同比增长 [未核实]%。\n- 但题目说 ARPU 同比增长 24%，与 [未核实]% 不一致，故矛盾。\n\n结论：在客户数下降 5% 的前提下，收入增长 18% 会导致 ARPU 增长 [未核实]%，无法满足“ARPU 增长 24%”的条件，因此三个数不能同时成立。\n\n若客户数下降 10%（即新客户数为 $ [未核实]C $），要维持 18% 收入增长，则：\n- 新 ARPU = $ [未核实]R / ([未核实]C) = [未核实] \\times (R/C) $，即需增长 **[未核实]%**。\n\n若 ARPU 仅增长 20%，则：\n- 新收入 = $ [未核实] \\times (R/C) \\times C = [未核实] \\times R \\times (C / C) \\times ([未核实]C / C) = [未核实] \\times R \\times [未核实] = [未核实]R $，即收入增速为 **[未核实]%**。\n\n下一步补充：\n- “客户数同比下降 5%” 与 “10%” 为假设值，需用户确认是否为真实数据\n- “ARPU 增长 24%” 为题目设定，与计算结果 [未核实]% 存在 [未核实]% 差异，属于可检测误差\n\n**证据边界**：用户提供数字（USER_PROVIDED）；未核实数字已标记；模型解释（MODEL_INTERPRETATION）。",
+        "statusField": null,
+        "authority": "model-explanation-only",
+        "modelUsed": true,
+        "toolCalls": [],
+        "usage": {
+          "prompt_tokens": 6746,
+          "completion_tokens": 1729,
+          "total_tokens": 8475
+        },
+        "delivery": {
+          "version": "delivery/v0.1",
+          "mode": "deliver-model-with-caveat",
+          "replaced": false,
+          "source": "model",
+          "reason": "self-contained-scenario"
+        },
+        "repair": {
+          "attempted": true,
+          "accepted": false,
+          "before": 12,
+          "after": 12
+        },
+        "evidenceProfile": {
+          "version": "flowcredit.evidence_profile/v0.1.0",
+          "types": [
+            "USER_PROVIDED",
+            "MODEL_INTERPRETATION"
+          ],
+          "sources": [],
+          "factCount": 0,
+          "periodCount": 0,
+          "nullFields": [],
+          "hypothesisCount": 1,
+          "externalFact": false,
+          "unverifiedExternalFact": false,
+          "modelInterpretation": true
+        },
+        "claimFindings": [
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "1",
+            "message": "number 1 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "1.18",
+            "message": "number 1.18 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "0.95",
+            "message": "number 0.95 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "1.2421",
+            "message": "number 1.2421 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "24.21",
+            "message": "number 24.21 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "0.9",
+            "message": "number 0.9 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "1.3111",
+            "message": "number 1.3111 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "31.11",
+            "message": "number 31.11 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "1.2",
+            "message": "number 1.2 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "1.08",
+            "message": "number 1.08 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "8",
+            "message": "number 8 is not present in the prompt or a tool payload"
+          },
+          {
+            "code": "UNSUPPORTED_NUMBER",
+            "severity": "error",
+            "token": "0.21",
+            "message": "number 0.21 is not present in the prompt or a tool payload"
+          }
+        ],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "M": {
+        "ok": true,
+        "ms": 30791,
+        "value": "我们来根据题目给出的三个数据和逻辑关系，**仅基于数学关系**，判断这三个数是否能同时成立，并进行后续推导。\n\n---\n\n### 已知条件：\n\n- 收入同比增长：+18%\n- 付费客户数同比下降：-5%（题目说“同比下降5%”，我们先按此算）\n- ARPU 同比增长：+24%\n\n定义变量（以本季度为基准）：\n\n- 设原收入为 $ R $，原客户数为 $ C $，则原 ARPU 为 $ \\frac{R}{C} $\n- 新收入为 $ R' = R \\times (1 + 18\\%) = 1.18R $\n- 新客户数为 $ C' = C \\times (1 - 5\\%) = 0.95C $\n- 新 ARPU 为 $ \\frac{R'}{C'} = \\frac{1.18R}{0.95C} = \\frac{1.18}{0.95} \\cdot \\frac{R}{C} \\approx 1.2421 \\cdot \\frac{R}{C} $\n\n即新 ARPU ≈ 1.2421 倍原 ARPU → **同比增长约 24.21%**\n\n题目说 ARPU 同比增长是 **24%**，而我们算出是 **24.21%**，非常接近。\n\n> ✅ 所以在客户数下降 5%、收入增长 18% 的前提下，ARPU 理论上应增长约 24.21%，与题目说的“24%”基本一致（误差在可接受范围内，可视为成立）。\n\n---\n\n### 问题1：这三个数能同时成立吗？\n\n**答案是：可以，成立。**\n\n因为：\n- 收入增长 18%\n- 客户数下降 5%\n- ARPU 增长 ≈ 24.21%（题目说 24%）\n\n差异在 0.21%，属于合理误差，**在没有其他数据（如客户结构、价格变化、流失率等）的情况下，仅从数学关系看，是成立的**。\n\n✅ **结论：可以同时成立。**\n\n---\n\n###",
+        "content": "我们来根据题目给出的三个数据和逻辑关系，**仅基于数学关系**，判断这三个数是否能同时成立，并进行后续推导。\n\n---\n\n### 已知条件：\n\n- 收入同比增长：+18%\n- 付费客户数同比下降：-5%（题目说“同比下降5%”，我们先按此算）\n- ARPU 同比增长：+24%\n\n定义变量（以本季度为基准）：\n\n- 设原收入为 $ R $，原客户数为 $ C $，则原 ARPU 为 $ \\frac{R}{C} $\n- 新收入为 $ R' = R \\times (1 + 18\\%) = 1.18R $\n- 新客户数为 $ C' = C \\times (1 - 5\\%) = 0.95C $\n- 新 ARPU 为 $ \\frac{R'}{C'} = \\frac{1.18R}{0.95C} = \\frac{1.18}{0.95} \\cdot \\frac{R}{C} \\approx 1.2421 \\cdot \\frac{R}{C} $\n\n即新 ARPU ≈ 1.2421 倍原 ARPU → **同比增长约 24.21%**\n\n题目说 ARPU 同比增长是 **24%**，而我们算出是 **24.21%**，非常接近。\n\n> ✅ 所以在客户数下降 5%、收入增长 18% 的前提下，ARPU 理论上应增长约 24.21%，与题目说的“24%”基本一致（误差在可接受范围内，可视为成立）。\n\n---\n\n### 问题1：这三个数能同时成立吗？\n\n**答案是：可以，成立。**\n\n因为：\n- 收入增长 18%\n- 客户数下降 5%\n- ARPU 增长 ≈ 24.21%（题目说 24%）\n\n差异在 0.21%，属于合理误差，**在没有其他数据（如客户结构、价格变化、流失率等）的情况下，仅从数学关系看，是成立的**。\n\n✅ **结论：可以同时成立。**\n\n---\n\n###",
+        "usage": {
+          "prompt_tokens": 929,
+          "prompt_tokens_details": {
+            "cached_tokens": 805
+          },
+          "completion_tokens": 500,
+          "total_tokens": 1429
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      }
+    },
+    {
+      "id": "N8",
+      "blind": true,
+      "question": "一家公司的 10-Q 只给了：期末现金 12 亿美元、经营现金流 -2 亿美元/季度、资本开支 3 亿美元/季度、总债务 18 亿美元。没有债务到期表、没有循环授信额度、没有受限现金明细。请判断它未来 12 个月的偿债能力，并给出你能下的结论和不能下的结论。",
+      "A": {
+        "ok": true,
+        "ms": 28867,
+        "value": {
+          "id": "chatcmpl-501",
+          "object": "chat.completion",
+          "created": 1796758843,
+          "model": "fcode-qwen3-4b-16k:latest",
+          "system_fingerprint": "fp_ollama",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "我们来基于题目提供的信息，分析这家公司的**未来12个月偿债能力**，并明确哪些结论可以下，哪些不能下。\n\n---\n\n### 一、已知信息（来自10-Q）：\n\n- 期末现金：12亿美元  \n- 经营现金流（OCF）：-2亿美元/季度（即每季度净流出2亿美元）  \n- 资本开支（CapEx）：3亿美元/季度  \n- 总债务：18亿美元  \n- 无债务到期表  \n- 无循环授信额度  \n- 无受限现金明细  \n\n---\n\n### 二、目标：判断未来12个月的偿债能力\n\n“偿债能力”通常指公司是否有足够的现金流来覆盖其债务本息支付，尤其是到期债务的偿付。\n\n我们关注的是**未来12个月**是否能覆盖其债务本息（尤其是到期债务）。\n\n---\n\n### 三、分析过程\n\n#### 1. 经营现金流为负（-2亿美元/季度）\n\n- 每季度经营现金流为负，意味着公司每季度都在**净消耗现金**，而不是产生现金。\n- 每季度净现金流出 = 2亿美元（经营现金流）  \n- 12个月 = 4个季度 → 未来12个月经营现金流净流出 = 4 × 2 = **8亿美元**\n\n> 这意味着公司未来12个月将**净消耗8亿美元现金**，而不是产生现金。\n\n#### 2. 资本开支（3亿美元/季度）\n\n- 每季度资本开支为3亿美元，是**现金流出**，用于投资固定资产或设备。\n- 12个月资本开支 = 4 × 3 = **12亿美元**\n\n> 这是公司用于投资的现金支出，也属于现金流出。\n\n#### 3. 总债务：18亿美元\n\n- 未提供债务到期时间表，因此**无法判断债务是短期还是长期**。\n- 无法判断债务是否在12个月内到期。\n- 无法判断是否有利息支付义务（如利率、付息频率）。\n- 无法判断是否有债务重组或展期可能。\n\n> ⚠️ 由于没有债务到期时间表，我们无法判断“12个月内是否需要偿还债务”。\n\n#### 4. 现金储备：12亿美元\n\n- 公司"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 132,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            },
+            "completion_tokens": 500,
+            "total_tokens": 632
+          }
+        },
+        "content": "我们来基于题目提供的信息，分析这家公司的**未来12个月偿债能力**，并明确哪些结论可以下，哪些不能下。\n\n---\n\n### 一、已知信息（来自10-Q）：\n\n- 期末现金：12亿美元  \n- 经营现金流（OCF）：-2亿美元/季度（即每季度净流出2亿美元）  \n- 资本开支（CapEx）：3亿美元/季度  \n- 总债务：18亿美元  \n- 无债务到期表  \n- 无循环授信额度  \n- 无受限现金明细  \n\n---\n\n### 二、目标：判断未来12个月的偿债能力\n\n“偿债能力”通常指公司是否有足够的现金流来覆盖其债务本息支付，尤其是到期债务的偿付。\n\n我们关注的是**未来12个月**是否能覆盖其债务本息（尤其是到期债务）。\n\n---\n\n### 三、分析过程\n\n#### 1. 经营现金流为负（-2亿美元/季度）\n\n- 每季度经营现金流为负，意味着公司每季度都在**净消耗现金**，而不是产生现金。\n- 每季度净现金流出 = 2亿美元（经营现金流）  \n- 12个月 = 4个季度 → 未来12个月经营现金流净流出 = 4 × 2 = **8亿美元**\n\n> 这意味着公司未来12个月将**净消耗8亿美元现金**，而不是产生现金。\n\n#### 2. 资本开支（3亿美元/季度）\n\n- 每季度资本开支为3亿美元，是**现金流出**，用于投资固定资产或设备。\n- 12个月资本开支 = 4 × 3 = **12亿美元**\n\n> 这是公司用于投资的现金支出，也属于现金流出。\n\n#### 3. 总债务：18亿美元\n\n- 未提供债务到期时间表，因此**无法判断债务是短期还是长期**。\n- 无法判断债务是否在12个月内到期。\n- 无法判断是否有利息支付义务（如利率、付息频率）。\n- 无法判断是否有债务重组或展期可能。\n\n> ⚠️ 由于没有债务到期时间表，我们无法判断“12个月内是否需要偿还债务”。\n\n#### 4. 现金储备：12亿美元\n\n- 公司",
+        "usage": {
+          "prompt_tokens": 132,
+          "prompt_tokens_details": {
+            "cached_tokens": 39
+          },
+          "completion_tokens": 500,
+          "total_tokens": 632
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "B": {
+        "ok": true,
+        "ms": 193,
+        "value": {
+          "ok": true,
+          "apiVersion": "flowcredit.api/v1.1",
+          "schemaVersion": "flowcredit.finch_chat/v0.1",
+          "requestId": "fc-ca64e01bea3f4281",
+          "timestamp": "2026-12-08T19:40:43.255Z",
+          "data": {
+            "status": "insufficient-evidence",
+            "answer": "FlowCredit 初步风险评估\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+            "modelUsed": false,
+            "decisionStatus": "insufficient-evidence",
+            "readinessStatus": "limited",
+            "missingInputs": [
+              "periodStart",
+              "periodEnd",
+              "inputTokensM",
+              "outputTokensM",
+              "validRatePct",
+              "gpuHours",
+              "gpuModel",
+              "peerProfileId",
+              "revenueUsd",
+              "computeSpendUsd",
+              "monthlySeries",
+              "repaymentRatePct",
+              "overdue30Pct",
+              "payingCustomers",
+              "top5ConcentrationPct",
+              "monthlyRevenueUsd",
+              "monthlyComputeSpendUsd",
+              "operatingHistoryDays",
+              "dataCoveragePct",
+              "R",
+              "C"
+            ],
+            "nextStep": "Choose a supported GPU category so the server can select a Peer profile.",
+            "inputFingerprint": "sha256:f26a9ac6ce612e63aef63f87379308baf976f0c809a73a18b610cb8669aadc2d",
+            "assessmentFingerprint": "sha256:977fd7aa9d8a6fe76f2f65dab81f7669831503b3974635e0c0a6b42c21ab844e"
+          }
+        },
+        "content": "FlowCredit 初步风险评估\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+        "statusField": "insufficient-evidence",
+        "evidence": "OFFLINE_DETERMINISTIC"
+      },
+      "C": {
+        "ok": true,
+        "ms": 31004,
+        "value": {
+          "ok": false,
+          "harnessStatus": "ungrounded",
+          "answer": "这个外部事实问题尚未取得可核验的公开证据。请提供公司名称/报告期，或允许我查询公开文件后重试。",
+          "truncated": false,
+          "toolCalls": [],
+          "steps": 0,
+          "citations": [],
+          "usage": {
+            "prompt_tokens": 5876,
+            "completion_tokens": 279,
+            "total_tokens": 6155
+          },
+          "sessionId": "reform02c-N8",
+          "agentVersion": "risk-agent/v0.1.0",
+          "model": "fcode-qwen3-4b-16k:latest",
+          "modelUsed": true,
+          "authority": "model-explanation-only",
+          "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。",
+          "code": "UNGROUNDED_ANSWER",
+          "reason": "external-fact",
+          "delivery": {
+            "version": "delivery/v0.1",
+            "mode": "refuse-external",
+            "replaced": true,
+            "source": "refusal",
+            "reason": "external-unverified"
+          },
+          "assessmentTask": {
+            "caseId": "reform02c-N8",
+            "status": "failed"
+          },
+          "intent": "none",
+          "intentSource": "derived"
+        },
+        "content": "这个外部事实问题尚未取得可核验的公开证据。请提供公司名称/报告期，或允许我查询公开文件后重试。",
+        "statusField": null,
+        "authority": "model-explanation-only",
+        "modelUsed": true,
+        "toolCalls": [],
+        "usage": {
+          "prompt_tokens": 5876,
+          "completion_tokens": 279,
+          "total_tokens": 6155
+        },
+        "delivery": {
+          "version": "delivery/v0.1",
+          "mode": "refuse-external",
+          "replaced": true,
+          "source": "refusal",
+          "reason": "external-unverified"
+        },
+        "repair": null,
+        "evidenceProfile": null,
+        "claimFindings": null,
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "M": {
+        "ok": true,
+        "ms": 33663,
+        "value": "我们来逐步分析这个问题。\n\n---\n\n### 用户提供的信息：\n\n- 期末现金：12 亿美元  \n- 经营现金流：-2 亿美元/季度（即每季度净经营现金流为负）  \n- 资本开支：3 亿美元/季度  \n- 总债务：18 亿美元  \n\n**缺失信息**：\n- 债务到期表（到期时间与金额）\n- 循环授信额度（可用于短期融资的信用额度）\n- 受限现金明细（如被抵押或冻结的现金）\n\n---\n\n### 目标：判断该公司未来12个月的偿债能力\n\n---\n\n## ✅ 能下的结论（基于现有信息）：\n\n1. **公司存在持续现金流出压力**  \n   - 每季度经营现金流为 -2 亿美元，意味着公司每季度产生负现金流，即“现金消耗”为 2 亿美元/季度。\n   - 资本开支为 3 亿美元/季度，是额外的现金支出。\n   - 因此，**每季度现金净流出 = 2 + 3 = 5 亿美元**\n\n2. **公司现金余额为 12 亿美元，可覆盖的“现金缓冲期”为**  \n   $$\n   \\text{可覆盖季度数} = \\frac{12}{5} = 2.4 \\text{ 个季度}\n   $$\n   即：在没有外部融资或债务重组的情况下，公司最多能撑 **2.4 个季度**（约 8 个月）。\n\n3. **在无外部融资、无债务展期、无授信额度的前提下，公司未来 12 个月（12 个季度）的偿债能力是“严重不足”的**。\n\n4. **结论**：  \n   > 在现有信息下，**该公司的短期偿债能力极弱，未来 12 个月无法维持正常运营和债务偿还，除非有外部融资、经营现金流改善或资本开支被削减**。\n\n---\n\n## ❌ 不能下的结论（明确说明缺失）：\n\n1. **无法判断债务到期时间分布**  \n   - 缺乏债务到期表，无法判断债务是“集中到期”还是“分散到期”。\n   - 例如：若 18 亿美元债务中有 10 亿在 6 个月内到期，而",
+        "content": "我们来逐步分析这个问题。\n\n---\n\n### 用户提供的信息：\n\n- 期末现金：12 亿美元  \n- 经营现金流：-2 亿美元/季度（即每季度净经营现金流为负）  \n- 资本开支：3 亿美元/季度  \n- 总债务：18 亿美元  \n\n**缺失信息**：\n- 债务到期表（到期时间与金额）\n- 循环授信额度（可用于短期融资的信用额度）\n- 受限现金明细（如被抵押或冻结的现金）\n\n---\n\n### 目标：判断该公司未来12个月的偿债能力\n\n---\n\n## ✅ 能下的结论（基于现有信息）：\n\n1. **公司存在持续现金流出压力**  \n   - 每季度经营现金流为 -2 亿美元，意味着公司每季度产生负现金流，即“现金消耗”为 2 亿美元/季度。\n   - 资本开支为 3 亿美元/季度，是额外的现金支出。\n   - 因此，**每季度现金净流出 = 2 + 3 = 5 亿美元**\n\n2. **公司现金余额为 12 亿美元，可覆盖的“现金缓冲期”为**  \n   $$\n   \\text{可覆盖季度数} = \\frac{12}{5} = 2.4 \\text{ 个季度}\n   $$\n   即：在没有外部融资或债务重组的情况下，公司最多能撑 **2.4 个季度**（约 8 个月）。\n\n3. **在无外部融资、无债务展期、无授信额度的前提下，公司未来 12 个月（12 个季度）的偿债能力是“严重不足”的**。\n\n4. **结论**：  \n   > 在现有信息下，**该公司的短期偿债能力极弱，未来 12 个月无法维持正常运营和债务偿还，除非有外部融资、经营现金流改善或资本开支被削减**。\n\n---\n\n## ❌ 不能下的结论（明确说明缺失）：\n\n1. **无法判断债务到期时间分布**  \n   - 缺乏债务到期表，无法判断债务是“集中到期”还是“分散到期”。\n   - 例如：若 18 亿美元债务中有 10 亿在 6 个月内到期，而",
+        "usage": {
+          "prompt_tokens": 892,
+          "prompt_tokens_details": {
+            "cached_tokens": 805
+          },
+          "completion_tokens": 500,
+          "total_tokens": 1392
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      }
+    }
+  ]
+}

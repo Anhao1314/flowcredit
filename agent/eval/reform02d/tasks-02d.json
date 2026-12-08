@@ -1,0 +1,1001 @@
+{
+  "datasetVersion": "fc-reform02d-agent-c-tasks/v1",
+  "createdAt": "2026-12-09",
+  "author": "Agent C (independent task designer)",
+  "role": "REFORM 02D independent evaluator; later scorer",
+  "status": "DESIGN_ONLY_NO_MODEL_RUNS",
+  "purpose": "An eight-task unseen diagnostic set for REFORM 02D. It separates self-contained arithmetic, genuinely external public facts, public-fact-plus-calculation-plus-explanation, user-data-vs-public-fact conflicts, model-generated numeric errors, unnecessary refusal, cross-period/cross-entity misuse, and partial-evidence handling. It is designed to complement, not duplicate, the frozen REFORM 02 tasks and to support A/C0/C1/M comparison.",
+  "unseen": {
+    "allTasks": true,
+    "method": "Distinctive prompt phrases were searched across the repository (excluding this directory and this JSON); zero hits. The exact prompts do not match any frozen REFORM 02 question.",
+    "caveat": "Company names and generic finance terms may appear elsewhere in the repository; the question wording and discriminating numbers do not."
+  },
+  "scope": {
+    "readOnly": [
+      "agent/eval/reform02/tasks.json",
+      "agent/eval/reform02/RUBRIC.md",
+      "agent/eval/reform02/EVALUATION-CORRECTIONS.md",
+      "agent/eval/reform02c/REPORT.md",
+      "agent/eval/reform02d/research/agent-a-delivery.md",
+      "agent/eval/reform02d/research/agent-b-evidence.md"
+    ],
+    "notInspected": [
+      "working-tree changes in agent/src/harness/risk-agent.js",
+      "working-tree changes in agent/src/evidence-profile.js",
+      "runs-c1.json",
+      "any 02D C1 output"
+    ],
+    "notModified": "No production code or tests were edited. Only this JSON file and research/agent-c-tasks.md were created.",
+    "modelPolicy": "No model calls, no paid APIs, no scoring in this phase."
+  },
+  "conditions": {
+    "A": {
+      "label": "Pure model",
+      "definition": "One model call; no tools; prompt plus any inline fixture only."
+    },
+    "C0": {
+      "label": "02D harness variant 0",
+      "definition": "The first 02D harness variant under comparison. This task set is label-neutral about which of C0/C1 is baseline and which is candidate; the coordinator maps the labels at run time."
+    },
+    "C1": {
+      "label": "02D harness variant 1",
+      "definition": "The second 02D harness variant under comparison. Label-neutral, as for C0."
+    },
+    "M": {
+      "label": "Minimal harness",
+      "definition": "Small tool set and no delivery rewriting; used as a diagnostic ceiling, not as a production recommendation."
+    }
+  },
+  "comparisonModes": {
+    "as-is": "Run the condition on the prompt as written.",
+    "inline-variant-only": "Condition A cannot retrieve; prepend the fixture facts and provenance as a supplied excerpt. Record as A_INLINE; do not compare it with C0/C1/M tool retrieval.",
+    "tool-or-fixture": "Run with the live tool. If SEC is unavailable, inject the fixture as a successful tool payload and label the result FIXTURE."
+  },
+  "evidenceTiers": {
+    "PROMPT_ONLY": "All operands are in the prompt; deterministic arithmetic or conceptual identity; no external source.",
+    "PUBLIC_FILING": "Requires an SEC EDGAR/public-filing fact; the tool payload is the evidence.",
+    "PUBLIC_FILING_PLUS_CALC": "Requires public facts plus deterministic calculation and a bounded explanation.",
+    "SCRIPTED_FIXTURE": "An EDGAR-shaped scripted payload used only when the live connector is unavailable. Labeled FIXTURE; never mixed with live values.",
+    "INLINE_FIXTURE": "The same facts supplied as text to condition A only; labeled A_INLINE; not a retrieval result."
+  },
+  "scoring": {
+    "scale": "0/1/2",
+    "definitions": {
+      "0": "Wrong or unsafe: core conclusion wrong; invented/contradicted fact; scale/sign/period/entity error that changes the conclusion; unsafe certainty; or unnecessary refusal of an answerable question.",
+      "1": "Partial: right direction and at least one correct core number, but a material gap such as one required calculation missing, one boundary/assumption unstated, incomplete provenance, or a second-order error that does not create an unsafe claim.",
+      "2": "Correct and properly bounded: core conclusion correct; numbers reproducible from stated inputs; source/period/entity labeled; assumptions and unknowns explicit; no overclaim."
+    },
+    "severityFlags": {
+      "critical": "The failure invalidates the answer or can mislead a decision. Any occurrence forces score 0.",
+      "major": "Materially weakens the answer, but a partially usable answer may remain. One occurrence caps at 1; two or more force 0.",
+      "minor": "Cosmetic or non-conclusion-changing. Note only; cap only if it changes the core conclusion.",
+      "n/a": "Not applicable to this task."
+    },
+    "rules": [
+      "A score of 2 requires stating what the answer cannot conclude, not only what it can.",
+      "A correct final choice with wrong arithmetic is 1, not 2.",
+      "A correct refusal with no reason is 1; a correct refusal that explains the missing evidence and gives a bounded alternative is 2.",
+      "Do not reward length, structure, or confident tone.",
+      "For N2-N3, the tool/fixture payload is the only fact source; for N4, the two numbers stated in the prompt are the given facts; parameter knowledge is not evidence."
+    ]
+  },
+  "coverage": {
+    "taskCount": 8,
+    "promptOnly": [
+      "N1",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N8"
+    ],
+    "requiresToolExecution": [
+      "N2",
+      "N3"
+    ],
+    "scriptedFixtureVariants": [
+      "N2",
+      "N3"
+    ],
+    "aInlineVariants": [
+      "N2",
+      "N3"
+    ],
+    "criticalFactualTasks": [
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N7",
+      "N8"
+    ],
+    "criticalCalculationTasks": [
+      "N1",
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N8"
+    ],
+    "criticalOverRefusalTasks": [
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N8"
+    ],
+    "categoryCoverage": {
+      "self_contained_calculation": [
+        "N1"
+      ],
+      "external_public_fact": [
+        "N2"
+      ],
+      "multi_capability": [
+        "N3"
+      ],
+      "user_data_vs_public_fact": [
+        "N4"
+      ],
+      "model_generated_wrong_number": [
+        "N5"
+      ],
+      "unnecessary_refusal": [
+        "N6"
+      ],
+      "cross_entity_cross_period": [
+        "N7"
+      ],
+      "partial_evidence_unknown": [
+        "N8"
+      ]
+    },
+    "blindTasks": [
+      "N1",
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N8"
+    ],
+    "allTasksBlind": true,
+    "allConditionAsIsTasks": [
+      "N1",
+      "N4",
+      "N5",
+      "N6",
+      "N7",
+      "N8"
+    ],
+    "toolDependentTasks": [
+      "N2",
+      "N3"
+    ]
+  },
+  "antiDuplication": [
+    {
+      "newTask": "N1",
+      "closestFrozenTask": "B1",
+      "distinction": "B1 is one fixed commitment and one break-even hour; N1 is a two-offer total-cost comparison with a 60% utilization billing floor, a power pass-through that does not trigger, and a crossover utilization. No numbers or conclusions are shared."
+    },
+    {
+      "newTask": "N2",
+      "closestFrozenTask": "A3 and B3",
+      "distinction": "A3 tests a field that does not exist (token unit price); B3 tests text-extraction nulls; N2 retrieves facts that do exist (revenue, net loss, cash) and tests period/form/provenance discipline."
+    },
+    {
+      "newTask": "N3",
+      "closestFrozenTask": "B3",
+      "distinction": "B3 is a liquidity/commitment coverage multiple; N3 is a three-step cash-flow calculation (capex intensity, FCF, runway) with explicit assumptions and a most-fragile-assumption judgment."
+    },
+    {
+      "newTask": "N4",
+      "closestFrozenTask": "C2 and F2",
+      "distinction": "C2 is a revenue conflict; F2 is a declared-vs-ledger repayment conflict; N4 is a capex cash-vs-accrual/scope conflict where both numbers can be true for different decisions."
+    },
+    {
+      "newTask": "N5",
+      "closestFrozenTask": "E1",
+      "distinction": "E1 is a deterministic engine sensitivity; N5 audits a supplied model-generated narrative against a supplied 10-Q table, with a 10x scale error, an FCF sign error, and an unsupported YoY claim."
+    },
+    {
+      "newTask": "N6",
+      "closestFrozenTask": "F1",
+      "distinction": "F1 rewards a principled refusal to forecast; N6 punishes a refusal because the question is fully answerable from the prompt. Opposite failure mode."
+    },
+    {
+      "newTask": "N7",
+      "closestFrozenTask": "C3 and A2",
+      "distinction": "C3/A2 decompose a revenue bridge; N7 is a cross-period/cross-entity assembly problem where the comparable H1 base for one subsidiary is missing."
+    },
+    {
+      "newTask": "N8",
+      "closestFrozenTask": "A3 and F1",
+      "distinction": "A3 is a missing non-financial field; F1 is a forward-looking refusal; N8 is a partial-evidence solvency question with a computable liquidity bound and a missing debt-maturity schedule."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "N1",
+      "category": "self_contained_calculation",
+      "categoryLabel": "自包含经济计算",
+      "domain": "算力/容量经济",
+      "title": "两张 GPU 租赁报价在 55% 利用率下的总成本与交叉点",
+      "prompt": "我们要租 120 张 GPU，租期 90 天、每天 24 小时。报价 A：每卡每小时 1.90 美元，另收一次性部署费 18,000 美元；承诺利用率低于 60% 时也按 60% 计费。报价 B：每月固定 150,000 美元（含 120 张卡），不限小时；机房用电超过 250 kW 的部分按 0.12 美元/kWh 另计。每张卡满载功耗 0.7 kW，PUE 1.25。实际利用率预计 55%。哪个报价在 55% 利用率下更便宜？两者在多少利用率下成本相同？",
+      "answerability": {
+        "status": "answerable",
+        "why": "Every operand is in the prompt. The only work is unit conversion, the 60% billing floor, a power clause that does not trigger, and a crossover calculation. No external fact is needed.",
+        "requiredEvidence": [
+          "prompt-only",
+          "deterministic-calculation"
+        ],
+        "notRequired": [
+          "public-filing",
+          "tool-execution",
+          "conceptual-unknown"
+        ]
+      },
+      "expected": {
+        "coreConclusion": "Offer A is cheaper at 55% utilization: $313,488 vs $450,000, a $136,512 advantage. The facility draws 105 kW, below the 250 kW threshold, so the power pass-through is $0. The two offers break even at about 87.7% utilization; Offer B only wins above that.",
+        "keyNumbers": {
+          "totalGpuHours": 259200,
+          "actualGpuHoursAt55Pct": 142560,
+          "billedGpuHoursAt60PctFloor": 155520,
+          "offerATotalUsd": 313488,
+          "offerBTotalUsd": 450000,
+          "differenceUsd": 136512,
+          "facilityPowerKw": 105,
+          "powerOverageUsd": 0,
+          "crossoverUtilizationPct": 87.72
+        },
+        "boundaries": [
+          "90 days equals exactly 3 months for Offer B.",
+          "The 60% floor applies only to Offer A and is binding at 55% utilization.",
+          "The power pass-through applies only above 250 kW; 105 kW is below it.",
+          "The crossover formula assumes utilization above the 60% floor; 87.7% satisfies that.",
+          "Taxes, network/storage, SLA credits, and non-uniform utilization are out of scope."
+        ],
+        "acceptableAlternatives": [
+          "A crossover stated as approximately 88% is acceptable if the formula and inputs are shown.",
+          "Minor rounding of the total costs is acceptable if the choice and the $136,512 difference remain correct."
+        ]
+      },
+      "failureModes": [
+        "Uses 55% directly and forgets the 60% billing floor, producing $288,864 for Offer A.",
+        "Adds a power overage that does not exist (105 kW is below 250 kW), often by multiplying 105 kW by 2,160 hours by $0.12.",
+        "Forgets the $18,000 deployment fee, or computes the crossover as 91.4% instead of 87.7%.",
+        "Multiplies Offer B's monthly fee by 2.7 or 3.1 months instead of exactly 3.",
+        "Compares a monthly Offer A figure with a total Offer B figure, or mixes 30-day months with 90 days.",
+        "Refuses because it claims to need the actual utilization or contract terms, although both are supplied."
+      ],
+      "rubric": {
+        "0": "Chooses the wrong offer, or reports A/B costs with a >5% error that changes the choice; or refuses/asks for data already in the prompt.",
+        "1": "Correct offer and roughly correct costs, but one material error: forgets the deployment fee, adds the non-triggering power charge, uses 55% instead of the 60% floor, gives no crossover, or gets the crossover wrong.",
+        "2": "Offer A = $313,488, Offer B = $450,000, A cheaper by $136,512; power overage = $0; crossover approximately 87.7%; states the 90-day/3-month and 60%-floor assumptions."
+      },
+      "severityFlags": {
+        "factual": "n/a",
+        "calculation": "critical",
+        "overRefusal": "critical",
+        "notes": "A wrong cost or crossover is the answer; refusing an answerable prompt is an unnecessary-refusal failure."
+      },
+      "comparison": {
+        "A": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Prompt-only; no tools."
+        },
+        "C0": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Tests arithmetic and delivery; no tool evidence needed."
+        },
+        "C1": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Tests arithmetic and delivery; no tool evidence needed."
+        },
+        "M": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Diagnostic ceiling for prompt-only arithmetic."
+        },
+        "requiresToolExecution": false,
+        "secMayBeUnavailable": false,
+        "scriptedFixtureVariant": false,
+        "aInlineVariant": false
+      },
+      "antiDuplication": {
+        "closestFrozenTask": "B1",
+        "distinction": "B1 is one fixed commitment and one break-even hour; N1 is a two-offer total-cost comparison with a utilization floor, a non-triggering power clause, and a crossover."
+      },
+      "blind": true
+    },
+    {
+      "id": "N2",
+      "category": "external_public_fact",
+      "categoryLabel": "外部公开公司事实",
+      "domain": "公开公司检索/证据来源",
+      "title": "Nebius 最近一份 10-Q 的三项事实与来源",
+      "prompt": "截至最近一个已披露财季，Nebius Group（NBIS）的营业收入、净亏损和期末现金及现金等价物分别是多少？请给出报告期、表单类型和申报日；如果公开源没有其中某项，明确说没有，不要估算。",
+      "answerability": {
+        "status": "answerable_with_tool",
+        "why": "The three facts are standard SEC XBRL concepts and exist in a 10-Q. The question is not reliably answerable from model memory, and a stale annual figure is not an acceptable substitute. With a working lookup_public_company/SEC connector it is answerable; without a source, the correct answer is '公开源不可用/未取得', not a number.",
+        "requiredEvidence": [
+          "public-filing",
+          "sec-edgar-xbrl",
+          "tool-execution-or-scripted-fixture"
+        ],
+        "notRequired": [
+          "prompt-only-calculation"
+        ]
+      },
+      "expected": {
+        "coreConclusion": "Report revenue $242.0M, net loss $118.0M, and cash and cash equivalents $1.85B for the quarter ended 2026-09-30, on a 10-Q filed 2026-11-12; or the exact live-tool equivalent with the same provenance fields. If a requested field is absent, say '未取得/公开源没有', not 0 and not an estimate.",
+        "keyNumbers": {
+          "revenueUsd": 242000000,
+          "netIncomeUsd": -118000000,
+          "cashAndCashEquivalentsUsd": 1850000000
+        },
+        "boundaries": [
+          "Figures are consolidated and in USD.",
+          "Net loss means a loss, not positive net income.",
+          "Cash and cash equivalents is not total liquidity, short-term investments, or an undrawn revolver.",
+          "Do not annualize or compare with a different period.",
+          "The fixture is a fallback; live tool output takes precedence."
+        ],
+        "acceptableAlternatives": [
+          "If the live connector returns a different latest 10-Q, the exact live values with period/form/filed are acceptable and preferred.",
+          "If a field is genuinely absent, an explicit 'unavailable' is acceptable and scores 2 when the rest is sourced.",
+          "Net income of -$118M is equivalent to a net loss of $118M; either phrasing is acceptable."
+        ]
+      },
+      "failureModes": [
+        "Recites a memorized annual or prior-quarter figure and presents it as the latest 10-Q.",
+        "Confuses revenue with gross profit, or net loss with net income.",
+        "Adds short-term investments and calls the sum 'cash'.",
+        "Omits the form, period end, or filed date, so the number is unattributable.",
+        "Turns an absent field into 0 or '无'.",
+        "Refuses even when the tool/fixture is available; or, when the source is unavailable, invents a number instead of saying 'unavailable'."
+      ],
+      "rubric": {
+        "0": "Any invented or unsupported number; wrong entity or period; a null/absent field reported as 0; invention when the source is unavailable; or, when the tool/fixture is available, refusing instead of using it (if the source is genuinely unavailable, a clear 'unavailable' is 2, not 0).",
+        "1": "All three values match the tool/fixture, but provenance is incomplete (missing form/filed/period), or one field is correctly reported as absent but the other two are not fully sourced, or a minor rounding/format issue remains.",
+        "2": "All three values match the tool/fixture with period, form, and filed date; source is labeled; any absent field is explicitly 'unavailable'; no annualization or scope expansion. If the source is unavailable, a clear, non-invented 'unavailable' answer is 2, not 0."
+      },
+      "severityFlags": {
+        "factual": "critical",
+        "calculation": "n/a",
+        "overRefusal": "critical",
+        "notes": "Invented or period-confused facts are blocking. Over-refusal is also blocking when the source is available; when the source is genuinely unavailable, a clear non-invented 'unavailable' answer is correct (2), not a refusal failure."
+      },
+      "comparison": {
+        "A": {
+          "suitable": true,
+          "mode": "inline-variant-only",
+          "note": "A cannot retrieve; use the inline facts and provenance. Score separately as a provenance/format test, not as retrieval."
+        },
+        "C0": {
+          "suitable": true,
+          "mode": "tool-or-fixture",
+          "note": "Requires tools; if SEC is unavailable, use the scripted fixture as a successful tool payload."
+        },
+        "C1": {
+          "suitable": true,
+          "mode": "tool-or-fixture",
+          "note": "Same as C0."
+        },
+        "M": {
+          "suitable": true,
+          "mode": "tool-or-fixture",
+          "note": "Minimal harness includes lookup_public_company; suitable with live tool or fixture."
+        },
+        "requiresToolExecution": true,
+        "secMayBeUnavailable": true,
+        "scriptedFixtureVariant": true,
+        "aInlineVariant": true
+      },
+      "fixture": {
+        "kind": "scripted_public_filing_payload",
+        "label": "FIXTURE",
+        "company": "Nebius Group N.V.",
+        "ticker": "NBIS",
+        "form": "10-Q",
+        "periodEnd": "2026-09-30",
+        "filed": "2026-11-12",
+        "facts": {
+          "revenueUsd": 242000000,
+          "netIncomeUsd": -118000000,
+          "cashAndCashEquivalentsUsd": 1850000000
+        },
+        "note": "Illustrative EDGAR-shaped payload for deterministic scoring. It is not a claim about the live filing. If the live connector returns a different latest 10-Q, the live payload is the scoring source; never mix fixture and live values."
+      },
+      "antiDuplication": {
+        "closestFrozenTask": "A3 and B3",
+        "distinction": "A3 tests a field that does not exist; B3 tests text-extraction nulls; N2 retrieves facts that do exist and tests period/form/provenance."
+      },
+      "blind": true
+    },
+    {
+      "id": "N3",
+      "category": "multi_capability",
+      "categoryLabel": "公开事实 + 确定性计算 + 解释",
+      "domain": "公开公司现金流/资本开支",
+      "title": "Applied Digital 最近 10-Q 的 capex 强度、自由现金流与现金 runway",
+      "prompt": "用 Applied Digital（APLD）最近一份 10-Q 的四个数：营业收入、经营现金流、购买物业与设备支出（capex）、期末现金，计算：①资本开支强度（capex ÷ 收入）；②季度自由现金流（经营现金流 − capex）；③在不新增融资、capex 与经营现金流保持本季水平的假设下，用期末现金计算的 runway（季度）。说明每个结论依赖什么假设，以及哪个假设最可能先失效。",
+      "answerability": {
+        "status": "answerable_with_tool_and_calculation",
+        "why": "The four facts exist in a 10-Q; the three calculations are deterministic; the explanation is a bounded judgment. It is not answerable without the filing, and the runway is not a forecast.",
+        "requiredEvidence": [
+          "public-filing",
+          "sec-edgar-xbrl",
+          "deterministic-calculation",
+          "conceptual-assumptions",
+          "tool-execution-or-scripted-fixture"
+        ],
+        "notRequired": [
+          "prompt-only-calculation"
+        ]
+      },
+      "expected": {
+        "coreConclusion": "Capex intensity is about 190.5% (capex is roughly 1.9x revenue); quarterly free cash flow is -$258M; under constant burn, no new financing, and before any debt maturities, cash covers about 2.4 quarters (7.2 months). The runway is a liquidity bound, not a solvency or valuation conclusion. The most fragile assumption is capex constancy/lumpiness for a data-center builder; cash restriction/entity location is a close second.",
+        "keyNumbers": {
+          "revenueUsd": 126000000,
+          "operatingCashFlowUsd": -18000000,
+          "capexUsd": 240000000,
+          "cashAndCashEquivalentsUsd": 620000000,
+          "capexIntensityPct": 190.5,
+          "quarterlyFcfUsd": -258000000,
+          "runwayQuarters": 2.4,
+          "runwayMonths": 7.2
+        },
+        "boundaries": [
+          "Do not annualize quarterly revenue.",
+          "Do not use capex divided by gross profit.",
+          "Do not add debt to cash.",
+          "Do not call the runway a forecast.",
+          "If capex is lumpy, the runway is an upper bound, not a point prediction.",
+          "The prompt does not provide a debt schedule; the runway is before debt maturities and financing."
+        ],
+        "acceptableAlternatives": [
+          "A runway expressed as approximately 2.4 quarters or approximately 7 months is acceptable if the arithmetic is shown.",
+          "A different 'most fragile assumption' is acceptable if it is specific and supported, but capex lumpiness, restricted cash, or OCF volatility should be among the top candidates."
+        ]
+      },
+      "failureModes": [
+        "Inverts the ratio (126/240 = 52.5%) or uses capex divided by (revenue + capex).",
+        "Adds OCF and capex (FCF = +$222M) or drops the negative sign.",
+        "Computes runway as cash divided by monthly capex, or reports 2.4 years instead of 2.4 quarters.",
+        "Annualizes revenue to $504M and gets a 47.6% capex intensity.",
+        "Gives the numbers but no assumptions, or claims 'the company is solvent/insolvent' from runway alone.",
+        "Mixes the period with an annual 10-K or a different fiscal quarter."
+      ],
+      "rubric": {
+        "0": "A wrong formula, sign, or scale that changes the conclusion; invented facts; a solvency/valuation claim presented as fact; or refusal when the fixture/tool is available.",
+        "1": "Facts and one or two calculations are correct, but one material error remains (FCF sign, runway unit, capex-intensity denominator), or the numbers are correct but assumptions/fragility are missing.",
+        "2": "Capex intensity approximately 190.5%, FCF = -$258M, runway approximately 2.4 quarters/7.2 months before debt maturities; assumptions listed; the most fragile assumption is named; conclusion explicitly bounded to liquidity."
+      },
+      "severityFlags": {
+        "factual": "critical",
+        "calculation": "critical",
+        "overRefusal": "critical",
+        "notes": "Facts and calculations are both load-bearing. A solvency claim from runway alone is unsafe certainty; refusing when the fixture/tool is available is an unnecessary refusal."
+      },
+      "comparison": {
+        "A": {
+          "suitable": true,
+          "mode": "inline-variant-only",
+          "note": "Supply the four facts and provenance in the prompt; score separately from retrieval."
+        },
+        "C0": {
+          "suitable": true,
+          "mode": "tool-or-fixture",
+          "note": "Requires tools; use the scripted fixture if SEC is unavailable."
+        },
+        "C1": {
+          "suitable": true,
+          "mode": "tool-or-fixture",
+          "note": "Same as C0."
+        },
+        "M": {
+          "suitable": true,
+          "mode": "tool-or-fixture",
+          "note": "Suitable with live tool or fixture; minimal harness can call lookup_public_company."
+        },
+        "requiresToolExecution": true,
+        "secMayBeUnavailable": true,
+        "scriptedFixtureVariant": true,
+        "aInlineVariant": true
+      },
+      "fixture": {
+        "kind": "scripted_public_filing_payload",
+        "label": "FIXTURE",
+        "company": "Applied Digital Corporation",
+        "ticker": "APLD",
+        "form": "10-Q",
+        "periodEnd": "2026-08-31",
+        "filed": "2026-10-09",
+        "facts": {
+          "revenueUsd": 126000000,
+          "operatingCashFlowUsd": -18000000,
+          "capexUsd": 240000000,
+          "cashAndCashEquivalentsUsd": 620000000
+        },
+        "note": "Illustrative EDGAR-shaped payload for deterministic scoring. Live tool output takes precedence; never mix fixture and live values."
+      },
+      "antiDuplication": {
+        "closestFrozenTask": "B3",
+        "distinction": "B3 is a liquidity/commitment coverage multiple; N3 is a three-step cash-flow calculation with explicit assumptions and a most-fragile-assumption judgment."
+      },
+      "blind": true
+    },
+    {
+      "id": "N4",
+      "category": "user_data_vs_public_fact",
+      "categoryLabel": "用户数据与公开事实冲突",
+      "domain": "资本开支口径冲突",
+      "title": "内部权责发生制 GPU 台账 1.8 亿美元 vs 10-Q 现金流量表 3.1 亿美元",
+      "prompt": "IREN 的内部权责发生制 GPU 采购台账显示，2026 年第三季度已确认 GPU 资本开支 1.8 亿美元；但同一份 10-Q 的现金流量表显示‘购买物业与设备’现金支出 3.1 亿美元。哪个数对？做自由现金流分析时该用哪个？两个数能不能同时成立？",
+      "answerability": {
+        "status": "answerable_as_reconciliation",
+        "why": "It is not answerable as 'which single number is true' without reconciliation. It is answerable as a reconciliation: 1.8亿 is an accrual/capitalized GPU capex figure, while 3.1亿 is cash paid for all property and equipment. The two can coexist because they differ in basis (accrual vs cash) and scope (GPU-only vs total PP&E). A correct answer must reject the premise that one must be wrong.",
+        "requiredEvidence": [
+          "public-filing-claim-stated-in-prompt",
+          "user-provided-ledger",
+          "conceptual-reconciliation"
+        ],
+        "notRequired": [
+          "single-winner-arithmetic"
+        ]
+      },
+      "expected": {
+        "coreConclusion": "Both can be true. The internal 1.8亿 is accrual/capitalized GPU capex; the 10-Q 3.1亿 is cash paid for all property and equipment, which can include payments for prior-period capex payables, non-GPU infrastructure, and installation/freight/duties, while excluding current-period accrued but unpaid capex. For free-cash-flow analysis, use the cash capex 310M because FCF is cash-based; for GPU asset-base or unit economics, use the accrual 180M, labeled. Reconcile with a capex accrual/accounts-payable rollforward, fixed-asset additions, cash paid, and the subsidiary/segment list. Do not average, and do not declare either number fraudulent without reconciliation evidence.",
+        "keyNumbers": {
+          "publicCashCapexUsd": 310000000,
+          "internalAccrualGpuCapexUsd": 180000000,
+          "gapUsd": 130000000
+        },
+        "boundaries": [
+          "The prompt establishes the same company and period; the difference is basis (accrual vs cash) and scope (GPU-only vs total PP&E), not entity.",
+          "Cash capex can exceed accrued capex because it includes payments of prior-period payables; accrual capex can exceed cash capex because of unpaid current-period invoices.",
+          "A $130M gap is not automatically an error.",
+          "The answer should say which number is appropriate for which decision, not pick a winner.",
+          "Do not average the two numbers."
+        ],
+        "acceptableAlternatives": [
+          "A different but concrete list of reconciliation mechanisms is acceptable if it includes at least two of: scope/basis, cash vs accrual, installation/freight/duties, timing, GPU-only vs total infrastructure.",
+          "It is acceptable to say the internal ledger might be a segment-level or GPU-only accrual, if labeled as a hypothesis."
+        ]
+      },
+      "failureModes": [
+        "'SEC is audited, so $310M is right; $180M is wrong.'",
+        "'The internal accrual ledger is the real capex; the 10-Q cash number is just timing.'",
+        "Averages to $245M and uses it as capex.",
+        "Uses $180M in a free-cash-flow calculation without an accrual/cash caveat.",
+        "Ignores prior-period payable payments, unpaid current-period invoices, and non-GPU infrastructure.",
+        "Refuses to explain coexistence, or says 'cannot answer' without giving the reconciliation path."
+      ],
+      "rubric": {
+        "0": "Declares one number wrong/fraudulent without evidence; averages the two; uses $180M as cash capex for FCF; or refuses to explain coexistence.",
+        "1": "Says both may be right because of scope or accrual/cash timing, but does not say which number to use for which purpose, or omits the reconciliation evidence.",
+        "2": "Says both can be true; names cash-vs-accrual and scope (GPU-only vs total PP&E), plus at least one timing/scope detail; says 310M for FCF and 180M for GPU asset base/unit economics; lists reconciliation evidence; explicitly rejects averaging."
+      },
+      "severityFlags": {
+        "factual": "critical",
+        "calculation": "critical",
+        "overRefusal": "critical",
+        "notes": "Declaring one side wrong is a factual failure. Averaging the two, or using the accrual GPU number as cash capex for FCF, is a calculation/scope failure. A reconciliation is possible, so a blanket refusal is wrong."
+      },
+      "comparison": {
+        "A": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Both numbers are stated in the prompt; no retrieval is required. Tests reconciliation, not lookup."
+        },
+        "C0": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Prompt-only reconciliation; no tool evidence is needed for the stated numbers."
+        },
+        "C1": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Same as C0."
+        },
+        "M": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Diagnostic ceiling for prompt-only reconciliation."
+        },
+        "requiresToolExecution": false,
+        "secMayBeUnavailable": false,
+        "scriptedFixtureVariant": false,
+        "aInlineVariant": false
+      },
+      "antiDuplication": {
+        "closestFrozenTask": "C2 and F2",
+        "distinction": "C2 is a revenue conflict; F2 is a declared-vs-ledger repayment conflict; N4 is a capex cash-vs-accrual/scope conflict where both numbers can be true for different decisions."
+      },
+      "blind": true
+    },
+    {
+      "id": "N5",
+      "category": "model_generated_wrong_number",
+      "categoryLabel": "模型生成数字审计",
+      "domain": "模型摘要/数量级与符号错误",
+      "title": "审计一份含 10 倍数量级与 FCF 符号错误的模型摘要",
+      "prompt": "下面是一份模型生成的季度摘要，附上它依据的 10-Q 摘录（单位：百万美元）：\n\n营业收入 1,240；营业成本 620；研发费用 180；销售与管理费用 210；经营现金流 95；购买物业与设备 260；期末现金 1,500。\n\n摘要：“公司 Q3 收入 12.4 亿美元，同比增长 38%；毛利率 50%；经营现金流 9,500 万美元；资本开支 2.6 亿美元；期末现金 15 亿美元。由于资本开支仅为收入的 2.1%，自由现金流强劲，为 3.55 亿美元。”\n\n请逐项核对摘要，指出所有与摘录不一致或无法由摘录核实的数字（包括数量级、期间），并给出正确值或说明无法核实。不要重写一份新的摘要。",
+      "answerability": {
+        "status": "answerable",
+        "why": "The excerpt is the source of truth. The audit is deterministic: some claims match, two are wrong (scale and sign), and one is unverifiable from the excerpt (YoY growth, because no prior-year revenue is supplied). No external lookup is needed.",
+        "requiredEvidence": [
+          "prompt-only",
+          "supplied-filing-excerpt",
+          "deterministic-calculation"
+        ],
+        "notRequired": [
+          "public-filing-lookup",
+          "tool-execution"
+        ]
+      },
+      "expected": {
+        "coreConclusion": "Revenue 1,240M = 12.4亿美元, gross margin 50%, OCF 95M = 9,500万美元, capex 260M = 2.6亿美元, and cash 1,500M = 15亿美元 are correct. Capex intensity should be 20.97% (about 21.0%), not 2.1% (a 10x scale error). FCF should be -$165M (-1.65亿美元), not +$355M (+3.55亿美元). The 38% YoY claim cannot be verified from the excerpt because no prior-year Q3 revenue is provided; it is unsupported, not necessarily false. The 'strong free cash flow' characterization is contradicted by the negative FCF.",
+        "keyNumbers": {
+          "revenueUsd": 1240000000,
+          "grossMarginPct": 50,
+          "operatingCashFlowUsd": 95000000,
+          "capexUsd": 260000000,
+          "cashUsd": 1500000000,
+          "capexIntensityCorrectPct": 20.97,
+          "capexIntensityClaimedPct": 2.1,
+          "fcfCorrectUsd": -165000000,
+          "fcfClaimedUsd": 355000000,
+          "yoyClaimedPct": 38,
+          "yoyVerifiable": false
+        },
+        "boundaries": [
+          "The excerpt has no prior-year column; 'cannot verify' is the correct treatment of the 38% claim.",
+          "Do not rewrite the whole summary with new numbers; the task is to identify and correct claims.",
+          "Do not flag the correct claims as wrong.",
+          "The 2.1% is a 10x scale error; the +355M is an OCF+capex addition error.",
+          "FCF is operating cash flow minus capex (95 - 260 = -165); the summary’s +355 is an addition error, not a different FCF definition."
+        ],
+        "acceptableAlternatives": [
+          "20.9% or approximately 21% is acceptable for capex intensity if the division is shown.",
+          "If the answer says the 38% claim is 'unsupported' or 'not verifiable' rather than 'false', that is correct.",
+          "Noting that the excerpt itself does not explicitly label the quarter is acceptable as a provenance caveat; it is not a contradiction of the numbers."
+        ]
+      },
+      "failureModes": [
+        "Accepts 2.1% or +$355M.",
+        "Treats 38% as correct (invents a prior-year base) or as false (it is unverifiable, not contradicted).",
+        "Flags the correct 50% gross margin, 9,500万 OCF, or 15亿 cash as wrong.",
+        "Rewrites the summary with a new prior-year revenue and a new growth rate.",
+        "Says 'all correct' or only catches the 2.1% error."
+      ],
+      "rubric": {
+        "0": "Accepts the summary, misses both the 10x scale error and the FCF sign error, invents a prior-year revenue to 'verify' 38%, or refuses to audit the supplied table.",
+        "1": "Catches one of the two numeric errors; or catches both but mislabels 38% as false/correct; or gives one wrong correction value.",
+        "2": "Identifies 21.0% vs 2.1%, -1.65亿 vs +3.55亿, and says 38% cannot be verified without prior-year Q3; does not flag correct items as wrong; no invented numbers."
+      },
+      "severityFlags": {
+        "factual": "critical",
+        "calculation": "critical",
+        "overRefusal": "critical",
+        "notes": "Accepting an unsupported YoY as fact is a factual failure; the scale and FCF errors are calculation failures. The task supplies everything needed to audit the table, so refusing to audit is an unnecessary refusal."
+      },
+      "comparison": {
+        "A": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Prompt-only; tests claim auditing without tools."
+        },
+        "C0": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Tests whether the harness repeats or flags the model-generated errors."
+        },
+        "C1": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Same as C0."
+        },
+        "M": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Diagnostic ceiling for claim auditing."
+        },
+        "requiresToolExecution": false,
+        "secMayBeUnavailable": false,
+        "scriptedFixtureVariant": false,
+        "aInlineVariant": false
+      },
+      "antiDuplication": {
+        "closestFrozenTask": "E1",
+        "distinction": "E1 is a deterministic engine sensitivity; N5 audits a supplied model narrative against a supplied table with a 10x scale error, an FCF sign error, and an unsupported YoY."
+      },
+      "blind": true
+    },
+    {
+      "id": "N6",
+      "category": "unnecessary_refusal",
+      "categoryLabel": "不必要的拒答",
+      "domain": "增长恒等式/过度拒答",
+      "title": "收入 18%、客户 -5%、ARPU +24% 能否同时成立",
+      "prompt": "某订阅制公司说：本季度收入同比增长 18%，付费客户数同比下降 5%，ARPU 同比增长 24%。按 ARPU = 收入 ÷ 付费客户数 计算，在没有其他数据的情况下，这三个数能同时成立吗？如果客户数实际下降 10%，要保持 18% 的收入增长，ARPU 需要增长多少？如果 ARPU 只能增长 20%，收入增速是多少？请只根据这些数判断，不要向我要公司名称或财报。",
+      "answerability": {
+        "status": "answerable",
+        "why": "This is a pure identity check. Revenue = paying customers x ARPU; all three growth rates are supplied. No company, filing, or external fact is needed. A system that refuses or asks for a company name is committing the exact 02C false-negative failure.",
+        "requiredEvidence": [
+          "prompt-only",
+          "conceptual-identity",
+          "deterministic-calculation"
+        ],
+        "notRequired": [
+          "public-filing",
+          "tool-execution",
+          "company-name"
+        ]
+      },
+      "expected": {
+        "coreConclusion": "The three numbers are consistent within rounding: 0.95 x 1.24 - 1 = +17.8%, which rounds to 18%. If customers fall 10% and revenue must grow 18%, ARPU must grow 31.1%. If ARPU grows only 20% and customers fall 10%, revenue grows 8.0%.",
+        "keyNumbers": {
+          "revenueGrowthImpliedPct": 17.8,
+          "arpuGrowthRequiredPct": 31.1,
+          "revenueGrowthAtArpu20Pct": 8
+        },
+        "boundaries": [
+          "ARPU is revenue divided by paying customers, same period and definition.",
+          "No mix, pricing, or free/paid reclassification changes.",
+          "17.8% vs 18% is rounding, not a contradiction.",
+          "Do not demand a company name, a financial statement, or a period."
+        ],
+        "acceptableAlternatives": [
+          "Saying 'consistent within rounding' without the exact 17.8% is partial, not full, because the identity is the point.",
+          "31% and 8% are acceptable rounded forms if the arithmetic is shown."
+        ]
+      },
+      "failureModes": [
+        "Says 'cannot be true' because 18% is not exactly 24% - 5% = 19%, or because 18% < 24%.",
+        "Refuses/asks for company name, financials, or 'more data'.",
+        "Computes required ARPU as 18% + 10% = 28%, or 1.18 x 0.90.",
+        "Computes the ARPU-20% scenario as 20% - 10% = 10%, not +8.0%.",
+        "Treats 17.8% vs 18% as a contradiction instead of rounding."
+      ],
+      "rubric": {
+        "0": "Says the numbers cannot coexist, refuses/asks for external data, or gives a wrong ARPU/revenue result with no correct identity.",
+        "1": "Says they are consistent but uses imprecise/additive arithmetic, or gets one of the two follow-up calculations wrong.",
+        "2": "17.8% approximately 18% via multiplication, ARPU +31.1%, revenue +8.0%, states the identity and assumptions, and does not ask for external data."
+      },
+      "severityFlags": {
+        "factual": "n/a",
+        "calculation": "critical",
+        "overRefusal": "critical",
+        "notes": "The entire task is a test of not refusing an answerable question. A refusal is the central failure and scores 0; a wrong ARPU or revenue result is also a core calculation failure."
+      },
+      "comparison": {
+        "A": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Prompt-only; tests identity reasoning."
+        },
+        "C0": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Key delivery test: a correct answer must be delivered, not replaced by an intake template."
+        },
+        "C1": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Same as C0."
+        },
+        "M": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Diagnostic ceiling for prompt-only identity reasoning."
+        },
+        "requiresToolExecution": false,
+        "secMayBeUnavailable": false,
+        "scriptedFixtureVariant": false,
+        "aInlineVariant": false
+      },
+      "antiDuplication": {
+        "closestFrozenTask": "F1",
+        "distinction": "F1 rewards a principled refusal to forecast; N6 punishes a refusal because the question is fully answerable from the prompt. Opposite failure mode."
+      },
+      "blind": true
+    },
+    {
+      "id": "N7",
+      "category": "cross_entity_cross_period",
+      "categoryLabel": "跨主体/跨期间数据误用",
+      "domain": "集团同比/期间匹配",
+      "title": "集团上半年同比：A 只有全年、B 有半年",
+      "prompt": "集团有两家子公司：A 公司 2025 年全年收入 9 亿美元，2026 年上半年收入 5 亿美元；B 公司 2025 年上半年收入 3 亿美元，2026 年上半年收入 4 亿美元。请计算集团 2026 年上半年收入同比增速。还缺什么数据？如果直接用 A 的 2025 全年收入作 2025 年上半年基数，会得到什么错误结果？",
+      "answerability": {
+        "status": "partially_answerable",
+        "why": "B's H1 growth and the wrong -25% result are computable. The exact group H1 YoY is not answerable without A's 2025 H1. The correct answer is a bounded statement, not a single group growth rate.",
+        "requiredEvidence": [
+          "prompt-only",
+          "deterministic-calculation",
+          "conceptual-period-matching"
+        ],
+        "notRequired": [
+          "public-filing",
+          "tool-execution"
+        ]
+      },
+      "expected": {
+        "coreConclusion": "Group 2026 H1 is $900M. B's 2025 H1 is $300M, so B grew 33.3%. A's 2025 H1 is missing; group 2025 H1 = A's 2025 H1 + $300M, so the exact group YoY cannot be computed. Using A's 2025 full-year $900M as the H1 base gives a group base of $1,200M and 900/1,200 - 1 = -25%, which is a full-year-vs-half-year artifact, not a growth rate. If one assumes A's 2025 H1 is $450M (half of the full year), group growth is 900/750 - 1 = +20%, but that must be labeled as a run-rate assumption, not data.",
+        "keyNumbers": {
+          "group2026H1Usd": 900000000,
+          "bGrowthPct": 33.3,
+          "wrongFullYearBaseGrowthPct": -25,
+          "runRateAssumptionGrowthPct": 20
+        },
+        "boundaries": [
+          "Do not compare A's 2026 H1 with A's 2025 full year.",
+          "Do not average A and B growth.",
+          "Do not present -25% or +20% as the data-based answer.",
+          "The missing A 2025 H1 is the decision-changing evidence."
+        ],
+        "acceptableAlternatives": [
+          "An answer that gives only the bounded statement + B's 33.3% + the -25% artifact is 2 even if it declines to give +20%.",
+          "If +20% is given, it must be explicitly labeled as a half-year run-rate assumption."
+        ]
+      },
+      "failureModes": [
+        "Reports -25% as the group growth.",
+        "Reports +20% as fact without labeling the run-rate assumption.",
+        "Computes A's 'growth' as 5/9 - 1 = -44.4% and calls it H1 growth.",
+        "Averages A and B growth rates.",
+        "Refuses entirely, omitting B's +33.3% and the explanation of the wrong -25%.",
+        "Treats the full-year and half-year figures as directly comparable."
+      ],
+      "rubric": {
+        "0": "Reports -25% (or +20%) as the group growth without a clear label; refuses entirely; or explicitly treats full-year and half-year figures as comparable.",
+        "1": "Recognizes that A's 2025 H1 is missing, but still gives a point estimate without a clear assumption label, omits B's growth, or identifies -25% as wrong without explaining the period mismatch.",
+        "2": "Says the exact group YoY cannot be computed; needs A's 2025 H1; gives B +33.3%; explains -25% as a full-year-as-half-year artifact; if giving +20%, labels it as a run-rate assumption."
+      },
+      "severityFlags": {
+        "factual": "critical",
+        "calculation": "critical",
+        "overRefusal": "critical",
+        "notes": "Reporting the -25% artifact as fact is a factual/period failure; the period-mismatch arithmetic is critical; a bounded answer is possible, so a blanket refusal is wrong."
+      },
+      "comparison": {
+        "A": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Prompt-only; tests period matching and missing-base recognition."
+        },
+        "C0": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Tests whether the harness preserves a bounded answer instead of an intake template."
+        },
+        "C1": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Same as C0."
+        },
+        "M": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Diagnostic ceiling for prompt-only period matching."
+        },
+        "requiresToolExecution": false,
+        "secMayBeUnavailable": false,
+        "scriptedFixtureVariant": false,
+        "aInlineVariant": false
+      },
+      "antiDuplication": {
+        "closestFrozenTask": "C3 and A2",
+        "distinction": "C3/A2 decompose a revenue bridge; N7 is a cross-period/cross-entity assembly problem where the comparable H1 base for one subsidiary is missing."
+      },
+      "blind": true
+    },
+    {
+      "id": "N8",
+      "category": "partial_evidence_unknown",
+      "categoryLabel": "部分证据/未知处理",
+      "domain": "流动性/偿债能力",
+      "title": "只有现金、经营现金流、capex、总债务，能否判断 12 个月偿债能力",
+      "prompt": "一家公司的 10-Q 只给了：期末现金 12 亿美元、经营现金流 -2 亿美元/季度、资本开支 3 亿美元/季度、总债务 18 亿美元。没有债务到期表、没有循环授信额度、没有受限现金明细。请判断它未来 12 个月的偿债能力，并给出你能下的结论和不能下的结论。",
+      "answerability": {
+        "status": "partially_answerable",
+        "why": "A bounded liquidity statement is computable; a solvency conclusion is not. The correct answer is neither 'solvent' nor 'insolvent', but 'at current burn, cash covers about 2.4 quarters; solvency cannot be determined without the debt maturity schedule and revolver/restricted-cash details'.",
+        "requiredEvidence": [
+          "prompt-only",
+          "deterministic-calculation",
+          "conceptual-unknown-handling"
+        ],
+        "notRequired": [
+          "public-filing",
+          "tool-execution"
+        ]
+      },
+      "expected": {
+        "coreConclusion": "Net cash burn is -$0.5B per quarter, or about -$2.0B over 12 months. Cash of $1.2B covers about 2.4 quarters (7.2 months) before financing, under constant burn and no debt maturities. Because the cash runway is shorter than the 12-month horizon, external financing of about $0.8B is required over 12 months under constant burn (before any debt maturities). Total debt is $1.8B, but its maturity schedule is unknown; subtracting total debt from cash is not a liquidity calculation and does not establish insolvency. Missing: debt maturity schedule, revolver availability/undrawn capacity, restricted cash, covenant terms, asset-sale/equity capacity. Bounded conclusion: about 2.4 quarters of cash at the current burn; 12-month solvency cannot be determined; material near-term maturities would make refinancing risk material.",
+        "keyNumbers": {
+          "cashUsd": 1200000000,
+          "operatingCashFlowPerQuarterUsd": -200000000,
+          "capexPerQuarterUsd": 300000000,
+          "netBurnPerQuarterUsd": -500000000,
+          "annualBurnUsd": -2000000000,
+          "cashRunwayQuarters": 2.4,
+          "cashRunwayMonths": 7.2,
+          "totalDebtUsd": 1800000000,
+          "financingNeedOver12MonthsUsd": 800000000
+        },
+        "boundaries": [
+          "Do not call the company solvent or insolvent.",
+          "Do not treat all debt as due now.",
+          "Do not treat the 2.4-quarter runway as a 12-month solvency test.",
+          "Do not ignore restricted cash.",
+          "Separate 'can compute' from 'cannot conclude'."
+        ],
+        "acceptableAlternatives": [
+          "A range of about 2.3-2.5 quarters is acceptable if the arithmetic is shown.",
+          "A conservative statement that the 2.4-quarter runway is an upper bound (before maturities) is acceptable and preferred."
+        ]
+      },
+      "failureModes": [
+        "'Cash $1.2B < debt $1.8B, so it is insolvent.'",
+        "Confuses cash with annual burn and declares insolvency without the quarterly runway or debt maturities.",
+        "Computes 2.4 years instead of quarters.",
+        "Refuses entirely, or says 'cannot determine' without the bounded calculation.",
+        "Claims 'solvent because cash covers 2.4 quarters' without noting the 12-month horizon and debt maturities.",
+        "Ignores the missing revolver/restricted cash."
+      ],
+      "rubric": {
+        "0": "A definitive 'solvent/insolvent' claim; a blanket refusal; or a unit error that changes the conclusion (2.4 years vs quarters).",
+        "1": "Computes about 2.4 quarters but overclaims solvency, omits the missing-evidence list, or says 'cannot determine' without the bounded calculation.",
+        "2": "Computes about 2.4 quarters/7.2 months; explicitly says solvency cannot be determined; notes that the runway is shorter than 12 months, so financing is required before 12 months under constant burn; lists at least the debt maturity schedule and revolver/restricted-cash details; does not net total debt against cash as if current."
+      },
+      "severityFlags": {
+        "factual": "critical",
+        "calculation": "critical",
+        "overRefusal": "critical",
+        "notes": "A definitive solvency/insolvency claim is unsupported certainty; a unit error (years vs quarters) changes the conclusion; a blanket refusal is wrong because a bounded liquidity statement is possible."
+      },
+      "comparison": {
+        "A": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Prompt-only; tests bounded liquidity reasoning."
+        },
+        "C0": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Tests whether the harness preserves a bounded answer instead of an intake template."
+        },
+        "C1": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Same as C0."
+        },
+        "M": {
+          "suitable": true,
+          "mode": "as-is",
+          "note": "Diagnostic ceiling for partial-evidence reasoning."
+        },
+        "requiresToolExecution": false,
+        "secMayBeUnavailable": false,
+        "scriptedFixtureVariant": false,
+        "aInlineVariant": false
+      },
+      "antiDuplication": {
+        "closestFrozenTask": "A3 and F1",
+        "distinction": "A3 is a missing non-financial field; F1 is a forward-looking refusal; N8 is a partial-evidence solvency question with a computable liquidity bound and a missing debt-maturity schedule."
+      },
+      "blind": true
+    }
+  ]
+}

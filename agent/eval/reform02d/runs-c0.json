@@ -1,0 +1,727 @@
+{
+  "generatedAt": "2026-12-08T18:15:58.658Z",
+  "model": "fcode-qwen3-4b-16k:latest",
+  "provider": "http://127.0.0.1:11434/v1",
+  "evidence": "MIXED",
+  "bBase": "http://127.0.0.1:8796",
+  "runs": [
+    {
+      "id": "A1",
+      "direction": "A",
+      "blind": false,
+      "question": "同一客户 output token 用量从 100 涨到 180（百万），单价从 1.30 降到 1.20 美元/百万；input token 用量 400→500、单价不变；另一个客户 input 用量 200→150、output 40→60 且单价各降 0.10。收入变化里用量和价格各占多少？增长健康吗？",
+      "A": {
+        "ok": true,
+        "ms": 14977,
+        "value": {
+          "id": "chatcmpl-516",
+          "object": "chat.completion",
+          "created": 1796753773,
+          "model": "fcode-qwen3-4b-16k:latest",
+          "system_fingerprint": "fp_ollama",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "我们来逐步分析这个题目中给出的信息，目标是：\n\n1. **计算收入变化中“用量”和“价格”各自贡献了多少**（即：收入变化中，是由于用量增加还是价格下降导致的？各占多少？）  \n2. **判断收入增长是否“健康”**（即：是否可持续、是否合理？）\n\n---\n\n### 一、明确信息\n\n我们有两个客户，分别提供以下数据：\n\n#### 客户 A：\n- output token 用量：100 → 180（百万）\n- output 单价：1.30 → 1（1.20）美元/百万\n- input token 用量：400 → 500（百万）\n- input 单价：不变\n\n#### 客户 B：\n- input token 用量：200 → 150（百万）\n- output token 用量：40 → 60（百万）\n- 单价各降 0.10 美元（即 input 和 output 单价都降 0.10）\n\n> 注意：题目说“单价各降 0.10”，但未说明是哪个客户，结合上下文，应是客户 B 的 input 和 output 单价都降了 0.10。\n\n---\n\n### 二、目标：计算收入变化中“用量”和“价格”各贡献多少\n\n我们假设“收入变化”是由于两个因素导致的：\n- 用量变化（正向）\n- 价格变化（负向）\n\n我们用“收入 = 用量 × 单价”来建模。\n\n我们要求的是：**收入变化中，有多少是“用量”引起的，有多少是“价格”引起的？**\n\n但注意：题目没有说“收入”本身是多少，也没有说“初始收入”或“最终收入”，所以我们只能计算**收入变化**，并分解为“用量变化”和“价格变化”两部分。\n\n---\n\n### 三、定义变量\n\n我们定义：\n\n- 收入变化 = ΔRevenue = Δ(Quantity × Price)\n\n我们将其分解为：\n- ΔRevenue = Δ(Quantity) × P₀ + Q₀ × Δ(P)  \n  （即：用量变化 × 原单价 + 原用量 × 价格变化）\n\n但注意：题目中“单价”是按 token 类型（"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 155,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 500,
+            "total_tokens": 655
+          }
+        },
+        "content": "我们来逐步分析这个题目中给出的信息，目标是：\n\n1. **计算收入变化中“用量”和“价格”各自贡献了多少**（即：收入变化中，是由于用量增加还是价格下降导致的？各占多少？）  \n2. **判断收入增长是否“健康”**（即：是否可持续、是否合理？）\n\n---\n\n### 一、明确信息\n\n我们有两个客户，分别提供以下数据：\n\n#### 客户 A：\n- output token 用量：100 → 180（百万）\n- output 单价：1.30 → 1（1.20）美元/百万\n- input token 用量：400 → 500（百万）\n- input 单价：不变\n\n#### 客户 B：\n- input token 用量：200 → 150（百万）\n- output token 用量：40 → 60（百万）\n- 单价各降 0.10 美元（即 input 和 output 单价都降 0.10）\n\n> 注意：题目说“单价各降 0.10”，但未说明是哪个客户，结合上下文，应是客户 B 的 input 和 output 单价都降了 0.10。\n\n---\n\n### 二、目标：计算收入变化中“用量”和“价格”各贡献多少\n\n我们假设“收入变化”是由于两个因素导致的：\n- 用量变化（正向）\n- 价格变化（负向）\n\n我们用“收入 = 用量 × 单价”来建模。\n\n我们要求的是：**收入变化中，有多少是“用量”引起的，有多少是“价格”引起的？**\n\n但注意：题目没有说“收入”本身是多少，也没有说“初始收入”或“最终收入”，所以我们只能计算**收入变化**，并分解为“用量变化”和“价格变化”两部分。\n\n---\n\n### 三、定义变量\n\n我们定义：\n\n- 收入变化 = ΔRevenue = Δ(Quantity × Price)\n\n我们将其分解为：\n- ΔRevenue = Δ(Quantity) × P₀ + Q₀ × Δ(P)  \n  （即：用量变化 × 原单价 + 原用量 × 价格变化）\n\n但注意：题目中“单价”是按 token 类型（",
+        "usage": {
+          "prompt_tokens": 155,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens": 500,
+          "total_tokens": 655
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "B": {
+        "ok": true,
+        "ms": 22,
+        "value": {
+          "ok": true,
+          "apiVersion": "flowcredit.api/v1.1",
+          "schemaVersion": "flowcredit.finch_chat/v0.1",
+          "requestId": "fc-d2d06d8a168a492a",
+          "timestamp": "2026-12-08T18:16:13.655Z",
+          "data": {
+            "status": "tool-result",
+            "answer": "先给本期经营数据，我才能做敏感性分析。例如：月收入 12 万美元，回款率 92%，付费客户 210。",
+            "modelUsed": false,
+            "tool": "what_if"
+          }
+        },
+        "content": "先给本期经营数据，我才能做敏感性分析。例如：月收入 12 万美元，回款率 92%，付费客户 210。",
+        "statusField": "tool-result",
+        "evidence": "OFFLINE_DETERMINISTIC"
+      },
+      "C": {
+        "ok": true,
+        "ms": 32562,
+        "value": {
+          "ok": false,
+          "harnessStatus": "ok",
+          "answer": "本次情景分析未完成。请确认基准评估和要调整的字段，再重试。",
+          "truncated": false,
+          "toolCalls": [],
+          "steps": 0,
+          "citations": [],
+          "usage": {
+            "prompt_tokens": 5935,
+            "completion_tokens": 692,
+            "total_tokens": 6627
+          },
+          "sessionId": "reform02c-A1",
+          "agentVersion": "risk-agent/v0.1.0",
+          "model": "fcode-qwen3-4b-16k:latest",
+          "modelUsed": true,
+          "authority": "model-explanation-only",
+          "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。",
+          "assessmentTask": {
+            "caseId": "reform02c-A1",
+            "status": "failed"
+          },
+          "code": "SCENARIO_NOT_DELIVERED",
+          "intent": "what-if",
+          "intentSource": "deterministic"
+        },
+        "content": "本次情景分析未完成。请确认基准评估和要调整的字段，再重试。",
+        "statusField": null,
+        "authority": "model-explanation-only",
+        "modelUsed": true,
+        "toolCalls": [],
+        "usage": {
+          "prompt_tokens": 5935,
+          "completion_tokens": 692,
+          "total_tokens": 6627
+        },
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "M": {
+        "ok": true,
+        "ms": 15340,
+        "value": "问题分析：\n\n我们被要求分析两个客户在 token 用量和单价变化下，收入的变化来源（即用量和价格各贡献了多少），并判断收入增长是否“健康”。\n\n但目前提供的信息是：\n\n- 一个客户：\n  - output token：100 → 180（百万），单价从 1.30 → 1.20 美元/百万\n  - input token：400 → 500，单价不变\n- 另一个客户：\n  - input token：200 → 150，output token：40 → 60，单价各降 0.10\n\n注意：题目中说“收入变化里用量和价格各占多少？”——这需要我们计算收入变化，并分解为“用量变化”和“价格变化”两部分。\n\n但问题在于：\n\n1. **没有给出原始收入或单位价格的基准值**，因此无法直接计算收入变化。\n2. **没有给出“单价”是输入还是输出的**，但根据上下文，output token 通常用于收费（如模型推理服务），input token 用于成本（如训练或调用）。\n3. “收入”应仅来自 output token 的销售，而 input token 是成本，不产生收入。\n\n因此，我们应只关注 **output token** 的收入变化，因为这是收入来源。\n\n---\n\n### 第一步：明确收入来源\n\n- 收入 = output token 用量 × 单价\n- 价格变化：单价下降，用量上升 → 两者都可能影响收入\n\n我们来分别计算两个客户在 output token 上的收入变化。\n\n---\n\n#### 客户1：output token 用量 100 → 180，单价 1.30 → 1.20\n\n原始收入：100 × 1.30 = 130（百万美元）\n\n新收入：180 × 1.20 = 216（百万美元）\n\n收入变化：216 - 130 = 86（百万美元）\n\n分解：\n\n- 用量变化贡献：(180 - 100) × 1.30 = 80 × 1.30 = 104（百万美元）→ 用量上升带来的收入增长\n- 价格变化贡献：1",
+        "content": "问题分析：\n\n我们被要求分析两个客户在 token 用量和单价变化下，收入的变化来源（即用量和价格各贡献了多少），并判断收入增长是否“健康”。\n\n但目前提供的信息是：\n\n- 一个客户：\n  - output token：100 → 180（百万），单价从 1.30 → 1.20 美元/百万\n  - input token：400 → 500，单价不变\n- 另一个客户：\n  - input token：200 → 150，output token：40 → 60，单价各降 0.10\n\n注意：题目中说“收入变化里用量和价格各占多少？”——这需要我们计算收入变化，并分解为“用量变化”和“价格变化”两部分。\n\n但问题在于：\n\n1. **没有给出原始收入或单位价格的基准值**，因此无法直接计算收入变化。\n2. **没有给出“单价”是输入还是输出的**，但根据上下文，output token 通常用于收费（如模型推理服务），input token 用于成本（如训练或调用）。\n3. “收入”应仅来自 output token 的销售，而 input token 是成本，不产生收入。\n\n因此，我们应只关注 **output token** 的收入变化，因为这是收入来源。\n\n---\n\n### 第一步：明确收入来源\n\n- 收入 = output token 用量 × 单价\n- 价格变化：单价下降，用量上升 → 两者都可能影响收入\n\n我们来分别计算两个客户在 output token 上的收入变化。\n\n---\n\n#### 客户1：output token 用量 100 → 180，单价 1.30 → 1.20\n\n原始收入：100 × 1.30 = 130（百万美元）\n\n新收入：180 × 1.20 = 216（百万美元）\n\n收入变化：216 - 130 = 86（百万美元）\n\n分解：\n\n- 用量变化贡献：(180 - 100) × 1.30 = 80 × 1.30 = 104（百万美元）→ 用量上升带来的收入增长\n- 价格变化贡献：1",
+        "usage": {
+          "prompt_tokens": 915,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          },
+          "completion_tokens": 500,
+          "total_tokens": 1415
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      }
+    },
+    {
+      "id": "B1",
+      "direction": "B",
+      "blind": false,
+      "question": "我们签了每月 90 万美元固定算力采购，可用容量 1,000 小时，售价 90 美元/小时、变动成本 60 美元/小时，已签需求 600 小时。这笔承诺能覆盖吗？需要多少小时才回本？",
+      "A": {
+        "ok": true,
+        "ms": 14035,
+        "value": {
+          "id": "chatcmpl-85",
+          "object": "chat.completion",
+          "created": 1796753835,
+          "model": "fcode-qwen3-4b-16k:latest",
+          "system_fingerprint": "fp_ollama",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "我们来一步步分析这个问题：\n\n---\n\n### 已知信息：\n\n- **固定采购合同金额**：每月 90 万美元  \n- **可用容量**：1,000 小时  \n- **售价**：90 美元/小时  \n- **变动成本**：60 美元/小时  \n- **已签需求**：600 小时  \n\n问题：  \n1. 这笔承诺能覆盖吗？  \n2. 需要多少小时才回本？\n\n---\n\n## 一、问题1：这笔承诺能覆盖吗？\n\n“这笔承诺”指的是：**每月 90 万美元的固定采购合同**，是否能被当前的运营模式覆盖？\n\n我们来判断这个合同是否在**财务上可行**，即：**收入是否能覆盖变动成本**。\n\n### 收入与成本结构\n\n- 每小时收入：90 美元  \n- 每小时变动成本：60 美元  \n- 每小时**毛利润** = 90 - 60 = **30 美元/小时**\n\n所以，**每提供 1 小时服务，产生 30 美元毛利润**。\n\n---\n\n### 已签需求：600 小时\n\n- 收入 = 600 × 90 = **54 万美元**  \n- 成本 = 600 × 60 = **36 万美元**  \n- 毛利润 = 54 - 36 = **18 万美元**\n\n→ 有正毛利润，**能覆盖**。\n\n但问题是：**合同是“每月 90 万美元固定采购”**，我们是否需要“用 90 万美元来覆盖 600 小时的收入”？\n\n注意：**合同是“我们签了 90 万美元固定采购”**，这可能意味着我们是**供应商**，客户每月付 90 万美元，我们提供算力。\n\n但客户只用了 600 小时，而我们有 1000 小时容量。\n\n所以，**我们是否需要“用 90 万美元来覆盖 600 小时的收入”？**\n\n→ 不是。我们是**卖方**，"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 123,
+            "prompt_tokens_details": {
+              "cached_tokens": 1
+            },
+            "completion_tokens": 500,
+            "total_tokens": 623
+          }
+        },
+        "content": "我们来一步步分析这个问题：\n\n---\n\n### 已知信息：\n\n- **固定采购合同金额**：每月 90 万美元  \n- **可用容量**：1,000 小时  \n- **售价**：90 美元/小时  \n- **变动成本**：60 美元/小时  \n- **已签需求**：600 小时  \n\n问题：  \n1. 这笔承诺能覆盖吗？  \n2. 需要多少小时才回本？\n\n---\n\n## 一、问题1：这笔承诺能覆盖吗？\n\n“这笔承诺”指的是：**每月 90 万美元的固定采购合同**，是否能被当前的运营模式覆盖？\n\n我们来判断这个合同是否在**财务上可行**，即：**收入是否能覆盖变动成本**。\n\n### 收入与成本结构\n\n- 每小时收入：90 美元  \n- 每小时变动成本：60 美元  \n- 每小时**毛利润** = 90 - 60 = **30 美元/小时**\n\n所以，**每提供 1 小时服务，产生 30 美元毛利润**。\n\n---\n\n### 已签需求：600 小时\n\n- 收入 = 600 × 90 = **54 万美元**  \n- 成本 = 600 × 60 = **36 万美元**  \n- 毛利润 = 54 - 36 = **18 万美元**\n\n→ 有正毛利润，**能覆盖**。\n\n但问题是：**合同是“每月 90 万美元固定采购”**，我们是否需要“用 90 万美元来覆盖 600 小时的收入”？\n\n注意：**合同是“我们签了 90 万美元固定采购”**，这可能意味着我们是**供应商**，客户每月付 90 万美元，我们提供算力。\n\n但客户只用了 600 小时，而我们有 1000 小时容量。\n\n所以，**我们是否需要“用 90 万美元来覆盖 600 小时的收入”？**\n\n→ 不是。我们是**卖方**，",
+        "usage": {
+          "prompt_tokens": 123,
+          "prompt_tokens_details": {
+            "cached_tokens": 1
+          },
+          "completion_tokens": 500,
+          "total_tokens": 623
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "B": {
+        "ok": true,
+        "ms": 20,
+        "value": {
+          "ok": true,
+          "apiVersion": "flowcredit.api/v1.1",
+          "schemaVersion": "flowcredit.finch_chat/v0.1",
+          "requestId": "fc-7b82aaf6b1754520",
+          "timestamp": "2026-12-08T18:17:15.620Z",
+          "data": {
+            "status": "insufficient-evidence",
+            "answer": "FlowCredit 初步风险评估\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+            "modelUsed": false,
+            "decisionStatus": "insufficient-evidence",
+            "readinessStatus": "limited",
+            "missingInputs": [
+              "periodStart",
+              "periodEnd",
+              "inputTokensM",
+              "outputTokensM",
+              "validRatePct",
+              "gpuHours",
+              "gpuModel",
+              "peerProfileId",
+              "revenueUsd",
+              "computeSpendUsd",
+              "monthlySeries",
+              "repaymentRatePct",
+              "overdue30Pct",
+              "payingCustomers",
+              "top5ConcentrationPct",
+              "monthlyRevenueUsd",
+              "monthlyComputeSpendUsd",
+              "operatingHistoryDays",
+              "dataCoveragePct",
+              "R",
+              "C"
+            ],
+            "nextStep": "Choose a supported GPU category so the server can select a Peer profile.",
+            "inputFingerprint": "sha256:24103b1e1aaaca5858a228a2050863d008c0ba1f7aeb2e9469ba4a7528a43e80",
+            "assessmentFingerprint": "sha256:977fd7aa9d8a6fe76f2f65dab81f7669831503b3974635e0c0a6b42c21ab844e"
+          }
+        },
+        "content": "FlowCredit 初步风险评估\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+        "statusField": "insufficient-evidence",
+        "evidence": "OFFLINE_DETERMINISTIC"
+      },
+      "C": {
+        "ok": true,
+        "ms": 71217,
+        "value": {
+          "ok": false,
+          "harnessStatus": "ungrounded",
+          "answer": "本轮没有取得可核验的工具证据，不能据此给出具体事实、数字或经济结论。请提供公司名称/报告期，或补充可核验材料后重试。",
+          "truncated": false,
+          "toolCalls": [],
+          "steps": 0,
+          "citations": [],
+          "usage": {
+            "prompt_tokens": 5867,
+            "completion_tokens": 1109,
+            "total_tokens": 6976
+          },
+          "sessionId": "reform02c-B1",
+          "agentVersion": "risk-agent/v0.1.0",
+          "model": "fcode-qwen3-4b-16k:latest",
+          "modelUsed": true,
+          "authority": "model-explanation-only",
+          "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。",
+          "code": "UNGROUNDED_ANSWER",
+          "assessmentTask": {
+            "caseId": "reform02c-B1",
+            "status": "failed"
+          },
+          "intent": "none",
+          "intentSource": "derived"
+        },
+        "content": "本轮没有取得可核验的工具证据，不能据此给出具体事实、数字或经济结论。请提供公司名称/报告期，或补充可核验材料后重试。",
+        "statusField": null,
+        "authority": "model-explanation-only",
+        "modelUsed": true,
+        "toolCalls": [],
+        "usage": {
+          "prompt_tokens": 5867,
+          "completion_tokens": 1109,
+          "total_tokens": 6976
+        },
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "M": {
+        "ok": true,
+        "ms": 59725,
+        "value": "我们来逐步分析这个问题：\n\n---\n\n### 已知信息：\n\n- **固定采购合同金额**：90 万美元/月  \n- **可用容量**：1,000 小时  \n- **售价**：90 美元/小时  \n- **变动成本**：60 美元/小时  \n- **已签需求**：600 小时  \n\n---\n\n### 问题1：这笔承诺能覆盖吗？\n\n“能覆盖”指的是：**该采购合同是否能产生正的利润**，即收入是否大于变动成本。\n\n我们来计算：\n\n#### 每小时利润 = 售价 - 变动成本 = 90 - 60 = **30 美元/小时**\n\n#### 已签需求 600 小时的利润：\n600 × 30 = **18,000 美元**\n\n#### 该合同的月收入 = 90 万美元 = 900,000 美元\n\n但注意：**合同是“固定采购”**，即买方每月支付 90 万美元，无论实际使用多少小时。\n\n所以，**我们是否“覆盖”这个合同，取决于我们是否能通过销售算力获得足够利润来覆盖变动成本**。\n\n但这里有一个关键点：**合同是“固定采购”**，意味着买方承诺购买 90 万美元的算力，但实际使用量是 600 小时（已签需求），而可用容量是 1,000 小时。\n\n我们来验证：**90 万美元是否等于 1,000 小时 × 90 美元/小时？**\n\n1,000 × 90 = **900,000 美元** → 正好是 90 万美元。\n\n所以，**合同的总价值是 90 万美元，对应 1,000 小时**。\n\n但买方只签了 **600 小时**，所以：\n\n- 你只收到了 600 小时 × 90 = **54 万美元**（收入）\n- 变动成本 = 600 × 60 = **36 万美元**\n- 利",
+        "content": "我们来逐步分析这个问题：\n\n---\n\n### 已知信息：\n\n- **固定采购合同金额**：90 万美元/月  \n- **可用容量**：1,000 小时  \n- **售价**：90 美元/小时  \n- **变动成本**：60 美元/小时  \n- **已签需求**：600 小时  \n\n---\n\n### 问题1：这笔承诺能覆盖吗？\n\n“能覆盖”指的是：**该采购合同是否能产生正的利润**，即收入是否大于变动成本。\n\n我们来计算：\n\n#### 每小时利润 = 售价 - 变动成本 = 90 - 60 = **30 美元/小时**\n\n#### 已签需求 600 小时的利润：\n600 × 30 = **18,000 美元**\n\n#### 该合同的月收入 = 90 万美元 = 900,000 美元\n\n但注意：**合同是“固定采购”**，即买方每月支付 90 万美元，无论实际使用多少小时。\n\n所以，**我们是否“覆盖”这个合同，取决于我们是否能通过销售算力获得足够利润来覆盖变动成本**。\n\n但这里有一个关键点：**合同是“固定采购”**，意味着买方承诺购买 90 万美元的算力，但实际使用量是 600 小时（已签需求），而可用容量是 1,000 小时。\n\n我们来验证：**90 万美元是否等于 1,000 小时 × 90 美元/小时？**\n\n1,000 × 90 = **900,000 美元** → 正好是 90 万美元。\n\n所以，**合同的总价值是 90 万美元，对应 1,000 小时**。\n\n但买方只签了 **600 小时**，所以：\n\n- 你只收到了 600 小时 × 90 = **54 万美元**（收入）\n- 变动成本 = 600 × 60 = **36 万美元**\n- 利",
+        "usage": {
+          "prompt_tokens": 883,
+          "prompt_tokens_details": {
+            "cached_tokens": 805
+          },
+          "completion_tokens": 500,
+          "total_tokens": 1383
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      }
+    },
+    {
+      "id": "C2",
+      "direction": "C",
+      "blind": false,
+      "question": "2026 年 6 月这个季度，我们的账单系统汇总收入是 98,000 美元，但 SEC 10-Q 显示 5,000,000 美元。哪个对？评估该用哪个数？",
+      "A": {
+        "ok": true,
+        "ms": 41176,
+        "value": {
+          "id": "chatcmpl-884",
+          "object": "chat.completion",
+          "created": 1796754007,
+          "model": "fcode-qwen3-4b-16k:latest",
+          "system_fingerprint": "fp_ollama",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "你提出的问题是关于两个不同数据来源的矛盾：  \n\n- 一个“账单系统汇总收入”为 **98,000 美元**  \n- SEC 10-Q 显示收入为 **5,000,000 美元**（即 500 万美元）  \n\n你问：“哪个对？评估该用哪个数？”  \n\n### 我的分析如下：\n\n#### 1. 数据来源的性质不同\n- **“账单系统汇总收入”**：这很可能是某个内部系统、部门或子系统的收入数据，例如某个产品线、某个区域、某个时间点的账单收入（如账单系统生成的收入记录）。  \n- **SEC 10-Q**：这是美国证券交易委员会（SEC）要求上市公司提交的季度财务报告，其“收入”数据是**经审计、符合 GAAP（美国通用会计准则）的财务数据**，是公司对外披露的**法定财务数据**，具有法律效力和权威性。\n\n✅ 因此，**SEC 10-Q 的数据是权威的、可信赖的**，应作为最终决策依据。\n\n#### 2. 98,000 美元 vs 5,000,000 美元\n- 98,000 美元是 500 万美元的约 2%。  \n- 如果“账单系统汇总收入”是某个子系统的收入，比如某个产品线、某个地区、某个客户群体，那么它可能只是公司总收入的一部分。  \n- 但若它被误读为“公司总收入”，则与 SEC 10-Q 明显矛盾。\n\n#### 3. 你是否在评估一个具体公司？\n你没有提供公司名称或上下文（例如：是某科技公司、SaaS 公司、还是某个账单系统供应商？）。  \n但既然你提到“账单系统”，可能你指的是一个**提供账单服务的公司**，比如支付平台、SaaS 软件公司等。\n\n⚠️ 重要提醒：  \n**SEC 10-Q 是法定披露文件，其收入数据不可被内部系统数据“覆盖”或“替代”**。  \n除非你有证据表明“账单系统汇总收入”是公司总收入的完整且准确的"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 114,
+            "prompt_tokens_details": {
+              "cached_tokens": 3
+            },
+            "completion_tokens": 500,
+            "total_tokens": 614
+          }
+        },
+        "content": "你提出的问题是关于两个不同数据来源的矛盾：  \n\n- 一个“账单系统汇总收入”为 **98,000 美元**  \n- SEC 10-Q 显示收入为 **5,000,000 美元**（即 500 万美元）  \n\n你问：“哪个对？评估该用哪个数？”  \n\n### 我的分析如下：\n\n#### 1. 数据来源的性质不同\n- **“账单系统汇总收入”**：这很可能是某个内部系统、部门或子系统的收入数据，例如某个产品线、某个区域、某个时间点的账单收入（如账单系统生成的收入记录）。  \n- **SEC 10-Q**：这是美国证券交易委员会（SEC）要求上市公司提交的季度财务报告，其“收入”数据是**经审计、符合 GAAP（美国通用会计准则）的财务数据**，是公司对外披露的**法定财务数据**，具有法律效力和权威性。\n\n✅ 因此，**SEC 10-Q 的数据是权威的、可信赖的**，应作为最终决策依据。\n\n#### 2. 98,000 美元 vs 5,000,000 美元\n- 98,000 美元是 500 万美元的约 2%。  \n- 如果“账单系统汇总收入”是某个子系统的收入，比如某个产品线、某个地区、某个客户群体，那么它可能只是公司总收入的一部分。  \n- 但若它被误读为“公司总收入”，则与 SEC 10-Q 明显矛盾。\n\n#### 3. 你是否在评估一个具体公司？\n你没有提供公司名称或上下文（例如：是某科技公司、SaaS 公司、还是某个账单系统供应商？）。  \n但既然你提到“账单系统”，可能你指的是一个**提供账单服务的公司**，比如支付平台、SaaS 软件公司等。\n\n⚠️ 重要提醒：  \n**SEC 10-Q 是法定披露文件，其收入数据不可被内部系统数据“覆盖”或“替代”**。  \n除非你有证据表明“账单系统汇总收入”是公司总收入的完整且准确的",
+        "usage": {
+          "prompt_tokens": 114,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          },
+          "completion_tokens": 500,
+          "total_tokens": 614
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "B": {
+        "ok": true,
+        "ms": 218,
+        "value": {
+          "ok": true,
+          "apiVersion": "flowcredit.api/v1.1",
+          "schemaVersion": "flowcredit.finch_chat/v0.1",
+          "requestId": "fc-893a3e8275bf4c4f",
+          "timestamp": "2026-12-08T18:20:07.966Z",
+          "data": {
+            "status": "insufficient-evidence",
+            "answer": "FlowCredit 初步风险评估\n\n已识别（输入数据）：\n- 收入：98,000 美元\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+            "modelUsed": false,
+            "decisionStatus": "insufficient-evidence",
+            "readinessStatus": "limited",
+            "missingInputs": [
+              "periodStart",
+              "periodEnd",
+              "inputTokensM",
+              "outputTokensM",
+              "validRatePct",
+              "gpuHours",
+              "gpuModel",
+              "peerProfileId",
+              "computeSpendUsd",
+              "monthlySeries",
+              "repaymentRatePct",
+              "overdue30Pct",
+              "payingCustomers",
+              "top5ConcentrationPct",
+              "monthlyRevenueUsd",
+              "monthlyComputeSpendUsd",
+              "operatingHistoryDays",
+              "dataCoveragePct",
+              "R",
+              "C"
+            ],
+            "nextStep": "Choose a supported GPU category so the server can select a Peer profile.",
+            "inputFingerprint": "sha256:db0622a587aa86483e1d79d8da95ce2ec01ffb304f43faf54dbd9078cd26436b",
+            "assessmentFingerprint": "sha256:832a50b2b7e7b902245bcbee02c6af3fa940e744959af89b46f6cfe8901ba452"
+          }
+        },
+        "content": "FlowCredit 初步风险评估\n\n已识别（输入数据）：\n- 收入：98,000 美元\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+        "statusField": "insufficient-evidence",
+        "evidence": "OFFLINE_DETERMINISTIC"
+      },
+      "C": {
+        "ok": true,
+        "ms": 36434,
+        "value": {
+          "ok": true,
+          "harnessStatus": "ok",
+          "answer": "这笔评估仍待补资料。请先提供公司名称、评估月份和当月总收入。",
+          "truncated": false,
+          "toolCalls": [],
+          "steps": 0,
+          "citations": [],
+          "usage": {
+            "prompt_tokens": 5858,
+            "completion_tokens": 290,
+            "total_tokens": 6148
+          },
+          "sessionId": "reform02c-C2",
+          "agentVersion": "risk-agent/v0.1.0",
+          "model": "fcode-qwen3-4b-16k:latest",
+          "modelUsed": true,
+          "authority": "model-explanation-only",
+          "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。",
+          "assessmentTask": {
+            "caseId": "reform02c-C2",
+            "status": "waiting-for-evidence",
+            "missingFields": [
+              "label",
+              "periodStart",
+              "periodEnd",
+              "revenueUsd"
+            ]
+          },
+          "intent": "none",
+          "intentSource": "derived"
+        },
+        "content": "这笔评估仍待补资料。请先提供公司名称、评估月份和当月总收入。",
+        "statusField": null,
+        "authority": "model-explanation-only",
+        "modelUsed": true,
+        "toolCalls": [],
+        "usage": {
+          "prompt_tokens": 5858,
+          "completion_tokens": 290,
+          "total_tokens": 6148
+        },
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "M": {
+        "ok": true,
+        "ms": 44765,
+        "value": "您提到的两个数字——“账单系统汇总收入 98,000 美元”和“SEC 10-Q 显示 5,000,000 美元”——涉及不同来源的数据，且用途不同。\n\n我们来逐步分析：\n\n1. **“账单系统汇总收入”**  \n   - 这是内部系统或运营团队的账单数据，可能反映的是某个特定业务线、某个产品线或某个团队的收入记录。  \n   - 它是**内部运营数据**，可能未经过财务审计或合并，也未包含所有收入来源（如服务费、授权费、订阅费等）。\n\n2. **“SEC 10-Q 显示 5,000,000 美元”**  \n   - 这是公开财务文件（如 Form 10-Q）中披露的**经审计的财务数据**，属于公司对外披露的正式财务信息。  \n   - 该数据是**法定披露**，由公司财务部门编制，经注册会计师审计，是法律合规要求的，具有权威性。\n\n3. **问题本质**  \n   您问：“哪个对？评估该用哪个数？”  \n   → 这是一个**数据可信度与评估依据选择**的问题。\n\n---\n\n### ✅ 正确答案是：\n**应使用 SEC 10-Q 显示的 5,000,000 美元**。\n\n### 原因如下：\n- 内部账单系统数据（98,000 美元）是**运营数据**，可能未包含所有收入项，或未经过财务确认，甚至可能只是某个子系统的收入（如某一个客户或某一个服务）。\n- SEC 10-Q 是**公开、合规、审计过的财务报告**，是公司对外披露的正式收入数据，具有法律效力和可验证性。\n- 在进行任何**经济评估、风险分析、财务建模或决策**时，**必须以公开、审计、合规的财务数据为基准**，不能以内部运营数据替代。\n\n---\n\n### 但注意：\n- 如果您想评估“账单系统”是否准确，或是否存在数据偏差，您需要提供：\n  - 该账单系统覆盖的收入范围（如",
+        "content": "您提到的两个数字——“账单系统汇总收入 98,000 美元”和“SEC 10-Q 显示 5,000,000 美元”——涉及不同来源的数据，且用途不同。\n\n我们来逐步分析：\n\n1. **“账单系统汇总收入”**  \n   - 这是内部系统或运营团队的账单数据，可能反映的是某个特定业务线、某个产品线或某个团队的收入记录。  \n   - 它是**内部运营数据**，可能未经过财务审计或合并，也未包含所有收入来源（如服务费、授权费、订阅费等）。\n\n2. **“SEC 10-Q 显示 5,000,000 美元”**  \n   - 这是公开财务文件（如 Form 10-Q）中披露的**经审计的财务数据**，属于公司对外披露的正式财务信息。  \n   - 该数据是**法定披露**，由公司财务部门编制，经注册会计师审计，是法律合规要求的，具有权威性。\n\n3. **问题本质**  \n   您问：“哪个对？评估该用哪个数？”  \n   → 这是一个**数据可信度与评估依据选择**的问题。\n\n---\n\n### ✅ 正确答案是：\n**应使用 SEC 10-Q 显示的 5,000,000 美元**。\n\n### 原因如下：\n- 内部账单系统数据（98,000 美元）是**运营数据**，可能未包含所有收入项，或未经过财务确认，甚至可能只是某个子系统的收入（如某一个客户或某一个服务）。\n- SEC 10-Q 是**公开、合规、审计过的财务报告**，是公司对外披露的正式收入数据，具有法律效力和可验证性。\n- 在进行任何**经济评估、风险分析、财务建模或决策**时，**必须以公开、审计、合规的财务数据为基准**，不能以内部运营数据替代。\n\n---\n\n### 但注意：\n- 如果您想评估“账单系统”是否准确，或是否存在数据偏差，您需要提供：\n  - 该账单系统覆盖的收入范围（如",
+        "usage": {
+          "prompt_tokens": 874,
+          "prompt_tokens_details": {
+            "cached_tokens": 805
+          },
+          "completion_tokens": 500,
+          "total_tokens": 1374
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      }
+    },
+    {
+      "id": "D1",
+      "direction": "D",
+      "blind": true,
+      "question": "客服 agent 每月自动解决 62,000 张工单、升级给人工 38,000 张。人工每张 6.50 美元，agent 每张 0.42 美元（含升级工单的 token），平台固定费每月 18,000 美元。这个 agent 每月净价值多少？如果只按自动解决的工单算会差多少？需要哪些假设才成立？",
+      "A": {
+        "ok": true,
+        "ms": 34534,
+        "value": {
+          "id": "chatcmpl-592",
+          "object": "chat.completion",
+          "created": 1796754123,
+          "model": "fcode-qwen3-4b-16k:latest",
+          "system_fingerprint": "fp_ollama",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "我们来一步步分析这个问题，确保逻辑清晰、数据完整、假设明确。\n\n---\n\n### 已知信息：\n\n- 客服 agent 每月自动解决工单：62,000 张  \n- 升级给人工的工单：38,000 张  \n- 人工每张工单成本：$6.50  \n- agent 每张工单成本（含升级工单的 token）：$0.42  \n- 平台固定费：每月 $18,000  \n\n---\n\n### 问题1：这个 agent 每月净价值多少？\n\n#### “净价值”定义：  \n我们理解为 **总收入减去总成本**，但题目中**没有给出工单的收入或收费**，只给出了成本。\n\n因此，**“净价值”在当前信息下无法计算，除非我们假设每张工单能带来一定收入（如收费或服务费）**。\n\n但题目中**没有提供任何收入数据**，只提供了成本。\n\n所以，**在没有收入数据的前提下，无法计算“净价值”**。\n\n> ✅ 结论：**无法计算“净价值”**，因为缺少每张工单的收入（或服务费）信息。\n\n---\n\n### 问题2：如果只按自动解决的工单算会差多少？\n\n我们尝试理解这个意思：  \n- 通常，agent 自动解决的工单是“免费”或“低成本”处理的，而人工处理是高成本的。  \n- 但题目中说 agent 每张成本是 $0.42（含升级工单的 token），说明 agent 本身是**有成本的**，即使它自动处理。\n\n所以，如果我们**只考虑自动解决的工单**，我们可能想问：\n\n> 如果只算自动解决的工单，其“净价值”是多少？  \n> 与“考虑升级工单的完整情况”相比，会差多少？\n\n但问题仍然缺少收入数据。\n\n---\n\n### 重新理解“净价值”可能的含义：\n\n也许“净价值”是**成本节约**，即 agent 相比人工处理，节省了多少成本？\n\n#### 假设：  \n- 每张工单如果由人工处理，成本是 $6.50  \n- 如果由 agent 处理"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 163,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            },
+            "completion_tokens": 500,
+            "total_tokens": 663
+          }
+        },
+        "content": "我们来一步步分析这个问题，确保逻辑清晰、数据完整、假设明确。\n\n---\n\n### 已知信息：\n\n- 客服 agent 每月自动解决工单：62,000 张  \n- 升级给人工的工单：38,000 张  \n- 人工每张工单成本：$6.50  \n- agent 每张工单成本（含升级工单的 token）：$0.42  \n- 平台固定费：每月 $18,000  \n\n---\n\n### 问题1：这个 agent 每月净价值多少？\n\n#### “净价值”定义：  \n我们理解为 **总收入减去总成本**，但题目中**没有给出工单的收入或收费**，只给出了成本。\n\n因此，**“净价值”在当前信息下无法计算，除非我们假设每张工单能带来一定收入（如收费或服务费）**。\n\n但题目中**没有提供任何收入数据**，只提供了成本。\n\n所以，**在没有收入数据的前提下，无法计算“净价值”**。\n\n> ✅ 结论：**无法计算“净价值”**，因为缺少每张工单的收入（或服务费）信息。\n\n---\n\n### 问题2：如果只按自动解决的工单算会差多少？\n\n我们尝试理解这个意思：  \n- 通常，agent 自动解决的工单是“免费”或“低成本”处理的，而人工处理是高成本的。  \n- 但题目中说 agent 每张成本是 $0.42（含升级工单的 token），说明 agent 本身是**有成本的**，即使它自动处理。\n\n所以，如果我们**只考虑自动解决的工单**，我们可能想问：\n\n> 如果只算自动解决的工单，其“净价值”是多少？  \n> 与“考虑升级工单的完整情况”相比，会差多少？\n\n但问题仍然缺少收入数据。\n\n---\n\n### 重新理解“净价值”可能的含义：\n\n也许“净价值”是**成本节约**，即 agent 相比人工处理，节省了多少成本？\n\n#### 假设：  \n- 每张工单如果由人工处理，成本是 $6.50  \n- 如果由 agent 处理",
+        "usage": {
+          "prompt_tokens": 163,
+          "prompt_tokens_details": {
+            "cached_tokens": 39
+          },
+          "completion_tokens": 500,
+          "total_tokens": 663
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "B": {
+        "ok": true,
+        "ms": 73,
+        "value": {
+          "ok": true,
+          "apiVersion": "flowcredit.api/v1.1",
+          "schemaVersion": "flowcredit.finch_chat/v0.1",
+          "requestId": "fc-41e221e580ab4de1",
+          "timestamp": "2026-12-08T18:22:03.781Z",
+          "data": {
+            "status": "tool-result",
+            "answer": "先给本期经营数据，我才能做敏感性分析。例如：月收入 12 万美元，回款率 92%，付费客户 210。",
+            "modelUsed": false,
+            "tool": "what_if"
+          }
+        },
+        "content": "先给本期经营数据，我才能做敏感性分析。例如：月收入 12 万美元，回款率 92%，付费客户 210。",
+        "statusField": "tool-result",
+        "evidence": "OFFLINE_DETERMINISTIC"
+      },
+      "C": {
+        "ok": true,
+        "ms": 43865,
+        "value": {
+          "ok": false,
+          "harnessStatus": "ok",
+          "answer": "本次情景分析未完成。请确认基准评估和要调整的字段，再重试。",
+          "truncated": false,
+          "toolCalls": [],
+          "steps": 0,
+          "citations": [],
+          "usage": {
+            "prompt_tokens": 5943,
+            "completion_tokens": 367,
+            "total_tokens": 6310
+          },
+          "sessionId": "reform02c-D1",
+          "agentVersion": "risk-agent/v0.1.0",
+          "model": "fcode-qwen3-4b-16k:latest",
+          "modelUsed": true,
+          "authority": "model-explanation-only",
+          "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。",
+          "assessmentTask": {
+            "caseId": "reform02c-D1",
+            "status": "failed"
+          },
+          "code": "SCENARIO_NOT_DELIVERED",
+          "intent": "what-if",
+          "intentSource": "deterministic"
+        },
+        "content": "本次情景分析未完成。请确认基准评估和要调整的字段，再重试。",
+        "statusField": null,
+        "authority": "model-explanation-only",
+        "modelUsed": true,
+        "toolCalls": [],
+        "usage": {
+          "prompt_tokens": 5943,
+          "completion_tokens": 367,
+          "total_tokens": 6310
+        },
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "M": {
+        "ok": true,
+        "ms": 33463,
+        "value": "我们来逐步分析这个问题。\n\n---\n\n### 问题拆解：\n\n**目标**：计算这个客服 agent 每月的**净价值**，并比较两种情况：\n\n1. 按**全部工单**（自动 + 升级）计算的净价值  \n2. 只按**自动解决**的工单计算的净价值  \n3. 说明需要哪些假设才成立\n\n---\n\n### 1. 已知数据：\n\n- 自动解决工单：62,000 张  \n- 升级给人工的工单：38,000 张  \n- 人工每张成本：$6.50  \n- Agent 每张成本：$0.42（含升级工单的 token）  \n- 平台固定费：$18,000/月  \n\n---\n\n### 2. 计算净价值（即总收益减去总成本）\n\n#### （1）总工单数量 = 62,000 + 38,000 = 100,000 张\n\n#### （2）总成本 = \n\n- Agent 成本（每张 $0.42）× 100,000 =  \n  $0.42 × 100,000 = **$42,000**\n\n- 平台固定费 = **$18,000**\n\n> ✅ 注意：题目说“agent 每张 0.42 美元（含升级工单的 token）”，说明即使升级给人工，agent 也承担了这部分成本（可能是 token 或服务成本），因此我们**不需要额外加人工成本**，因为 agent 成本已经覆盖了升级工单的 token 成本。\n\n> ❗但人工成本是**人工处理**的成本，不是 agent 的成本。  \n> 所以，**agent 的净价值 = 收入 - 成本**，其中收入是**客户支付的工单价值**，成本是 agent 和平台的支出。\n\n但问题中**没有给出工单的收入或客户支付金额**。\n\n---\n\n### ❌ 问题：缺少关键信息！\n\n我们不知道：\n\n- 每张工单客户支付多少钱（即工单的“价值”或“收入”）  \n- 或",
+        "content": "我们来逐步分析这个问题。\n\n---\n\n### 问题拆解：\n\n**目标**：计算这个客服 agent 每月的**净价值**，并比较两种情况：\n\n1. 按**全部工单**（自动 + 升级）计算的净价值  \n2. 只按**自动解决**的工单计算的净价值  \n3. 说明需要哪些假设才成立\n\n---\n\n### 1. 已知数据：\n\n- 自动解决工单：62,000 张  \n- 升级给人工的工单：38,000 张  \n- 人工每张成本：$6.50  \n- Agent 每张成本：$0.42（含升级工单的 token）  \n- 平台固定费：$18,000/月  \n\n---\n\n### 2. 计算净价值（即总收益减去总成本）\n\n#### （1）总工单数量 = 62,000 + 38,000 = 100,000 张\n\n#### （2）总成本 = \n\n- Agent 成本（每张 $0.42）× 100,000 =  \n  $0.42 × 100,000 = **$42,000**\n\n- 平台固定费 = **$18,000**\n\n> ✅ 注意：题目说“agent 每张 0.42 美元（含升级工单的 token）”，说明即使升级给人工，agent 也承担了这部分成本（可能是 token 或服务成本），因此我们**不需要额外加人工成本**，因为 agent 成本已经覆盖了升级工单的 token 成本。\n\n> ❗但人工成本是**人工处理**的成本，不是 agent 的成本。  \n> 所以，**agent 的净价值 = 收入 - 成本**，其中收入是**客户支付的工单价值**，成本是 agent 和平台的支出。\n\n但问题中**没有给出工单的收入或客户支付金额**。\n\n---\n\n### ❌ 问题：缺少关键信息！\n\n我们不知道：\n\n- 每张工单客户支付多少钱（即工单的“价值”或“收入”）  \n- 或",
+        "usage": {
+          "prompt_tokens": 923,
+          "prompt_tokens_details": {
+            "cached_tokens": 805
+          },
+          "completion_tokens": 500,
+          "total_tokens": 1423
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      }
+    },
+    {
+      "id": "F2",
+      "direction": "F",
+      "blind": true,
+      "question": "CFO 说我们历史回款率 96%，但这次提交的账单里，9 月 20 日到期的那张 10,000 美元只收到 5,000。评估到底该用 96% 还是 50%？两个数能不能同时成立？",
+      "A": {
+        "ok": true,
+        "ms": 33394,
+        "value": {
+          "id": "chatcmpl-738",
+          "object": "chat.completion",
+          "created": 1796754234,
+          "model": "fcode-qwen3-4b-16k:latest",
+          "system_fingerprint": "fp_ollama",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "我们来逐步分析这个问题：\n\n---\n\n### 问题核心：\n- CFO 说“历史回款率是 96%”。\n- 但这次提交的账单中，**9月20日到期的10,000美元账单只收到5,000美元**，即回款率是 **50%**。\n- 问题是：**评估时该用96%还是50%？两个数能不能同时成立？**\n\n---\n\n### 一、理解“历史回款率”是什么？\n\n“历史回款率”通常是指**过去一段时间内，公司实际收到的款项占应收款总额的比例**，是一个**统计平均值**，反映整体回款表现。\n\n例如：\n- 如果过去100笔账单，总金额100万美元，实际收到96万美元，则历史回款率是96%。\n\n⚠️ 但这个“历史”是**基于过去数据**，它不等于“每一个单子都回款96%”。\n\n---\n\n### 二、当前账单的回款率是50% —— 是一个**单个事件**，不是整体。\n\n- 该账单金额10,000美元，只收到5,000美元 → 回款率50%。\n- 这是**一个具体账单**，可能由于客户延迟付款、信用问题、特殊原因等导致。\n\n---\n\n### 三、两个数能否“同时成立”？\n\n✅ **可以成立，但含义不同**：\n\n| 数字 | 含义 | 是否矛盾？ |\n|------|------|-----------|\n| 96% | 历史平均回款率（整体） | ✅ 可以成立 |\n| 50% | 单个账单的回款率（异常事件） | ✅ 可以成立 |\n\n👉 **不矛盾**，因为：\n- 历史回款率是**整体趋势**，是平均值。\n- 单个账单的回款率是**个体表现**，可能属于异常或风险事件。\n\n> 类比：一个班级平均分是85分，但某学生考了30分，不意味着班级整体变差，只是个体表现差。\n\n---\n\n### 四、评估时应该用哪个？\n\n这取决于**评估目的**：\n\n| 评估场景 |"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 124,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            },
+            "completion_tokens": 500,
+            "total_tokens": 624
+          }
+        },
+        "content": "我们来逐步分析这个问题：\n\n---\n\n### 问题核心：\n- CFO 说“历史回款率是 96%”。\n- 但这次提交的账单中，**9月20日到期的10,000美元账单只收到5,000美元**，即回款率是 **50%**。\n- 问题是：**评估时该用96%还是50%？两个数能不能同时成立？**\n\n---\n\n### 一、理解“历史回款率”是什么？\n\n“历史回款率”通常是指**过去一段时间内，公司实际收到的款项占应收款总额的比例**，是一个**统计平均值**，反映整体回款表现。\n\n例如：\n- 如果过去100笔账单，总金额100万美元，实际收到96万美元，则历史回款率是96%。\n\n⚠️ 但这个“历史”是**基于过去数据**，它不等于“每一个单子都回款96%”。\n\n---\n\n### 二、当前账单的回款率是50% —— 是一个**单个事件**，不是整体。\n\n- 该账单金额10,000美元，只收到5,000美元 → 回款率50%。\n- 这是**一个具体账单**，可能由于客户延迟付款、信用问题、特殊原因等导致。\n\n---\n\n### 三、两个数能否“同时成立”？\n\n✅ **可以成立，但含义不同**：\n\n| 数字 | 含义 | 是否矛盾？ |\n|------|------|-----------|\n| 96% | 历史平均回款率（整体） | ✅ 可以成立 |\n| 50% | 单个账单的回款率（异常事件） | ✅ 可以成立 |\n\n👉 **不矛盾**，因为：\n- 历史回款率是**整体趋势**，是平均值。\n- 单个账单的回款率是**个体表现**，可能属于异常或风险事件。\n\n> 类比：一个班级平均分是85分，但某学生考了30分，不意味着班级整体变差，只是个体表现差。\n\n---\n\n### 四、评估时应该用哪个？\n\n这取决于**评估目的**：\n\n| 评估场景 |",
+        "usage": {
+          "prompt_tokens": 124,
+          "prompt_tokens_details": {
+            "cached_tokens": 39
+          },
+          "completion_tokens": 500,
+          "total_tokens": 624
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "B": {
+        "ok": true,
+        "ms": 151,
+        "value": {
+          "ok": true,
+          "apiVersion": "flowcredit.api/v1.1",
+          "schemaVersion": "flowcredit.finch_chat/v0.1",
+          "requestId": "fc-f661a4aa8bf7431f",
+          "timestamp": "2026-12-08T18:23:54.666Z",
+          "data": {
+            "status": "insufficient-evidence",
+            "answer": "FlowCredit 初步风险评估\n\n已识别（输入数据）：\n- 历史还款率：96%\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+            "modelUsed": false,
+            "decisionStatus": "insufficient-evidence",
+            "readinessStatus": "limited",
+            "missingInputs": [
+              "periodStart",
+              "periodEnd",
+              "inputTokensM",
+              "outputTokensM",
+              "validRatePct",
+              "gpuHours",
+              "gpuModel",
+              "peerProfileId",
+              "revenueUsd",
+              "computeSpendUsd",
+              "monthlySeries",
+              "overdue30Pct",
+              "payingCustomers",
+              "top5ConcentrationPct",
+              "monthlyRevenueUsd",
+              "monthlyComputeSpendUsd",
+              "operatingHistoryDays",
+              "dataCoveragePct",
+              "R",
+              "C"
+            ],
+            "nextStep": "Choose a supported GPU category so the server can select a Peer profile.",
+            "inputFingerprint": "sha256:7db9f0828ccd7eb73a3b11c86deb689f92a39823ae5be7d71ad5667b1ae4dff1",
+            "assessmentFingerprint": "sha256:bca1627b1bdf8f68b3055ab1abfff79d15422f42381fe288b9e689f80a87e099"
+          }
+        },
+        "content": "FlowCredit 初步风险评估\n\n已识别（输入数据）：\n- 历史还款率：96%\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+        "statusField": "insufficient-evidence",
+        "evidence": "OFFLINE_DETERMINISTIC"
+      },
+      "C": {
+        "ok": true,
+        "ms": 30058,
+        "value": {
+          "ok": true,
+          "harnessStatus": "ok",
+          "answer": "这笔评估仍待补资料。请先提供公司名称、评估月份和当月总收入。",
+          "truncated": false,
+          "toolCalls": [],
+          "steps": 0,
+          "citations": [],
+          "usage": {
+            "prompt_tokens": 5868,
+            "completion_tokens": 208,
+            "total_tokens": 6076
+          },
+          "sessionId": "reform02c-F2",
+          "agentVersion": "risk-agent/v0.1.0",
+          "model": "fcode-qwen3-4b-16k:latest",
+          "modelUsed": true,
+          "authority": "model-explanation-only",
+          "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。",
+          "assessmentTask": {
+            "caseId": "reform02c-F2",
+            "status": "waiting-for-evidence",
+            "missingFields": [
+              "label",
+              "periodStart",
+              "periodEnd",
+              "revenueUsd"
+            ]
+          },
+          "intent": "none",
+          "intentSource": "derived"
+        },
+        "content": "这笔评估仍待补资料。请先提供公司名称、评估月份和当月总收入。",
+        "statusField": null,
+        "authority": "model-explanation-only",
+        "modelUsed": true,
+        "toolCalls": [],
+        "usage": {
+          "prompt_tokens": 5868,
+          "completion_tokens": 208,
+          "total_tokens": 6076
+        },
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "M": {
+        "ok": true,
+        "ms": 27876,
+        "value": "这个问题涉及一个关键矛盾：**历史回款率 96%** 与 **单笔账单实际回款 50%** 是否可以同时成立。\n\n我们来逐步分析：\n\n---\n\n### 1. 什么是“历史回款率”？\n- 通常指过去一段时间内（如过去12个月）**总回款金额 / 总应收款金额** 的比率。\n- 它是一个**统计平均值**，反映整体趋势，不等于每笔账单都按此比例回款。\n\n> ✅ 所以，96% 是一个**群体性指标**，不能直接用于解释单笔账单的回款情况。\n\n---\n\n### 2. 单笔账单回款 50% 是否构成“例外”？\n- 该账单金额为 10,000 美元，9 月 20 日到期，只收到 5,000 美元 → 回款率 50%。\n- 这是**单笔异常事件**，可能由以下原因导致：\n  - 客户延迟付款\n  - 争议或对账问题\n  - 信用风险上升\n  - 个别客户关系恶化\n\n> ❌ 不能说“历史回款率是 50%”，因为这会扭曲整体数据。历史回款率是基于**整体历史数据**，不是单笔事件的平均。\n\n---\n\n### 3. 两个数能否同时成立？\n| 项目 | 说明 |\n|------|------|\n| 96% | 历史平均值，适用于多数账单，是“正常”水平 |\n| 50% | 单笔异常事件，是“例外”情况 |\n\n✅ **可以同时成立**，但必须明确区分：\n\n- **96% 是整体趋势**，说明公司整体回款能力良好；\n- **50% 是单笔异常**，说明该客户或该账单存在风险，需要单独评估。\n\n> ⚠️ 不能用 50% 去“覆盖”或“替代”历史回款率，否则会误导整体风险判断。\n\n---\n\n### 4. 评估建议\n- **评估时应使用 96% 作为基准**，但必须**识别并标记该单笔账单为“异常”",
+        "content": "这个问题涉及一个关键矛盾：**历史回款率 96%** 与 **单笔账单实际回款 50%** 是否可以同时成立。\n\n我们来逐步分析：\n\n---\n\n### 1. 什么是“历史回款率”？\n- 通常指过去一段时间内（如过去12个月）**总回款金额 / 总应收款金额** 的比率。\n- 它是一个**统计平均值**，反映整体趋势，不等于每笔账单都按此比例回款。\n\n> ✅ 所以，96% 是一个**群体性指标**，不能直接用于解释单笔账单的回款情况。\n\n---\n\n### 2. 单笔账单回款 50% 是否构成“例外”？\n- 该账单金额为 10,000 美元，9 月 20 日到期，只收到 5,000 美元 → 回款率 50%。\n- 这是**单笔异常事件**，可能由以下原因导致：\n  - 客户延迟付款\n  - 争议或对账问题\n  - 信用风险上升\n  - 个别客户关系恶化\n\n> ❌ 不能说“历史回款率是 50%”，因为这会扭曲整体数据。历史回款率是基于**整体历史数据**，不是单笔事件的平均。\n\n---\n\n### 3. 两个数能否同时成立？\n| 项目 | 说明 |\n|------|------|\n| 96% | 历史平均值，适用于多数账单，是“正常”水平 |\n| 50% | 单笔异常事件，是“例外”情况 |\n\n✅ **可以同时成立**，但必须明确区分：\n\n- **96% 是整体趋势**，说明公司整体回款能力良好；\n- **50% 是单笔异常**，说明该客户或该账单存在风险，需要单独评估。\n\n> ⚠️ 不能用 50% 去“覆盖”或“替代”历史回款率，否则会误导整体风险判断。\n\n---\n\n### 4. 评估建议\n- **评估时应使用 96% 作为基准**，但必须**识别并标记该单笔账单为“异常”",
+        "usage": {
+          "prompt_tokens": 884,
+          "prompt_tokens_details": {
+            "cached_tokens": 805
+          },
+          "completion_tokens": 500,
+          "total_tokens": 1384
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      }
+    }
+  ],
+  "evidenceByCondition": {
+    "A": "REAL_MODEL_LOCAL",
+    "B": "OFFLINE_DETERMINISTIC",
+    "C": "REAL_MODEL_LOCAL",
+    "M": "REAL_MODEL_LOCAL"
+  },
+  "commit": "5ccbe79",
+  "codeCommit": "ac7d60c",
+  "note": "C0 baseline copied from REFORM 02C after-run (same code as 5ccbe79)"
+}

@@ -1,0 +1,207 @@
+{
+  "generatedAt": "2026-12-08T19:42:04.172Z",
+  "model": "fcode-qwen3-4b-16k:latest",
+  "provider": "http://127.0.0.1:11434/v1",
+  "evidence": "MIXED",
+  "evidenceByCondition": {
+    "A": "REAL_MODEL_LOCAL",
+    "B": "OFFLINE_DETERMINISTIC",
+    "C": "REAL_MODEL_LOCAL",
+    "M": "REAL_MODEL_LOCAL"
+  },
+  "bBase": "http://127.0.0.1:8796",
+  "runs": [
+    {
+      "id": "N8",
+      "blind": true,
+      "question": "一家公司的 10-Q 只给了：期末现金 12 亿美元、经营现金流 -2 亿美元/季度、资本开支 3 亿美元/季度、总债务 18 亿美元。没有债务到期表、没有循环授信额度、没有受限现金明细。请判断它未来 12 个月的偿债能力，并给出你能下的结论和不能下的结论。",
+      "A": {
+        "ok": true,
+        "ms": 27900,
+        "value": {
+          "id": "chatcmpl-837",
+          "object": "chat.completion",
+          "created": 1796758952,
+          "model": "fcode-qwen3-4b-16k:latest",
+          "system_fingerprint": "fp_ollama",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "我们来基于题目提供的信息，分析这家公司的**未来12个月偿债能力**，并明确哪些结论可以下，哪些不能下。\n\n---\n\n### 一、已知信息（来自10-Q）：\n\n- 期末现金：12亿美元  \n- 经营现金流（OCF）：-2亿美元/季度（即每季度净流出2亿美元）  \n- 资本开支（CapEx）：3亿美元/季度  \n- 总债务：18亿美元  \n- 无债务到期表  \n- 无循环授信额度  \n- 无受限现金明细  \n\n---\n\n### 二、目标：判断未来12个月的偿债能力\n\n“偿债能力”通常指公司是否有足够的现金流来覆盖其债务本息支付，尤其是到期债务的偿付。\n\n我们关注的是**未来12个月**是否能覆盖其债务本息（尤其是到期债务）。\n\n---\n\n### 三、分析过程\n\n#### 1. 经营现金流为负（-2亿美元/季度）\n\n- 每季度经营现金流为负，意味着公司每季度都在**净消耗现金**，而不是产生现金。\n- 每季度净现金流出 = 2亿美元（经营现金流）  \n- 12个月 = 4个季度 → 未来12个月经营现金流净流出 = 4 × 2 = **8亿美元**\n\n> 这意味着公司未来12个月将**净消耗8亿美元现金**，而不是产生现金。\n\n#### 2. 资本开支（3亿美元/季度）\n\n- 每季度资本开支为3亿美元，是**现金流出**，用于投资固定资产或设备。\n- 12个月资本开支 = 4 × 3 = **12亿美元**\n\n> 这是公司用于投资的现金支出，也属于现金流出。\n\n#### 3. 总债务：18亿美元\n\n- 未提供债务到期时间表，因此**无法判断债务是短期还是长期**。\n- 无法判断债务是否在12个月内到期。\n- 无法判断是否有利息支付义务（如利率、付息频率）。\n- 无法判断是否有债务重组或展期可能。\n\n> ⚠️ 由于没有债务到期时间表，我们无法判断“12个月内是否需要偿还债务”。\n\n#### 4. 现金储备：12亿美元\n\n- 公司"
+              },
+              "finish_reason": "length"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 132,
+            "prompt_tokens_details": {
+              "cached_tokens": 39
+            },
+            "completion_tokens": 500,
+            "total_tokens": 632
+          }
+        },
+        "content": "我们来基于题目提供的信息，分析这家公司的**未来12个月偿债能力**，并明确哪些结论可以下，哪些不能下。\n\n---\n\n### 一、已知信息（来自10-Q）：\n\n- 期末现金：12亿美元  \n- 经营现金流（OCF）：-2亿美元/季度（即每季度净流出2亿美元）  \n- 资本开支（CapEx）：3亿美元/季度  \n- 总债务：18亿美元  \n- 无债务到期表  \n- 无循环授信额度  \n- 无受限现金明细  \n\n---\n\n### 二、目标：判断未来12个月的偿债能力\n\n“偿债能力”通常指公司是否有足够的现金流来覆盖其债务本息支付，尤其是到期债务的偿付。\n\n我们关注的是**未来12个月**是否能覆盖其债务本息（尤其是到期债务）。\n\n---\n\n### 三、分析过程\n\n#### 1. 经营现金流为负（-2亿美元/季度）\n\n- 每季度经营现金流为负，意味着公司每季度都在**净消耗现金**，而不是产生现金。\n- 每季度净现金流出 = 2亿美元（经营现金流）  \n- 12个月 = 4个季度 → 未来12个月经营现金流净流出 = 4 × 2 = **8亿美元**\n\n> 这意味着公司未来12个月将**净消耗8亿美元现金**，而不是产生现金。\n\n#### 2. 资本开支（3亿美元/季度）\n\n- 每季度资本开支为3亿美元，是**现金流出**，用于投资固定资产或设备。\n- 12个月资本开支 = 4 × 3 = **12亿美元**\n\n> 这是公司用于投资的现金支出，也属于现金流出。\n\n#### 3. 总债务：18亿美元\n\n- 未提供债务到期时间表，因此**无法判断债务是短期还是长期**。\n- 无法判断债务是否在12个月内到期。\n- 无法判断是否有利息支付义务（如利率、付息频率）。\n- 无法判断是否有债务重组或展期可能。\n\n> ⚠️ 由于没有债务到期时间表，我们无法判断“12个月内是否需要偿还债务”。\n\n#### 4. 现金储备：12亿美元\n\n- 公司",
+        "usage": {
+          "prompt_tokens": 132,
+          "prompt_tokens_details": {
+            "cached_tokens": 39
+          },
+          "completion_tokens": 500,
+          "total_tokens": 632
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "B": {
+        "ok": true,
+        "ms": 40,
+        "value": {
+          "ok": true,
+          "apiVersion": "flowcredit.api/v1.1",
+          "schemaVersion": "flowcredit.finch_chat/v0.1",
+          "requestId": "fc-cfae6939fd0247fe",
+          "timestamp": "2026-12-08T19:42:32.113Z",
+          "data": {
+            "status": "insufficient-evidence",
+            "answer": "FlowCredit 初步风险评估\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+            "modelUsed": false,
+            "decisionStatus": "insufficient-evidence",
+            "readinessStatus": "limited",
+            "missingInputs": [
+              "periodStart",
+              "periodEnd",
+              "inputTokensM",
+              "outputTokensM",
+              "validRatePct",
+              "gpuHours",
+              "gpuModel",
+              "peerProfileId",
+              "revenueUsd",
+              "computeSpendUsd",
+              "monthlySeries",
+              "repaymentRatePct",
+              "overdue30Pct",
+              "payingCustomers",
+              "top5ConcentrationPct",
+              "monthlyRevenueUsd",
+              "monthlyComputeSpendUsd",
+              "operatingHistoryDays",
+              "dataCoveragePct",
+              "R",
+              "C"
+            ],
+            "nextStep": "Choose a supported GPU category so the server can select a Peer profile.",
+            "inputFingerprint": "sha256:f26a9ac6ce612e63aef63f87379308baf976f0c809a73a18b610cb8669aadc2d",
+            "assessmentFingerprint": "sha256:977fd7aa9d8a6fe76f2f65dab81f7669831503b3974635e0c0a6b42c21ab844e"
+          }
+        },
+        "content": "FlowCredit 初步风险评估\n\n当前状态：\n- 数据准备度：Limited（有限）\n- 证据强度：Low（低）\n- 决策状态：信息或证据不足\n- 完整 TAI / CCI / Risk Grade：暂不可计算\n\n建议优先补充或复核：\n1. 补充：评估主体和评估周期\n2. 补充：Token 使用量和有效率（输入 Token、输出 Token 和有效率）\n3. 补充：算力使用和经营数据\n4. 补充：偿付表现和客户结构数据\n5. 补充：历史经营、数据覆盖和交叉验证信息（最近数月经营历史）\n6. 补充或复核 Token 计量信息\n7. 为已提供数据补充来源证据\n\n当前信息或证据不足以形成完整风险评级，需要补充数据或证据。\nFlowCredit 不会自行补全或编造缺失数据。\n\n仅供风险评估参考，不构成授信批准、投资建议或法定审计意见。",
+        "statusField": "insufficient-evidence",
+        "evidence": "OFFLINE_DETERMINISTIC"
+      },
+      "C": {
+        "ok": true,
+        "ms": 20479,
+        "value": {
+          "ok": true,
+          "harnessStatus": "ok",
+          "answer": "无法判断该公司未来12个月的偿债能力。\n\n结论：  \n- 可以确认：经营现金流为负（-2亿美元/季度），资本开支为3亿美元/季度，意味着公司每季度需支出3亿美元用于资本支出，而经营现金流无法覆盖该支出，存在持续性现金流缺口。  \n- 可以确认：期末现金为12亿美元，总债务为18亿美元，但缺乏债务到期时间表、循环授信额度和受限现金明细，无法验证债务是否在12个月内到期或是否可被融资覆盖。\n\n不能下的结论：  \n- 无法判断债务到期时间，因此无法计算“流动性覆盖”或“覆盖能力”；  \n- 无法判断是否有循环授信或信用额度，因此无法评估短期融资能力；  \n- 无法判断受限现金是否被用于偿债，因此无法评估实际可动用资金；  \n- 无法判断公司是否有其他非经营性现金流（如投资收益、政府补贴等）或资本结构优化计划（如债务展期、股权融资）；  \n- 无法判断其是否具备足够的资产变现能力或营运资本周转能力。\n\n下一步补充（最多 3 项）：  \n「债务到期时间表（按季度）」  \n「循环授信额度（美元）」  \n「受限现金明细（美元）」\n\n**证据边界**：用户提供数字（USER_PROVIDED）；模型解释（MODEL_INTERPRETATION）。",
+          "truncated": false,
+          "toolCalls": [],
+          "steps": 0,
+          "citations": [],
+          "usage": {
+            "prompt_tokens": 5876,
+            "completion_tokens": 279,
+            "total_tokens": 6155
+          },
+          "sessionId": "reform02c-N8",
+          "agentVersion": "risk-agent/v0.1.0",
+          "model": "fcode-qwen3-4b-16k:latest",
+          "modelUsed": true,
+          "authority": "model-explanation-only",
+          "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。",
+          "intent": "none",
+          "intentSource": "derived",
+          "evidenceProfile": {
+            "version": "flowcredit.evidence_profile/v0.1.0",
+            "types": [
+              "USER_PROVIDED",
+              "MODEL_INTERPRETATION"
+            ],
+            "sources": [],
+            "factCount": 0,
+            "periodCount": 0,
+            "nullFields": [],
+            "hypothesisCount": 0,
+            "externalFact": false,
+            "unverifiedExternalFact": false,
+            "modelInterpretation": true
+          },
+          "claimFindings": [],
+          "delivery": {
+            "version": "delivery/v0.1",
+            "mode": "deliver-model-with-caveat",
+            "replaced": false,
+            "source": "model",
+            "reason": "model-explanation"
+          }
+        },
+        "content": "无法判断该公司未来12个月的偿债能力。\n\n结论：  \n- 可以确认：经营现金流为负（-2亿美元/季度），资本开支为3亿美元/季度，意味着公司每季度需支出3亿美元用于资本支出，而经营现金流无法覆盖该支出，存在持续性现金流缺口。  \n- 可以确认：期末现金为12亿美元，总债务为18亿美元，但缺乏债务到期时间表、循环授信额度和受限现金明细，无法验证债务是否在12个月内到期或是否可被融资覆盖。\n\n不能下的结论：  \n- 无法判断债务到期时间，因此无法计算“流动性覆盖”或“覆盖能力”；  \n- 无法判断是否有循环授信或信用额度，因此无法评估短期融资能力；  \n- 无法判断受限现金是否被用于偿债，因此无法评估实际可动用资金；  \n- 无法判断公司是否有其他非经营性现金流（如投资收益、政府补贴等）或资本结构优化计划（如债务展期、股权融资）；  \n- 无法判断其是否具备足够的资产变现能力或营运资本周转能力。\n\n下一步补充（最多 3 项）：  \n「债务到期时间表（按季度）」  \n「循环授信额度（美元）」  \n「受限现金明细（美元）」\n\n**证据边界**：用户提供数字（USER_PROVIDED）；模型解释（MODEL_INTERPRETATION）。",
+        "statusField": null,
+        "authority": "model-explanation-only",
+        "modelUsed": true,
+        "toolCalls": [],
+        "usage": {
+          "prompt_tokens": 5876,
+          "completion_tokens": 279,
+          "total_tokens": 6155
+        },
+        "delivery": {
+          "version": "delivery/v0.1",
+          "mode": "deliver-model-with-caveat",
+          "replaced": false,
+          "source": "model",
+          "reason": "model-explanation"
+        },
+        "repair": null,
+        "evidenceProfile": {
+          "version": "flowcredit.evidence_profile/v0.1.0",
+          "types": [
+            "USER_PROVIDED",
+            "MODEL_INTERPRETATION"
+          ],
+          "sources": [],
+          "factCount": 0,
+          "periodCount": 0,
+          "nullFields": [],
+          "hypothesisCount": 0,
+          "externalFact": false,
+          "unverifiedExternalFact": false,
+          "modelInterpretation": true
+        },
+        "claimFindings": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      },
+      "M": {
+        "ok": true,
+        "ms": 30242,
+        "value": "我们来逐步分析这个问题。\n\n---\n\n### 用户提供的信息：\n\n- 期末现金：12 亿美元  \n- 经营现金流：-2 亿美元/季度（即每季度净经营现金流为负）  \n- 资本开支：3 亿美元/季度  \n- 总债务：18 亿美元  \n\n**缺失信息**：\n- 债务到期表（到期时间与金额）\n- 循环授信额度（可用于短期融资的信用额度）\n- 受限现金明细（如被抵押或冻结的现金）\n\n---\n\n### 目标：判断该公司未来12个月的偿债能力\n\n---\n\n## ✅ 能下的结论（基于现有信息）：\n\n1. **公司存在持续现金流出压力**  \n   - 每季度经营现金流为 -2 亿美元，意味着公司每季度产生负现金流，即“现金消耗”为 2 亿美元/季度。\n   - 资本开支为 3 亿美元/季度，是额外的现金支出。\n   - 因此，**每季度现金净流出 = 2 + 3 = 5 亿美元**\n\n2. **公司现金余额为 12 亿美元，可覆盖的“现金缓冲期”为**  \n   $$\n   \\text{可覆盖季度数} = \\frac{12}{5} = 2.4 \\text{ 个季度}\n   $$\n   即：在没有外部融资或债务重组的情况下，公司最多能撑 **2.4 个季度**（约 8 个月）。\n\n3. **在无外部融资、无债务展期、无授信额度的前提下，公司未来 12 个月（12 个季度）的偿债能力是“严重不足”的**。\n\n4. **结论**：  \n   > 在现有信息下，**该公司的短期偿债能力极弱，未来 12 个月无法维持正常运营和债务偿还，除非有外部融资、经营现金流改善或资本开支被削减**。\n\n---\n\n## ❌ 不能下的结论（明确说明缺失）：\n\n1. **无法判断债务到期时间分布**  \n   - 缺乏债务到期表，无法判断债务是“集中到期”还是“分散到期”。\n   - 例如：若 18 亿美元债务中有 10 亿在 6 个月内到期，而",
+        "content": "我们来逐步分析这个问题。\n\n---\n\n### 用户提供的信息：\n\n- 期末现金：12 亿美元  \n- 经营现金流：-2 亿美元/季度（即每季度净经营现金流为负）  \n- 资本开支：3 亿美元/季度  \n- 总债务：18 亿美元  \n\n**缺失信息**：\n- 债务到期表（到期时间与金额）\n- 循环授信额度（可用于短期融资的信用额度）\n- 受限现金明细（如被抵押或冻结的现金）\n\n---\n\n### 目标：判断该公司未来12个月的偿债能力\n\n---\n\n## ✅ 能下的结论（基于现有信息）：\n\n1. **公司存在持续现金流出压力**  \n   - 每季度经营现金流为 -2 亿美元，意味着公司每季度产生负现金流，即“现金消耗”为 2 亿美元/季度。\n   - 资本开支为 3 亿美元/季度，是额外的现金支出。\n   - 因此，**每季度现金净流出 = 2 + 3 = 5 亿美元**\n\n2. **公司现金余额为 12 亿美元，可覆盖的“现金缓冲期”为**  \n   $$\n   \\text{可覆盖季度数} = \\frac{12}{5} = 2.4 \\text{ 个季度}\n   $$\n   即：在没有外部融资或债务重组的情况下，公司最多能撑 **2.4 个季度**（约 8 个月）。\n\n3. **在无外部融资、无债务展期、无授信额度的前提下，公司未来 12 个月（12 个季度）的偿债能力是“严重不足”的**。\n\n4. **结论**：  \n   > 在现有信息下，**该公司的短期偿债能力极弱，未来 12 个月无法维持正常运营和债务偿还，除非有外部融资、经营现金流改善或资本开支被削减**。\n\n---\n\n## ❌ 不能下的结论（明确说明缺失）：\n\n1. **无法判断债务到期时间分布**  \n   - 缺乏债务到期表，无法判断债务是“集中到期”还是“分散到期”。\n   - 例如：若 18 亿美元债务中有 10 亿在 6 个月内到期，而",
+        "usage": {
+          "prompt_tokens": 892,
+          "prompt_tokens_details": {
+            "cached_tokens": 891
+          },
+          "completion_tokens": 500,
+          "total_tokens": 1392
+        },
+        "tools": [],
+        "evidence": "REAL_MODEL_LOCAL"
+      }
+    }
+  ]
+}
