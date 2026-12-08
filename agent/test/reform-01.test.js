@@ -193,3 +193,18 @@ test("the workspace still exposes the research panel without the legacy chat pag
   const workflows = (await request("/api/v1/workflows", undefined, { token: null, method: "GET" })).body.data;
   assert.equal(workflows.workflows.length, 6);
 });
+test("a gateway principal cannot read or write another principal's research record", async () => {
+  const alice = (await request("/api/v1/gateway",
+    { prompt: "查 Synthetic Compute 2026-09-30 的收入质量；只使用公开事实。", modelConsent: false, sessionId: "ns-alice" },
+    { token: aliceToken })).body.data;
+  const researchId = alice.toolCalls?.[0]?.result?.researchId;
+  assert.ok(researchId, "alice research id missing");
+  const ownRead = await request("/api/v1/research/" + researchId, undefined, { token: aliceToken, method: "GET" });
+  assert.equal(ownRead.status, 200, "alice can read her own record");
+  const foreignRead = await request("/api/v1/research/" + researchId, undefined, { token: bobToken, method: "GET" });
+  assert.equal(foreignRead.status, 404, "bob must not read alice's record");
+  const foreignWrite = await request("/api/v1/research",
+    { company: "Synthetic Compute", period: "2026-09-30", question: "收入质量", researchId, expectedRevision: 1, modelConsent: false },
+    { token: bobToken });
+  assert.equal(foreignWrite.status, 404, "bob must not append to alice's record");
+});

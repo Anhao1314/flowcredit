@@ -35,7 +35,7 @@ import { createResearchHistory } from "./research-history.js";
 import { RESEARCH_PATH, RESEARCH_VERSION, studyBusinessQuestion, validateResearchRequest } from "./business-research.js";
 import { createRiskToolRegistry } from "./risk-tools.js";
 import { createOperatingResearchTool } from "./operating-research-tool.js";
-import { GATEWAY_PATH, GATEWAY_VERSION, createGatewayIdentity, createUnifiedGateway, researchIdFor } from "./unified-gateway.js";
+import { GATEWAY_PATH, GATEWAY_VERSION, createGatewayIdentity, createResearchOwnership, createUnifiedGateway, researchIdFor, principalResearchId } from "./unified-gateway.js";
 import { runQuantResearch } from "./workflows/quant-research.js";
 import { createSecEdgarConnector } from "./connectors/sec-edgar.js";
 import { createSecFilingsConnector } from "./connectors/sec-filings.js";
@@ -240,7 +240,8 @@ function responseMeta(body) {
 
 async function serveResearch(req, res, requestId, context) {
   const canonical = { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: RESEARCH_VERSION };
-  const body = await readJson(req);
+  // The principal guard consumes the body before delegating; reuse it instead of reading twice.
+  const body = context.preParsedBody ?? await readJson(req);
   const result = validateResearchRequest(body);
   if (!result.ok) {
     return sendJson(res, 400, { errorCode: "INVALID_INPUT", error: "Invalid research request.", errorDetails: result.errors }, requestId, canonical);
@@ -808,12 +809,25 @@ async function route(req, res, requestId, context = {}) {
     if (!/^(?:chat-)?[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
       return sendJson(res, 400, { error: "Invalid research ID." }, requestId, agentCanonical());
     }
+    // A principal token may only read research records in its own namespace. The legacy
+    // shared Bearer keeps the single-tenant behaviour, but it is never accepted as proof
+    // that the caller owns an ID that was created by another principal.
+    const principal = context.principal || "legacy-single-tenant";
+    if (principal !== "legacy-single-tenant" && !context.researchOwnership.owns(principal, id)) {
+      return sendJson(res, 404, { error: "Research history not found." }, requestId, agentCanonical());
+    }
     const history = context.researchHistory.get(id);
     return history ? sendJson(res, 200, history, requestId, { ...agentCanonical(), maxBytes: 1024 * 1024 })
       : sendJson(res, 404, { error: "Research history not found." }, requestId, agentCanonical());
   }
   if (req.method === "POST" && url.pathname === RESEARCH_PATH) {
-    return serveResearch(req, res, requestId, context);
+    const principal = context.principal || "legacy-single-tenant";
+    const body = await readJson(req);
+    if (principal !== "legacy-single-tenant" && typeof body?.researchId === "string" &&
+        !context.researchOwnership.owns(principal, body.researchId)) {
+      return sendJson(res, 404, { error: "Research history not found." }, requestId, agentCanonical());
+    }
+    return serveResearch(req, res, requestId, { ...context, preParsedBody: body });
   }
   if (req.method === "POST" && url.pathname === PUBLIC_CHAT_PATH) {
     return serveChat(req, res, requestId, context);
@@ -958,19 +972,22 @@ export function createFlowCreditServer(options = {}) {
   });
   const riskClient = options.riskAgentClient || createRiskClient({ env: options.env || process.env });
   const researchHistory = createResearchHistory({ directory: (options.env || process.env).FC_RESEARCH_HISTORY_DIR || null });
+  const researchOwnership = createResearchOwnership();
   // The tool service owns only the runtime-scoped research identity. It binds the SEC
   // lookup and reuses the published /api/v1/research history/version semantics.
-  async function runAgentBusinessResearch(input, { signal, sessionId } = {}) {
+  async function runAgentBusinessResearch(input, { signal, sessionId, principal = "legacy-single-tenant" } = {}) {
     if (!sessionId) {
       return runBusinessResearch({ ...input, researchId: undefined, expectedRevision: undefined, modelConsent: false }, { signal });
     }
-    const researchId = researchIdFor(sessionId, input.company, input.question);
-    return runBusinessResearch({
+    const researchId = principalResearchId(principal, sessionId, input.company, input.question);
+    const output = await runBusinessResearch({
       ...input,
       researchId,
       expectedRevision: researchHistory.get(researchId)?.revision ?? 0,
       modelConsent: false
     }, { signal });
+    researchOwnership.record(principal, researchId);
+    return output;
   }
   const baseRiskTools = createRiskToolRegistry({ connectors, secEdgar, filings, hkex, priceFeed, research, predictionLedger, computeGraph, governanceEvents });
   let riskTools;
@@ -1003,13 +1020,14 @@ export function createFlowCreditServer(options = {}) {
     audit: options.riskAudit || createRiskAuditLogger(),
     deterministicChat: ({ prompt, sessionId, requestId, signal }) =>
       chatPipeline.buildChatPayload({ prompt, ...(sessionId ? { sessionId } : {}) }, requestId, { signal }),
-    deterministicRouter: ({ prompt, sessionId, signal }) => routeFinchIntent(prompt, {
+    deterministicRouter: ({ prompt, sessionId, signal, principal }) => routeFinchIntent(prompt, {
       draft: sessionId ? chatPipeline.getCaseDraft(sessionId) : null,
       tools: riskTools,
       research,
       company: sessionId ? finchContext.getCompany(sessionId) : null,
       publicDemo: false,
-      sessionId
+      sessionId,
+      principal
     })
   });
   async function runBusinessResearch(input, { signal } = {}) {
@@ -1092,7 +1110,7 @@ export function createFlowCreditServer(options = {}) {
   const gateway = createUnifiedGateway({ agent: riskAgent, history: researchHistory });
   const gatewayIdentity = createGatewayIdentity(options.env || process.env);
   const context = { security, idempotency, assessmentRunner: options.assessmentRunner, assessmentService, chatPipeline, riskAgent,
-    riskClient, riskTools, research, finchContext, cases, gateway, gatewayIdentity, principal: "legacy-single-tenant",
+    riskClient, riskTools, research, finchContext, cases, gateway, gatewayIdentity, researchOwnership, principal: "legacy-single-tenant",
     publicDemoEnabled, demoLimiter, demoDailyLimiter,
     studyBusinessQuestion: runBusinessResearch, researchHistory };
   const server = createServer(async (req, res) => {
@@ -1114,7 +1132,10 @@ export function createFlowCreditServer(options = {}) {
       const canonicalOptions = { canonical: contractMode || publicMode || chatMode || agentMode, apiVersion: publicMode || chatMode || agentMode ? PUBLIC_API_VERSION : undefined, schemaVersion: contractMode || publicMode ? RULE_VERSION_V021 : chatMode || agentMode ? PRODUCT_VERSION_V03 : undefined };
       const gatewayRoute = url.pathname === GATEWAY_PATH || url.pathname === GATEWAY_PATH + "/history";
       const principal = gatewayIdentity(req);
-      const principalRoute = gatewayRoute || [AGENT_ASK_PATH, AGENT_STREAM_PATH, FINCH_AGENT_PATH].includes(url.pathname);
+      // A principal token may authenticate the research surface; ownership is enforced per
+      // record inside the handler, so a principal still cannot read another principal's id.
+      const principalRoute = gatewayRoute || /^\/api\/v1\/research(?:\/[0-9a-f-]+)?$/i.test(url.pathname)
+        || [AGENT_ASK_PATH, AGENT_STREAM_PATH, FINCH_AGENT_PATH].includes(url.pathname);
       const requestContext = { ...context, principal: principal || "legacy-single-tenant" };
       const publicDemo = req.method === "POST" && url.pathname === FINCH_DEMO_PATH;
       if (publicDemo) {

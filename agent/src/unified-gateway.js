@@ -28,6 +28,13 @@ export function researchIdFor(sessionId, company, question) {
   return scopedId(LEGACY_PRINCIPAL, [sessionId, company, question]);
 }
 
+/** Research identity for a principal-scoped session; never reuse the legacy namespace. */
+export function principalResearchId(principal, sessionId, company, question) {
+  return principal === LEGACY_PRINCIPAL
+    ? researchIdFor(sessionId, company, question)
+    : scopedId(principal, [sessionId, company, question]);
+}
+
 /**
  * Parse FC_GATEWAY_API_KEYS as {"principal-id":"secret"}.
  * Invalid configuration fails at startup rather than silently granting legacy access.
@@ -65,6 +72,27 @@ export function createGatewayIdentity(env = {}) {
  * Protocol-independent identity and concurrency boundary. No business logic here.
  * ask/stream delegate to the existing risk agent; history delegates to researchHistory.
  */
+/**
+ * Principal → research-id ownership. IDs are derived from principal scoped session ids,
+ * so a record created through the gateway can be attributed only if we remember the
+ * mapping at creation time. This is deliberately a process-local index (same boundary as
+ * the idempotency store); a multi-instance deployment needs a shared store.
+ */
+export function createResearchOwnership() {
+  const byPrincipal = new Map();
+  return {
+    record(principal, id) {
+      if (!principal || !id) return;
+      const set = byPrincipal.get(principal) ?? new Set();
+      set.add(id);
+      byPrincipal.set(principal, set);
+    },
+    owns(principal, id) {
+      return Boolean(principal && id && byPrincipal.get(principal)?.has(id));
+    }
+  };
+}
+
 export function createUnifiedGateway({ agent, history }) {
   const active = new Set();
 
@@ -88,7 +116,7 @@ export function createUnifiedGateway({ agent, history }) {
     }
     active.add(key);
     try {
-      const result = await agent.askRisk({ ...parsed, sessionId: internalId, signal });
+      const result = await agent.askRisk({ ...parsed, sessionId: internalId, signal, principal });
       return {
         ...result,
         sessionId: externalId,
@@ -116,6 +144,7 @@ export function createUnifiedGateway({ agent, history }) {
         ...parsed,
         sessionId: internalId,
         signal,
+        principal,
         onEvent: event => {
           if (event?.type === "done" && event.result) {
             event = {

@@ -422,7 +422,7 @@ function periodFromPrompt(prompt) {
   return exact ? exact[1] : null;
 }
 
-async function operatingResearch(prompt, tools, contextCompany, publicDemo, sessionId = null, signal = null) {
+async function operatingResearch(prompt, tools, contextCompany, publicDemo, sessionId = null, signal = null, principal = "legacy-single-tenant") {
   const company = companyFromPrompt(prompt) || contextCompany;
   if (!company) return null;
   const period = periodFromPrompt(prompt);
@@ -434,7 +434,7 @@ async function operatingResearch(prompt, tools, contextCompany, publicDemo, sess
   }
   let result;
   try {
-    result = await tools.execute("study_business_question", { request: { company, period, question: String(prompt).trim() } }, { prompt, sessionId, signal });
+    result = await tools.execute("study_business_question", { request: { company, period, question: String(prompt).trim() } }, { prompt, sessionId, signal, principal });
   } catch (error) {
     return { status: "tool-result", tool: "study_business_question", answer: `经营研究未完成：${String(error?.message || error)}` };
   }
@@ -456,7 +456,7 @@ async function operatingResearch(prompt, tools, contextCompany, publicDemo, sess
  * draft 来自当前会话的评估草稿；research 为 createResearchService 的实例。
  * publicDemo=true 时拒绝匿名提交私人经营账簿。
  */
-export async function routeFinchIntent(prompt, { draft = null, tools, research, company = null, publicDemo = false, sessionId = null, signal = null } = {}) {
+export async function routeFinchIntent(prompt, { draft = null, tools, research, company = null, publicDemo = false, sessionId = null, signal = null, principal = "legacy-single-tenant" } = {}) {
   if (!tools || typeof tools.execute !== "function") return null;
   const contextCompany = typeof company === "string" && company ? company : null;
   // “还缺哪些数据？”是草稿补证问题，不是公开公司财务查询；语义路由会误命中 public-financials。
@@ -479,7 +479,7 @@ export async function routeFinchIntent(prompt, { draft = null, tools, research, 
     return governance(prompt, tools, contextCompany);
   }
   if (companyName && /经营研究|收入质量|增长.*现金|现金.*增长|回款.*现金|算力承诺.*覆盖|单位经济|token.*经济/i.test(prompt)) {
-    const result = await operatingResearch(prompt, tools, contextCompany, publicDemo, sessionId, signal);
+    const result = await operatingResearch(prompt, tools, contextCompany, publicDemo, sessionId, signal, principal);
     if (result) return result;
   }
   if (companyName && /^查(?:一下|查|下)?\s/i.test(prompt) && !asksAssessment) {

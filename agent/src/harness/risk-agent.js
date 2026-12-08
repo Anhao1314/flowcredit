@@ -55,9 +55,24 @@ function requestsAssessment(intent, prompt) {
     (intent === "unclear" && /评估|评级|信用风险|交易对手风险|还缺什么证据|assess|credit risk|risk rating/i.test(prompt));
 }
 
-/** A dispatched tool only grounds a claim if the domain operation itself succeeded. */
+/**
+ * A dispatched tool only grounds a claim if the domain operation succeeded AND returned
+ * substance. "ok:true with an empty payload" is not evidence: a validation that lists
+ * missing fields, or a lookup that found nothing, must not make a model claim look sourced.
+ */
 function toolHasEvidence(call) {
-  return Boolean(call?.ok && call.result && call.result.ok !== false && call.result.assessed !== false);
+  const result = call?.result;
+  if (!call?.ok || !result || result.ok === false || result.assessed === false) return false;
+  const substantive = (typeof result.answer === "string" && result.answer.trim())
+    || result.authoritative
+    || (Array.isArray(result.evidence) && result.evidence.length > 0)
+    || (Array.isArray(result.facts) && result.facts.length > 0)
+    || (Array.isArray(result.events) && result.events.length > 0)
+    || (Array.isArray(result.announcements) && result.announcements.length > 0)
+    || (typeof result.status === "string" && ["assessed", "insufficient-evidence", "needs-evidence", "partial-analysis"].includes(result.status))
+    || (typeof result.TAI === "number" && Number.isFinite(result.TAI))
+    || (typeof result.valid === "boolean" && Array.isArray(result.missingInputs) && result.missingInputs.length === 0);
+  return Boolean(substantive);
 }
 
 /**
@@ -175,12 +190,25 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       }
 
       if (result.assessmentTask || !result.ok || result.harnessStatus === "aborted") return result;
+
+      // A grounded tool answer or a complete assessment is a finished research product.
+      // The intent label must never replace it with an intake template: the model already
+      // did the work the template would ask for.
+      const authoritativeAnswer = result.toolCalls?.some(call => toolHasEvidence(call) &&
+        (call.authoritative?.assessmentFingerprint || call.result?.authoritative?.assessmentFingerprint ||
+         typeof call.result?.TAI === "number"));
+      const groundedAnswer = result.toolCalls?.some(call => toolHasEvidence(call) &&
+        typeof call.result?.answer === "string" && call.result.answer.trim().length > 0);
+      const studyAnswer = result.toolCalls?.some(call => call.name === "study_business_question" && call.ok && call.result?.answer);
+      if (studyAnswer) return result;
+
       if (intent === "what-if") {
-        if (result.toolCalls?.some(call => call.name === "what_if" && call.ok && call.result?.assessed)) return result;
+        const scenario = result.toolCalls?.find(call => call.name === "what_if" && call.ok && call.result?.assessed);
+        if (scenario) return result;
+        if (groundedAnswer || authoritativeAnswer) return result;
         return { ...result, ok: false, answer: "本次情景分析未完成。请确认基准评估和要调整的字段，再重试。",
           assessmentTask: { caseId: sessionId, status: "failed" }, code: "SCENARIO_NOT_DELIVERED" };
       }
-      if (result.toolCalls?.some(call => call.name === "study_business_question" && call.ok && call.result?.answer)) return result;
       const assessmentCall = (result.toolCalls ?? []).findLast(call =>
         call.ok && ["assess_prompt", "assess_draft"].includes(call.name));
       const assessment = assessmentCall?.result;
@@ -193,7 +221,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         assessmentTask: assessmentTask(sessionId, assessment) };
       }
 
-      if (!requestsAssessment(intent, prompt)) {
+      if (!requestsAssessment(intent, prompt) || groundedAnswer || authoritativeAnswer) {
         if (requiresToolEvidence(intent, prompt) && !result.toolCalls?.some(toolHasEvidence)) {
           return {
             ...result, ok: false, harnessStatus: "ungrounded", code: "UNGROUNDED_ANSWER",
@@ -215,10 +243,23 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       if (validation) {
         const errors = validation.errors ?? [];
         const missingFields = validation.missingInputs ?? [];
-        if (errors.length || missingFields.length) {
-          const nextSteps = errors.map(error => error.field + ": " + error.message);
-          if (missingFields.length) nextSteps.push("待补字段：" + missingFields.join("、"));
-          return { ...result, answer: nextSteps.join("\n"),
+        const gapLines = [
+          ...errors.map(error => error.field + ": " + error.message),
+          ...(missingFields.length ? ["待补字段：" + missingFields.join("、")] : [])
+        ];
+        // A validation result describes the draft it was run on, not necessarily the user's
+        // question. When the model already produced an answer from the user's own figures,
+        // keep that answer and append the gap list instead of replacing the research with
+        // an intake template. With no figures and no evidence, the template is the honest
+        // output: there is nothing to answer yet.
+        const hasConcreteInput = /\d/.test(prompt) || (result.toolCalls ?? []).some(toolHasEvidence);
+        if (result.answer?.trim() && hasConcreteInput) {
+          const appended = gapLines.length ? `${result.answer}\n\n${gapLines.join("\n")}` : result.answer;
+          return { ...result, answer: appended,
+            assessmentTask: { caseId: sessionId, status: "waiting-for-evidence", missingFields, fieldErrors: errors } };
+        }
+        if (gapLines.length) {
+          return { ...result, answer: gapLines.join("\n"),
             assessmentTask: { caseId: sessionId, status: "waiting-for-evidence", missingFields, fieldErrors: errors } };
         }
         return { ...result, answer: "资料校验通过，可以继续运行风险评估。",
@@ -251,10 +292,10 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
    * same router used when the model is disabled, so it cannot invent company facts.
    * Returns null when the router has nothing better than the model's prose.
    */
-  async function routerRescue(prompt, sessionId, signal) {
+  async function routerRescue(prompt, sessionId, signal, principal = "legacy-single-tenant") {
     if (typeof deterministicRouter !== "function") return null;
     try {
-      const routed = await deterministicRouter({ prompt, sessionId, signal });
+      const routed = await deterministicRouter({ prompt, sessionId, signal, principal });
       if (!routed || typeof routed.answer !== "string" || !routed.answer.trim()) return null;
       return {
         answer: routed.answer,
@@ -274,7 +315,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
   }
 
   /** 确定性回答：chat-pipeline 的结果包装成 agent 结果（含工具轨迹，供产物卡渲染）。 */
-  async function deterministicResult({ prompt, sessionId, requestId, harnessStatus, code = null, note, signal, priorCalls = [] }) {
+  async function deterministicResult({ prompt, sessionId, requestId, harnessStatus, code = null, note, signal, priorCalls = [], principal = "legacy-single-tenant" }) {
     if (priorCalls.some(call => ["assess_prompt", "assess_draft"].includes(call.name) &&
       call.ok && call.result?.authoritative?.assessmentFingerprint)) {
       return { ok: true, harnessStatus, code, note, answer: "", toolCalls: [], steps: 0, citations: citationsFrom(priorCalls),
@@ -285,7 +326,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     // reachable when the model is disabled; it never invents an answer.
     if (typeof deterministicRouter === "function") {
       try {
-        const routed = await deterministicRouter({ prompt, sessionId, requestId, signal });
+        const routed = await deterministicRouter({ prompt, sessionId, requestId, signal, principal });
         if (routed && typeof routed.answer === "string" && routed.answer.trim()) {
           const routedStatus = typeof routed.status === "string" ? routed.status : "tool-result";
           return {
@@ -354,7 +395,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     };
   }
 
-  async function askRisk({ prompt, modelConsent = false, sessionId = null, signal = null } = {}) {
+  async function askRisk({ prompt, modelConsent = false, sessionId = null, signal = null, principal = "legacy-single-tenant" } = {}) {
     const startedAt = auditLogger.nowMs();
     const run = beginRun("ask", startedAt);
     const requestId = `risk-${startedAt}-${runSequence}`;
@@ -369,7 +410,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       // public facts. It cannot invent data, and it never overrides a tool-backed answer.
       if (!result.toolCalls?.some(toolHasEvidence) && namesEntityOrFigure(prompt) &&
           ["unclear"].includes(intentInfo.intent)) {
-        const rescued = await routerRescue(prompt, sessionId, signal);
+        const rescued = await routerRescue(prompt, sessionId, signal, principal);
         if (rescued) result = { ...result, ...rescued, ok: true };
       }
       const finalIntent = intentInfo.intent !== "unclear"
@@ -395,13 +436,13 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     }
 
     if (evidencePackText(prompt) || isAssessmentResume(prompt)) {
-      return await finish(await deterministicResult({ prompt, sessionId, requestId, signal, harnessStatus: "not-requested" }));
+      return await finish(await deterministicResult({ prompt, sessionId, requestId, signal, principal, harnessStatus: "not-requested" }));
     }
 
     // 门禁一：consent——false 时连 transport 都不应被调用；回答来自确定性对话管线。
     if (modelConsent !== true) {
       const result = await deterministicResult({
-        prompt, sessionId, requestId, signal, harnessStatus: "not-requested",
+        prompt, sessionId, requestId, signal, principal, harnessStatus: "not-requested",
         note: "未获得 modelConsent=true：不发送任何文本到模型；以上为确定性对话管线回答，工具轨迹仅供产物卡展示。"
       });
       return await finish(result);
@@ -410,7 +451,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     // 门禁二：未配置密钥 → 降级，不触网。
     if (!model.configured()) {
       const result = await deterministicResult({
-        prompt, sessionId, requestId, signal, harnessStatus: "unconfigured", code: "HARNESS_UNCONFIGURED",
+        prompt, sessionId, requestId, signal, principal, harnessStatus: "unconfigured", code: "HARNESS_UNCONFIGURED",
         note: "未配置 DEEPSEEK_API_KEY：以上为确定性对话管线回答；模型编排需配置密钥。"
       });
       return await finish(result);
@@ -483,7 +524,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
                   message: `tool "${tool.name}" is outside the detected intent "${intentInfo.intent}" (allowed families: ${(allowedFamiliesFor(intentInfo.intent) || []).join(", ") || "none"})`
                 };
               } else {
-                result = { ok: true, tool: tool.name, result: await tool.execute(toolArgs, { signal, sessionId, prompt }) };
+                result = { ok: true, tool: tool.name, result: await tool.execute(toolArgs, { signal, sessionId, prompt, principal }) };
               }
             } catch (error) {
               result = { ok: false, tool: call?.function?.name, error: "TOOL_EXECUTION_ERROR", message: String(error?.message || error) };
@@ -534,7 +575,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     return await finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
   }
 
-  async function askRiskStream({ prompt, modelConsent = false, sessionId = null, onEvent = () => {}, signal = null } = {}) {
+  async function askRiskStream({ prompt, modelConsent = false, sessionId = null, onEvent = () => {}, signal = null, principal = "legacy-single-tenant" } = {}) {
     const startedAt = auditLogger.nowMs();
     const run = beginRun("ask-stream", startedAt);
     const requestId = `risk-${startedAt}-${runSequence}`;
@@ -554,7 +595,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       result = delivery;
       if (!result.toolCalls?.some(toolHasEvidence) && namesEntityOrFigure(prompt) &&
           ["unclear"].includes(intentInfo.intent)) {
-        const rescued = await routerRescue(prompt, sessionId, signal);
+        const rescued = await routerRescue(prompt, sessionId, signal, principal);
         if (rescued) result = { ...result, ...rescued, ok: true };
       }
       if (reasoning) result.reasoning = reasoning;
@@ -583,13 +624,13 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     }
 
     if (evidencePackText(prompt) || isAssessmentResume(prompt)) {
-      return await finish(await deterministicResult({ prompt, sessionId, requestId, signal, harnessStatus: "not-requested" }));
+      return await finish(await deterministicResult({ prompt, sessionId, requestId, signal, principal, harnessStatus: "not-requested" }));
     }
 
     if (modelConsent !== true) {
       think("[route] modelConsent=false → 确定性管线：parser v0.3 解析 → 引擎计算；任何文本都不会发送给模型");
       const result = await deterministicResult({
-        prompt, sessionId, requestId, signal, harnessStatus: "not-requested",
+        prompt, sessionId, requestId, signal, principal, harnessStatus: "not-requested",
         note: "未获得 modelConsent=true：不发送任何文本到模型；以上为确定性对话管线回答，工具轨迹仅供产物卡展示。"
       });
       return await finish(result);
@@ -598,7 +639,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     if (!model.configured()) {
       think("[route] 已同意但未配置 DEEPSEEK_API_KEY → 降级为确定性管线；模型编排不可用，结果仍由工具产出");
       const result = await deterministicResult({
-        prompt, sessionId, requestId, signal, harnessStatus: "unconfigured", code: "HARNESS_UNCONFIGURED",
+        prompt, sessionId, requestId, signal, principal, harnessStatus: "unconfigured", code: "HARNESS_UNCONFIGURED",
         note: "未配置 DEEPSEEK_API_KEY：以上为确定性对话管线回答；模型编排需配置密钥。"
       });
       return await finish(result);
@@ -705,7 +746,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
                 }, 2000);
                 progressTimer.unref?.();
                 try {
-                  result = { ok: true, tool: tool.name, result: await tool.execute(toolArgs, { signal, sessionId, prompt }) };
+                  result = { ok: true, tool: tool.name, result: await tool.execute(toolArgs, { signal, sessionId, prompt, principal }) };
                 } finally {
                   clearInterval(progressTimer);
                 }
