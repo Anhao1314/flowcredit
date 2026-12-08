@@ -142,6 +142,9 @@ export function renderFactorDiagnostics(diagnostics, { maxRows = 6 } = {}) {
     const pct = diagnostics.ddObservations ? Math.round(diagnostics.ddCoverage / diagnostics.ddObservations * 1000) / 10 : null;
     lines.push(`- DD 覆盖：${diagnostics.ddCoverage}/${diagnostics.ddObservations ?? "n/a"}${pct == null ? "" : `（${pct}%）`}`);
   }
+  if (diagnostics.labels?.positives != null) {
+    lines.push(`- 主标签正例：${diagnostics.labels.positives}；有标签方差期数：${diagnostics.labels.variancePeriods ?? "n/a"}`);
+  }
   if (diagnostics.ddWeakPeriods?.length) {
     lines.push(`- 标签期 DD 不足 3：${diagnostics.ddWeakPeriods.map(item => `${item.period}=${item.ddUsable}/${item.labeled}`).join("、")}`);
   }

@@ -236,6 +236,9 @@ test("credit-event labels keep the primary report and add a separate proxy compa
   });
   const built = await service.buildPanel({ tickers: ["AAA", "BBB", "CCC"], periods: 4 });
   assert.equal(built.labelStatus, "credit-events");
+  assert.equal(built.stats.creditEventPositives, 2);
+  assert.equal(built.stats.creditEventPeriods, 2);
+  assert.deepEqual(built.stats.creditEventTickers, ["AAA"]);
   const report = service.factorReport({ panelId: built.panelId });
   assert.equal(report.labels.source, "credit-events-file");
   assert.ok(report.proxyCompanion, "event labels must carry a clearly separate proxy companion");

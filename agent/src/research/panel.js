@@ -647,6 +647,12 @@ export function createResearchService({ secEdgar, priceFeed = null, explicitLabe
     if (hasCreditEvents) {
       panel.observations = annotateObservationsWithCreditEvents(panel.observations, creditEvents.events);
       panel.labelStatus = "credit-events";
+      const strictPositives = panel.observations.filter(item => item.labelCreditEvent === 1);
+      const broadPositives = panel.observations.filter(item => item.labelDistressEvent === 1);
+      panel.stats.creditEventPositives = strictPositives.length;
+      panel.stats.distressEventPositives = broadPositives.length;
+      panel.stats.creditEventPeriods = new Set(strictPositives.map(item => item.periodEnd)).size;
+      panel.stats.creditEventTickers = [...new Set(strictPositives.map(item => item.ticker))].sort();
     }
     sequence += 1;
     const panelId = `rp-${createHash("sha256").update(`${panel.generatedAt}|${sequence}|${panel.requested.join(",")}`).digest("hex").slice(0, 12)}`;
@@ -679,6 +685,21 @@ export function createResearchService({ secEdgar, priceFeed = null, explicitLabe
       : eventLabels && Object.keys(eventLabels).length ? "credit-events-file"
       : null;
     const report = computeFactorReport(entry.panel, { ...(effective ? { labels: effective } : {}), ...(source ? { labelsSource: source } : {}) });
+    if (source === "credit-events-file" && effective) {
+      const byPeriod = new Map();
+      for (const [key, value] of Object.entries(effective)) {
+        const period = String(key).split("|")[1] || "unknown";
+        const values = byPeriod.get(period) ?? [];
+        values.push(value);
+        byPeriod.set(period, values);
+      }
+      const variancePeriods = [...byPeriod.values()].filter(values => values.includes(1) && values.includes(0)).length;
+      report.labels = {
+        ...report.labels,
+        positives: Object.values(effective).filter(value => value === 1).length,
+        variancePeriods
+      };
+    }
     // 事件标签通常稀疏（少数事件期才有 0/1 方差）；额外给一个明确标注的代理标签伴随报告，
     // 让 DD 基准/Δ|IC| 在代理标签下仍可计算。主报告标签口径不变。
     const proxyReport = source === "credit-events-file" ? computeFactorReport(entry.panel, {}) : null;

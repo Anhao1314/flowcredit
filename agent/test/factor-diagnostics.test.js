@@ -89,6 +89,7 @@ test("diagnostics expose per-period DD gaps and missing reasons from panel stats
 
 test("proxy companion computes Δ|IC| vs DD separately from the primary event labels", () => {
   const diagnostics = buildFactorDiagnostics(report({
+    labels: { source: "credit-events-file", periods: 24, positives: 1, variancePeriods: 1 },
     proxyCompanion: {
       labelStatus: "proxy-market",
       labels: { source: "proxy-market", periods: 20 },
@@ -101,6 +102,7 @@ test("proxy companion computes Δ|IC| vs DD separately from the primary event la
   assert.equal(diagnostics.proxyCompanion.benchmark.meanIc, 0.116);
   assert.equal(diagnostics.proxyCompanion.rows[0].incrementalAbsIcVsDd, 0.319);
   const text = renderFactorDiagnostics(diagnostics);
+  assert.match(text, /主标签正例：1；有标签方差期数：1/);
   assert.match(text, /代理标签伴随诊断/);
   assert.match(text, /代理标签 DD 基准：meanIC 0.116（16 期）/);
   assert.match(text, /Δ\|IC\| vs DD \+0.319/);

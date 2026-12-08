@@ -78,6 +78,9 @@ export async function runDataHealth(input = {}, { tools } = {}) {
     `- DD 覆盖：${ddCoverage}/${observations}（${pct(ddCoverage, observations) ?? "n/a"}%）；标签覆盖：${labeled}/${observations}（${pct(labeled, observations) ?? "n/a"}%）`,
     `- 标签状态：${panel.labelStatus ?? "n/a"}`
   ];
+  if (stats.creditEventPositives != null) {
+    lines.push(`- 信用事件正例：严格 ${stats.creditEventPositives} / 广义 ${stats.distressEventPositives ?? 0}；有正例期数 ${stats.creditEventPeriods ?? 0}；正例标的 ${(stats.creditEventTickers || []).join("、") || "无"}`);
+  }
   const reasonEntries = Object.entries(ddReasons).sort((a, b) => b[1] - a[1]);
   if (reasonEntries.length) {
     lines.push(`- DD 缺失原因：${reasonEntries.map(([reason, count]) => `${reason} ${count}`).join(" · ")}`);
