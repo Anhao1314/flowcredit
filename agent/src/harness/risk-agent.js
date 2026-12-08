@@ -406,7 +406,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
    * correct or remove them, but may not add new unsupported numbers. If the repair
    * does not reduce the error count, the original (redacted) answer is kept.
    */
-  async function reviewAndRepair(result, { prompt, intent, signal = null } = {}) {
+  async function reviewAndRepair(result, { prompt, intent, signal = null, startedAt = null } = {}) {
     if (!result.answer || ["deterministic-tools", "deterministic-chat"].includes(result.authority) ||
         result.delivery?.mode === "refuse-external") return result;
     let review = verifyClaims({ answer: result.answer, prompt, toolCalls: result.toolCalls ?? [], intent });
@@ -415,6 +415,9 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     if (review.errors.length) {
       const before = review.errors.length;
       const findingLines = review.errors.slice(0, 6).map(finding => `- ${finding.code}: ${finding.message}`).join("\n");
+      if (startedAt && Date.now() - startedAt > 60_000) {
+        repair = { attempted: false, reason: "TIME_BUDGET" };
+      } else {
       const messages = [
         { role: "system", content: "You are correcting an economic research answer. Fix only the claims listed by the verifier. Do not add new numbers that are not in the user prompt or tool payloads. If a number cannot be supported, remove it or write [未核实]. Keep the useful analysis and state assumptions." },
         { role: "user", content: `Question:\n${prompt}\n\nOriginal answer:\n${result.answer}\n\nVerifier findings:\n${findingLines}\n\nReturn the corrected answer only.` }
@@ -442,6 +445,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         }
       } else {
         repair = { attempted: false, reason: "BUDGET" };
+      }
       }
     }
     const answer = review.answer + (review.boundary && !review.answer.includes("**证据边界**") ? review.boundary : "");
@@ -566,7 +570,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       // against the prompt and structured tool payloads.
       if (enriched.answer && !["deterministic-tools", "deterministic-chat"].includes(enriched.authority) &&
           enriched.delivery?.mode !== "refuse-external") {
-        Object.assign(enriched, await reviewAndRepair(enriched, { prompt, intent: finalIntent.intent, signal }));
+        Object.assign(enriched, await reviewAndRepair(enriched, { prompt, intent: finalIntent.intent, signal, startedAt }));
       }
       if (enriched.ok && enriched.harnessStatus === "ok" && enriched.answer) sessionAppend(sessionId, prompt, enriched.answer);
       const finishedAt = auditLogger.nowMs();
@@ -763,7 +767,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       const enriched = { ...result, ...finalIntent };
       if (enriched.answer && !["deterministic-tools", "deterministic-chat"].includes(enriched.authority) &&
           enriched.delivery?.mode !== "refuse-external") {
-        Object.assign(enriched, await reviewAndRepair(enriched, { prompt, intent: finalIntent.intent, signal }));
+        Object.assign(enriched, await reviewAndRepair(enriched, { prompt, intent: finalIntent.intent, signal, startedAt }));
       }
       if (enriched.ok && enriched.harnessStatus === "ok" && enriched.answer) sessionAppend(sessionId, prompt, enriched.answer);
       const finishedAt = auditLogger.nowMs();

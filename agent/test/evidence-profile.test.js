@@ -34,6 +34,13 @@ test("external-fact predicate separates self-contained math from company retriev
   assert.equal(externalFactSignal("NBIS 最新 10-Q 的现金和债务是多少？"), true);
 });
 
+test("external-fact predicate ignores domain acronyms such as PUE/ARPU/FCF", () => {
+  assert.equal(externalFactSignal("120 张 GPU，PUE 1.25，利用率 55%，报价 A 和 B 哪个更便宜？"), false);
+  assert.equal(externalFactSignal("收入增长 18%，客户下降 5%，ARPU 增长 24%，能否同时成立？"), false);
+  assert.equal(externalFactSignal("根据 10-Q 摘录：经营现金流 95，capex 260，FCF 应该是多少？"), false);
+  assert.equal(externalFactSignal("一家公司的 10-Q 只给了现金 12 亿、OCF -2 亿/季度、capex 3 亿/季度、总债务 18 亿，能否判断 12 个月偿债能力？"), false);
+});
+
 test("evidence index distinguishes user numbers, public facts and null fields", () => {
   const index = buildEvidenceIndex({
     prompt: "CoreWeave 2025 年收入是多少？我们有 10 万美元。",

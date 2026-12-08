@@ -36,7 +36,9 @@ const TYPE_LABELS = Object.freeze({
 const GENERIC_PROPER = new Set([
   "AI", "GPU", "CPU", "API", "SEC", "CEO", "CFO", "COO", "IPO", "LLM", "TAI", "CCI", "PD", "USD",
   "CNY", "HKD", "EUR", "RMB", "US", "HK", "Q1", "Q2", "Q3", "Q4", "FY", "THE", "THIS", "WHAT",
-  "HOW", "WHY", "WHEN", "WHERE", "WHICH", "REVENUE", "PROFIT", "CASH", "DEBT", "INCOME", "TOKEN"
+  "HOW", "WHY", "WHEN", "WHERE", "WHICH", "REVENUE", "PROFIT", "CASH", "DEBT", "INCOME", "TOKEN",
+  "PUE", "SLA", "ARPU", "FCF", "OCF", "EBITDA", "CAPEX", "OPEX", "ROI", "ROE", "EPS", "MRR", "ARR",
+  "KPI", "IR", "GAAP", "XBRL", "USD", "GW", "MW", "KW", "KWH", "H100", "A100"
 ]);
 
 const EXTERNAL_INTENTS = new Set([
@@ -149,10 +151,13 @@ export function classifyToolResult(call) {
 export function companySignal(prompt) {
   const text = String(prompt || "");
   const ticker = (text.match(/\b[A-Z]{2,6}\b/g) || []).some(token => !GENERIC_PROPER.has(token));
-  const proper = (text.match(/\b[A-Z][A-Za-z0-9&.-]{2,}\b/g) || [])
-    .some(token => !GENERIC_PROPER.has(token.toUpperCase()) && !/^(The|This|What|How|Why|When|Where|Which)$/i.test(token));
-  const chinese = /[\u4e00-\u9fff]{2,}(?:公司|集团|控股|科技|智能|云)/.test(text) && !/我们公司|贵公司|公司名称/i.test(text);
-  return ticker || proper || chinese;
+  // CamelCase names (CoreWeave, MiniMax) are company signals; a title-case English
+  // word such as "Offer" or "Total" is not. Tickers cover NBIS/APLD/CRWV.
+  const camel = (text.match(/\b[A-Z][a-z]+[A-Z][A-Za-z0-9&.-]*\b/g) || [])
+    .some(token => !GENERIC_PROPER.has(token.toUpperCase()));
+  const chinese = /[\u4e00-\u9fff]{2,}(?:公司|集团|控股|科技|智能|云)/.test(text) &&
+    !/一家公司|这家公司|该公司|某公司|我们公司|贵公司|公司名称/i.test(text);
+  return ticker || camel || chinese;
 }
 
 /**
