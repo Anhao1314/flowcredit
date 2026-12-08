@@ -109,12 +109,12 @@ Schema：`agent/contracts/finch-chat-output.schema.json`（1,221 字节，2020-1
 
 > 现有信用评估 listing 使用的是 `/api/v1/assess` + `draft` 契约，与本 composer 契约**不同**。两者不能混用同一份 schema；切换时调用地址与两份 schema 必须同时更新，或注册独立的 research/chat listing。
 
-## 6. 尚未完成（部署前必须处理）
+## 6. 尚未完成（Finch 上线前）
 
 1. **头像视频**：Finch 要求 MP4/WebM ≤ 20 MB，仓库内没有；需运营侧提供并上传后才能创建 version。
-2. **线上部署**：当前线上是 `external-alpha-v0.1.1`，本端点尚未部署。
+2. **线上部署**：`external-alpha-v0.2.3` 已部署到 Railway；Finch listing 仍需把旧 `/api/v1/assess` 切到 `/api/v1/finch`。
 3. **实时合约测试**：必须对目标 draft version 跑通 Finch 的 live contract test；本研究契约里记录的仍是 pending。
-4. **限流/配额**：P4 无自动重试；服务端已有固定窗口限流，但未按 Finch 调用量做配额。
+4. **限流/配额**：P4 无自动重试；Bearer API 有固定窗口限流，公网页面入口另有按 IP 的分钟/日限额，但尚无按 Finch 租户的配额。
 
 ## 7. 人面入口 `/finch-chat`
 
