@@ -224,9 +224,17 @@ Discovery 01 完成了三件事：
 
 这两点比主代理的“总 token 对比”更能说明“机制增加没有买到正确率”。
 
-### 4.5 结论
+### 4.5 独立复核的关键发现
 
-- 在当前本地 4B 模型上，**“更多机制 → 更多 token/时间 → 更少正确结论”** 是可观察的事实。
+子代理 `research/agent-e-efficiency.md` 用同一份原始数据做了去重与 like-for-like 对照，得出三个更强的结论：
+
+1. **C 的成本主要是“重发指令”，不是“思考”**：C 的 prompt 占总 token 的 **91.7%**（02C-after 29,471/32,137）、C1 91.4%、新任务 89.4%；A 仅 21.4%。固定前缀约 5.9k token（system prompt + 22 个工具 schema），而 21 条历史 C 记录中 **20 条 `toolCalls=[]`**（唯一例外是新任务 N5 调用了 `extract_from_text` 与 `lookup_public_company`）。本样本中这部分前缀没有被工具消费。
+2. **“更省 token”不等于更省资源**：C1 token 比 C0 低 17%，但同批 4 题（排除 B1）时间 **+105.4%**（137,046→281,509 ms）；A 与 M 的 token 在 before/after/C0b/C1 中完全不变（2,556 / 5,596），只有 C 的机制在增加时延。
+3. **A 与 M 输出逐字节相同，M 多花的 3,800 token / 43,053 ms 边际产出为 0**：M 的每正确答案成本 3,489.5 token，是 A（1,589.5）的 2.2 倍，而两者 5 题文本完全一致。
+
+### 4.6 结论
+
+- 在当前本地 4B 模型上，**“更多机制 → 更多 token/时间 → 更少正确结论”** 是可观察的事实；C1 每正确一个答案 26,582 token，是 A 的 **16.7 倍**、M 的 **7.6 倍**。
 - 唯一可说的是：`calculate` 把算术正确性从模型转移到引擎，可能降低“算错”的概率；但本轮没有在真实模型上验证调用率，因此不能声称已提高效率。
 - 没有真实用户付费数据，**Agent 经济效率的“价值侧”仍是未知**。
 
@@ -252,8 +260,8 @@ Discovery 01 完成了三件事：
 | 子代理 | 任务 | 状态 | 记录 |
 |---|---|---|---|
 | A | AI 经济数据可得性/缺口 | **完成** | `research/agent-a-data-landscape.md`（94 行）：10 个变量中仅 4 个真正机器可读；最大缺口是 GPU 利用率；RPO 可取消性是第二缺口 |
-| B | CoreWeave 计算/口径独立复算 | 运行中（截至报告草稿） | `research/agent-b-audit.md`（待落盘） |
-| C | Agent 效率数据独立统计 | **部分完成**：数据文件已独立生成，说明文档未落盘 | `agent-efficiency.json`（含 exclusions、like-for-like 4 题对照、per-condition 比率） |
+| B | CoreWeave 计算/口径独立复算 | **NOT_RUN**：子代理未在报告截止前落盘 | 无；§6.3 记录主代理自行抽查 |
+| C | Agent 效率数据独立统计 | **完成** | `research/agent-e-efficiency.md`（132 行）+ `agent-efficiency.json`：含去重、like-for-like 4 题对照、per-condition 比率 |
 
 ### 6.2 主代理自身复核
 
@@ -265,7 +273,7 @@ Discovery 01 完成了三件事：
 
 ### 6.3 未完成的独立性
 
-- 子代理 B（CoreWeave 独立复算）与 C（Agent 效率独立统计）截至本报告未落盘；本报告不会用主代理判断冒充独立审查。
+- 子代理 B（CoreWeave 独立复算）未落盘，标记 NOT_RUN；C（Agent 效率）已完成并采纳。本报告不会用主代理判断冒充 B 的独立审查。
 - 主代理自行做的独立抽查（2026-12-09）：
   - 用 `companyconcept` API 单独复核 revenue / OCF / capex / debt：数值与 `companyfacts` 一致。
   - 发现 `us-gaap:LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths` 在 2026-09-30 被填成 **10,974**，而 10-Q 表里 10,974 是 **2027 全年**、2026 剩余是 **2,433**；该 XBRL 标签与披露表不一致。报告已改用“2026 剩余 + 2027 的 9/12 = 10,663.5”作为估计，并显式标注为 estimate。

@@ -480,12 +480,18 @@
   "grandTotals": {
     "experimentsCounted": 6,
     "rowsTotal": 40,
-    "rowsWithMeasuredTokens": 38,
     "totalTokens": 176552,
     "totalMs": 1841496,
     "usableTotal": 15,
     "correctTotal": 5,
-    "note": "C rows from 6 primary files + one copy of the A/B/M baseline series. runs-c0.json, the N8 rerun and four A1 calibration files are excluded."
+    "note": "C rows from 6 primary files + one copy of the A/B/M baseline series. runs-c0.json, the N8 rerun and four A1 calibration files are excluded.",
+    "rowsWithModelUsage": 33,
+    "rowsWithoutModelUsage": 7,
+    "rowsWithoutModelUsageBreakdown": [
+      "5 rows: condition B is deterministic, no model call by design",
+      "2 rows: C1 B1 and 02C-before C B1 recorded usage=null (abort/timeout); not imputed",
+      "the 02C-before M B1 row is also usage=null in its source file, but condition M is counted once from runs-local.json (after), where all 5 rows have usage"
+    ]
   },
   "unknowns": [
     "vendor invoice price: local Ollama model, zero marginal API price; no USD cost asserted",
