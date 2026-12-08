@@ -292,8 +292,20 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
 
       const failedTool = result.toolCalls?.find(call => !call.ok || call.result?.ok === false);
       if (failedTool || ["unavailable", "max-steps-reached"].includes(result.harnessStatus)) {
-        return { ...result, ok: false, code: failedTool?.result?.code ?? failedTool?.error?.code ?? result.code ?? "ASSESSMENT_TOOL_FAILED",
-          answer: "这笔评估未完成。请重试，已提交的有效材料可以继续使用。",
+        // Failure feedback must tell the model what failed and what is still usable, so the
+        // next turn can correct the path instead of repeating it. The user-facing copy stays
+        // short; the structured detail is carried alongside it.
+        const succeeded = (result.toolCalls ?? []).filter(toolHasEvidence).map(call => call.name);
+        const code = failedTool?.error?.code ?? failedTool?.result?.code ?? result.code ?? "ASSESSMENT_TOOL_FAILED";
+        return { ...result, ok: false, code,
+          failure: {
+            code,
+            tool: failedTool?.name ?? null,
+            message: failedTool?.error?.message ?? failedTool?.result?.message ?? null,
+            usableTools: succeeded,
+            retryable: code !== "MODEL_ABORTED" && code !== "INTERNAL_WORK_BUDGET_EXCEEDED"
+          },
+          answer: "这笔评估未完成。请重试，已提交的有效材料可以继续使用。" + (succeeded.length ? `（已取得：${succeeded.join("、")}）` : ""),
           assessmentTask: { caseId: sessionId, status: "failed" } };
       }
       return { ...result, truncated: false, answer: "这笔评估仍待补资料。请先提供公司名称、评估月份和当月总收入。",
