@@ -150,6 +150,20 @@
   .session-toggle { display: flex; align-items: center; gap: 4px; color: var(--faint); font-size: 10.5px; white-space: nowrap; cursor: pointer; }
   .session-toggle input { margin: 0; accent-color: var(--accent); }
   .route { margin-left: auto; color: var(--faint); font: 10px var(--mono); white-space: nowrap; }
+  .cap-btn { flex: none; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); padding: 4px 9px; font-size: 11px; cursor: pointer; white-space: nowrap; }
+  .cap-btn:hover { color: var(--accent); border-color: var(--accent); }
+  dialog#cap-dialog { width: min(860px, calc(100vw - 28px)); max-height: min(82vh, 720px); padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--text); box-shadow: 0 24px 80px rgba(0,0,0,.28); overflow: auto; }
+  dialog#cap-dialog::backdrop { background: rgba(0,0,0,.35); backdrop-filter: blur(2px); }
+  .cap-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 16px 18px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .cap-head h3 { margin: 0; font-size: 15px; }
+  .cap-head button { margin-left: auto; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; font-size: 18px; }
+  .cap-head button:hover { background: var(--user); color: var(--text); }
+  .cap-sub { margin: 10px 18px 0; color: var(--muted); font-size: 12px; }
+  .cap-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; padding: 14px 18px 20px; }
+  .cap-group h4 { margin: 0 0 6px; color: var(--faint); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .cap-item { display: block; width: 100%; text-align: left; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--text); padding: 7px 8px; cursor: pointer; font-size: 12.5px; }
+  .cap-item:hover { border-color: var(--line); background: var(--user); }
+  .cap-item small { display: block; color: var(--faint); font-size: 10.5px; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .send-circle { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--text); color: var(--bg); font-size: 16px; cursor: pointer; transition: opacity .15s, transform .15s; }
   .send-circle:hover { transform: translateY(-1px); }
   .send-circle:disabled { background: var(--line); color: var(--faint); cursor: not-allowed; transform: none; }
@@ -165,6 +179,7 @@
     .quick-grid { grid-template-columns: 1fr; }
     .verdict-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .route { display: none; }
+    .cap-groups { grid-template-columns: 1fr; }
     .user .bubble { max-width: 88%; }
   }
 </style>
@@ -197,6 +212,7 @@
         <input type="checkbox" id="session-toggle" /> 模拟 session
       </label>
       <span class="route" id="route-label">Finch P4 · 公开演示</span>
+      <button class="cap-btn" id="cap-btn" type="button" title="所有能力">能力</button>
       <button class="send-circle" id="send" type="submit" title="发送" aria-label="发送">↑</button>
     </div>
   </form>
@@ -206,6 +222,15 @@
 <div class="sr-only" aria-hidden="true">
   <span id="session-label"></span>
 </div>
+
+<dialog id="cap-dialog">
+  <div class="cap-head">
+    <h3>所有能力都在对话框里</h3>
+    <button id="cap-close" type="button" aria-label="关闭">×</button>
+  </div>
+  <p class="cap-sub">选一个模板填入输入框，也可以直接自然语言提问。不会跳转页面。</p>
+  <div class="cap-groups" id="cap-groups"></div>
+</dialog>
 
 <script>
 (() => {
@@ -223,6 +248,10 @@
   const modeButtons = [...document.querySelectorAll("[data-mode]")];
   const sessionToggle = document.getElementById("session-toggle");
   const sideNote = document.getElementById("side-note");
+  const capButton = document.getElementById("cap-btn");
+  const capDialog = document.getElementById("cap-dialog");
+  const capGroups = document.getElementById("cap-groups");
+  const capClose = document.getElementById("cap-close");
   let busy = false;
   let activeAbort = null;
   let mode = "finch";
@@ -410,7 +439,7 @@
       avatar,
       wordmark,
       el("p", "welcome-sub", "把经营问题问清楚，把数字算明白。"),
-      el("p", "welcome-copy", "直接描述一家 AI 推理 / GPU 算力公司的经营数据，或选一个示例。模型只负责编排与解释；TAI / CCI / 等级与指纹由确定性引擎产出。")
+      el("p", "welcome-copy", "直接描述一家 AI 推理 / GPU 算力公司的经营数据，或选一个示例。点「能力」或按 / 查看全部功能；模型只负责编排与解释，TAI / CCI / 等级与指纹由确定性引擎产出。")
     );
     const grid = el("div", "quick-grid");
     for (const [label, prompt] of QUICK) {
@@ -423,6 +452,69 @@
     welcome.append(grid);
     threadInner.append(welcome);
     document.getElementById("brand-avatar").innerHTML = botAvatarSVG(24, "idle", true);
+  }
+
+  const CAPABILITIES = [
+    {
+      group: "数据发现",
+      items: [
+        ["评估一家公司", "评估 CoreWeave"],
+        ["公开财务", "帮我查一下 CoreWeave 的收入"],
+        ["算力承诺", "CoreWeave 承诺了多少算力"],
+        ["治理事件", "CoreWeave 管理层变动"],
+        ["港股公告", "查一下 MiniMax 的港股公告"]
+      ]
+    },
+    {
+      group: "信用评估",
+      items: [
+        ["粘贴经营数据", "评估一家 AI 推理公司：月收入 120000 美元，回款率 92%，逾期率 5%，付费客户 210。"],
+        ["还缺哪些数据", "还缺哪些数据？"],
+        ["情景分析", "如果回款率降到 85% 会怎样？"]
+      ]
+    },
+    {
+      group: "研究裁决",
+      items: [
+        ["因子研究", "跑一下 IC 分析"],
+        ["评分模型", "拟合一个评分模型"],
+        ["历史回放", "回放一下历史表现"],
+        ["校准表", "校准一下评分和结果"],
+        ["预测裁判", "我们写的预测判分了吗"],
+        ["知识图谱", "算力是什么"]
+      ]
+    }
+  ];
+
+  function renderCapabilities() {
+    capGroups.replaceChildren();
+    for (const group of CAPABILITIES) {
+      const section = el("div", "cap-group");
+      section.append(el("h4", null, group.group));
+      for (const [label, prompt] of group.items) {
+        const button = el("button", "cap-item", label);
+        button.type = "button";
+        button.append(el("small", null, prompt));
+        button.addEventListener("click", () => {
+          closeCapabilities();
+          text.value = prompt;
+          autoResize();
+          text.focus();
+        });
+        section.append(button);
+      }
+      capGroups.append(section);
+    }
+  }
+
+  function openCapabilities() {
+    if (typeof capDialog.showModal === "function") capDialog.showModal();
+    else capDialog.setAttribute("open", "");
+  }
+
+  function closeCapabilities() {
+    if (typeof capDialog.close === "function") capDialog.close();
+    else capDialog.removeAttribute("open");
   }
 
   function addUser(prompt) {
@@ -873,6 +965,17 @@
     }
   });
   text.addEventListener("input", autoResize);
+  text.addEventListener("keydown", event => {
+    if (event.key === "/" && !text.value.trim()) {
+      event.preventDefault();
+      openCapabilities();
+    }
+  });
+  capButton.addEventListener("click", openCapabilities);
+  capClose.addEventListener("click", closeCapabilities);
+  capDialog.addEventListener("click", event => {
+    if (event.target === capDialog) closeCapabilities();
+  });
   newButton.addEventListener("click", resetConversation);
   for (const button of modeButtons) {
     button.addEventListener("click", () => setMode(button.dataset.mode));
@@ -881,6 +984,7 @@
     if (!busy) resetConversation();
   });
 
+  renderCapabilities();
   updateModeChrome();
   renderWelcome();
   setStatus("就绪", "ok");
