@@ -11,7 +11,7 @@
 Discovery 01 完成了三件事：
 
 1. **计算归位**：把关键经济算术从“模型先算、核验器后罚”改为“引擎执行、模型引用”。注册受限 `calculate` 工具；修正 `250/250=1=100%` 被误判、`9,500万=95M` 被误遮蔽、`+8.00 美元` 数量级未被拦截三类问题。23 项计算回归全部通过。
-2. **第一份真实 AI 企业研究**：CoreWeave Q3 2026 vs Q3 2025、9M 2026 vs 9M 2025，31 个 SEC facts、42 项确定性计算。结论是**增长真实且有合同支撑，但尚未转化为自由现金流，且高度依赖外部融资**。
+2. **第一份真实 AI 企业研究**：CoreWeave Q3 2026 vs Q3 2025、9M 2026 vs 9M 2025，31 个 SEC facts、45 项确定性计算。结论是**增长真实且有合同支撑，但尚未转化为自由现金流，且高度依赖外部融资**。
 3. **第一份 Agent 经济效率研究**：用 02C/02D 的原始运行记录统计 token、时间与交付质量；证明“更多 token / 更多机制”没有带来更好的经济结论。
 
 **核心判断**：FlowCredit 现在能回答一个真实的 AI 经济问题，并清楚区分事实、计算、解释与未知。它还没有证明 Model Amplification，也没有证明商业价值；本轮不宣称任何一项。
@@ -131,7 +131,7 @@ Discovery 01 完成了三件事：
 | Debt + operating lease + finance lease | $66.85B | 47,505 + 18,697 + 649 |
 | Cash（含受限） | $6.40B | 4,122 + 1,405 + 877 |
 | Net debt | **$60.45B** | 66.85 − 6.40 |
-| Debt+leases / Equity | **16.6x** | 66.85 / 4.025 |
+| Debt+leases / Equity | **16.6x** | 66.85 / 4.025（2025-09-30 为 4.88x，债务+经营租赁一年增 234%/296%） |
 | 未来 12 个月到期本金（估计） | $10.66B | 2026 剩余 2,433 + 2027 的 9/12（10,974×0.75）；XBRL 的“NextTwelveMonths”标签实际是 2027 全年，已弃用 |
 | 12 个月到期本金 / 现金（含受限） | **1.67x** | 10,663.5 / 6,404 |
 | RPO | $132.3B | 132,300 |
@@ -226,7 +226,7 @@ Discovery 01 完成了三件事：
 
 | 文件 | 内容 | 等级 |
 |---|---|---|
-| `agent/eval/discovery01/coreweave-research.json` | 31 个 SEC facts、42 项计算、定性摘录、来源 URL | PUBLIC_DOCUMENTED + OFFLINE_DETERMINISTIC |
+| `agent/eval/discovery01/coreweave-research.json` | 31 个 SEC facts、45 项计算、定性摘录、来源 URL | PUBLIC_DOCUMENTED + OFFLINE_DETERMINISTIC |
 | `agent/eval/discovery01/coreweave-facts.json` | 原始 facts 快照（含 accession/filed） | PUBLIC_DOCUMENTED |
 | `agent/eval/discovery01/coreweave-research.mjs` | 可复现脚本（只读 SEC） | 代码 |
 | `agent/eval/discovery01/calc-regression.json` | 23 项计算回归 | OFFLINE_DETERMINISTIC |

@@ -153,6 +153,9 @@ calc("ytd_revenue_growth_minus_ocf_growth_pp", "(((r26 / r25) - 1) - ((ocf26 / o
 calc("deferred_revenue_to_ytd_revenue_pct", "(deferred / r26) * 100", { deferred: balance.deferredRevenue.val, r26: ytd_26.revenue.val }, "%", "Deferred revenue balance / 9M revenue");
 calc("debt_due_12m_to_cash_x", "debt12 / (cash + rc + rnc)", { debt12: debtPrincipal.next12mEstimateUsd, cash: balance.cash.val, rc: balance.restrictedCurrent.val, rnc: balance.restrictedNoncurrent.val }, "x", "Estimated next-12-month principal (2026 remainder + 9/12 of 2027) / cash incl. restricted; estimate, not a filed fact");
 calc("debt_due_12m_to_ocf_x", "debt12 / ocf26", { debt12: debtPrincipal.next12mEstimateUsd, ocf26: ytd_26.ocf.val }, "x", "Estimated next-12-month principal / 9M OCF; estimate, not a filed fact");
+calc("debt_plus_leases_to_equity_prior_x", "(debt + oplease) / equity", { debt: 14_205_268_000, oplease: 4_724_341_000, equity: 3_878_000_000 }, "x", "2025-09-30, excluding finance leases (not fetched for that date)");
+calc("debt_growth_pct", "(debt26 / debt25 - 1) * 100", { debt26: balance.debt.val, debt25: 14_205_268_000 }, "%", "2026-09-30 vs 2025-09-30 carrying amount");
+calc("operating_lease_growth_pct", "(oplease26 / oplease25 - 1) * 100", { oplease26: balance.operatingLease.val, oplease25: 4_724_341_000 }, "%", "2026-09-30 vs 2025-09-30");
 
 const facts = Object.fromEntries(Object.entries({ q3_26, q3_25, ytd_26, ytd_25, balance }).map(([group, values]) => [
   group,
@@ -168,6 +171,14 @@ const output = {
   entity: { name: payload.entityName, cik: CIK, sourceUrl: FACTS_URL, userAgent: UA },
   facts,
   debtPrincipal,
+  priorBalance: {
+    asOf: "2025-09-30",
+    debtUsd: 14_205_268_000,
+    operatingLeaseUsd: 4_724_341_000,
+    equityUsd: 3_878_000_000,
+    cashUsd: 1_894_000_000,
+    note: "Same XBRL concepts at the prior-year balance-sheet date; used to show the direction of leverage, not to restate the prior quarter."
+  },
   calculations,
   qualitative: {
     filing: {
