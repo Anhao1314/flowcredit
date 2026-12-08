@@ -34,6 +34,8 @@ test("mutating Agent endpoints are protected and host defaults to loopback", () 
   assert.equal(isProtectedApi("POST", "/fc/ai/v0.3/assess"), true);
   assert.equal(isProtectedApi("POST", "/fc/ai/v0.3/import/csv"), true);
   assert.equal(isProtectedApi("GET", "/fc/ai/v0.3/schema"), false);
+  // 公开演示入口走独立限流，不进入 Bearer 保护面；生产由 PUBLIC_DEMO_ENABLED 控制。
+  assert.equal(isProtectedApi("POST", "/api/web/finch"), false);
   // v0.4.0 收敛：v0.1/v0.2/v0.2.1 路由已删除，不再进入受保护面
   assert.equal(isProtectedApi("POST", "/fc/ai/run"), false);
   assert.equal(isProtectedApi("POST", "/fc/ai/v0.2/ask"), false);

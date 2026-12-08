@@ -122,11 +122,13 @@ Schema：`agent/contracts/finch-chat-output.schema.json`（1,221 字节，2020-1
 - 会话 id 与会话记录存在浏览器 `sessionStorage`；刷新页面保留当前会话，点「新对话」清空并换新 session。
 - `Enter` 发送，`Shift+Enter` 换行；发送中禁用输入与按钮。
 - 工具结果会显示 `工具` 徽章；评估结果继续显示 TAI/CCI/等级/缺口/指纹。
-- 页面只调用同源 `/api/v1/finch`，与 Finch composer 请求形状一致。
+- **公网页面不接触 API Key**：页面调用同源 `POST /api/web/finch`，服务端持有 `FLOWCREDIT_API_KEY` 并带 Bearer 转发；该入口只走确定性路由，忽略浏览器传来的 `X-FlowCredit-Model-Consent/Required`，不会消耗 DeepSeek 额度。
+- 公开入口按客户端 IP 限流：`PUBLIC_DEMO_MAX_REQUESTS` 次/分钟（默认 20）+ `PUBLIC_DEMO_DAILY_MAX` 次/天（默认 200）；生产必须显式设置 `PUBLIC_DEMO_ENABLED=true`。
+- 本地 `localhost` 访问时保留「本地实时」SSE 模式；公网部署隐藏该模式，避免匿名模型调用。
 
 ## 9. 模型编排（DeepSeek）
 
-`/finch-chat` 页面**固定走 DeepSeek**，发送：
+`/api/v1/finch` 的模型编排仍由调用方显式开启，页面公网入口不开启：
 
 ```http
 X-FlowCredit-Model-Consent: true
@@ -135,6 +137,7 @@ X-FlowCredit-Model-Required: true
 
 - `Required: true` 表示**禁止回退**：DeepSeek 未配置、调用失败或没有实际发生模型调用时，返回 503/502 错误，不返回确定性答案。
 - 直接调用 `/api/v1/finch` 的 API 客户端仍默认确定性；只有带 `X-FlowCredit-Model-Consent: true` 才走 agent 循环，带 `X-FlowCredit-Model-Required: true` 才强制不可回退。
+- `/finch-chat` 的「本地实时」模式只在 localhost 显示，调用 `/api/v1/finch/stream`；公网页面固定确定性。
 - 开启后，本轮交给 `harness/risk-agent.js`（有界 4 步、22 工具、consent 门禁），模型通过 DeepSeek 的 OpenAI-compatible API 做工具选择与解释。
 - 环境变量（由部署方在 gitignored `.env` 或平台 secret 中配置）：
 

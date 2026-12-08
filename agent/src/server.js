@@ -55,6 +55,8 @@ const CHAT_PAGE_PATH = "/chat";
 const FINCH_CHAT_PAGE_PATH = "/finch-chat";
 const FINCH_ASSESS_PATH = "/api/finch/assess";
 const FINCH_AGENT_PATH = "/api/finch/agent";
+// 公开演示入口：同源页面用，不带 Bearer；只允许确定性路径，永远不触发模型。
+const FINCH_DEMO_PATH = "/api/web/finch";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const SITE_ROOT = resolve(process.env.FC_SITE_ROOT || "/site");
@@ -349,7 +351,7 @@ async function serveChat(req, res, requestId, context) {
  * Finch composer 入口：{content:[{type:"text",text}]} → 确定性 chat → 投影后的 data。
  * 无模型调用；幂等键作用在归一化后的 prompt 上。输出再过一次 schema，防止投影漂移。
  */
-async function serveFinchChat(req, res, requestId, context) {
+async function serveFinchChat(req, res, requestId, context, { publicDemo = false } = {}) {
   const body = await readJson(req);
   const parsed = readComposerPrompt(body);
   if (!parsed.ok) {
@@ -369,8 +371,9 @@ async function serveFinchChat(req, res, requestId, context) {
     sessionId = rawSession.trim();
   }
   // 模型编排必须显式同意；header 而不是 body，保持 composer 形状不变。
-  const modelConsent = /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-consent"] || ""));
-  const modelRequired = /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-required"] || ""));
+  // 公开演示强制关闭模型：不信任浏览器传来的 consent/required，避免匿名请求消耗模型额度。
+  const modelConsent = !publicDemo && /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-consent"] || ""));
+  const modelRequired = !publicDemo && /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-required"] || ""));
   const operation = async () => {
     if (modelConsent) {
       if (modelRequired && !(typeof context.riskClient?.configured === "function" && context.riskClient.configured())) {
@@ -721,6 +724,12 @@ async function route(req, res, requestId, context = {}) {
   if (req.method === "POST" && url.pathname === FINCH_CHAT_STREAM_PATH) {
     return serveFinchChatStream(req, res, requestId, context);
   }
+  if (req.method === "POST" && url.pathname === FINCH_DEMO_PATH) {
+    if (!context.publicDemoEnabled) {
+      return sendJson(res, 404, { errorCode: "NOT_FOUND", error: "Public demo is disabled." }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
+    }
+    return serveFinchChat(req, res, requestId, context, { publicDemo: true });
+  }
   if (req.method === "POST" && url.pathname === FINCH_CHAT_PATH) {
     return serveFinchChat(req, res, requestId, context);
   }
@@ -809,9 +818,29 @@ function computeGraphForServer(env) {
   return loadComputeGraphFile(env?.FC_COMPUTE_GRAPH_FILE || DEFAULT_COMPUTE_GRAPH_FILE);
 }
 
+function positiveEnvInt(value, fallback) {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
 export function createFlowCreditServer(options = {}) {
-  const security = securityConfig(options.env || process.env);
+  const env = options.env || process.env;
+  const security = securityConfig(env);
   const limiter = new FixedWindowRateLimiter({ windowMs: security.rateLimitWindowMs, maxRequests: security.rateLimitMaxRequests, now: options.now || Date.now });
+  // 公开演示默认只在非 production 开启；生产必须显式 PUBLIC_DEMO_ENABLED=true。
+  const publicDemoEnabled = env.PUBLIC_DEMO_ENABLED == null
+    ? String(env.NODE_ENV || "") !== "production"
+    : /^(1|true|yes|on)$/i.test(String(env.PUBLIC_DEMO_ENABLED));
+  const demoLimiter = new FixedWindowRateLimiter({
+    windowMs: positiveEnvInt(env.PUBLIC_DEMO_WINDOW_MS, 60_000),
+    maxRequests: positiveEnvInt(env.PUBLIC_DEMO_MAX_REQUESTS, 20),
+    now: options.now || Date.now
+  });
+  const demoDailyLimiter = new FixedWindowRateLimiter({
+    windowMs: 24 * 60 * 60 * 1000,
+    maxRequests: positiveEnvInt(env.PUBLIC_DEMO_DAILY_MAX, 200),
+    now: options.now || Date.now
+  });
   const idempotency = options.idempotencyStore || new IdempotencyStore({ ttlMs: security.idempotencyTtlMs, maxEntries: security.idempotencyMaxEntries, now: options.now || Date.now });
   const assessmentService = createAssessmentService({
     brain, connectors, sessions, invocationTimeoutMs: security.invocationTimeoutMs,
@@ -944,6 +973,7 @@ export function createFlowCreditServer(options = {}) {
   }
   const context = { security, idempotency, assessmentRunner: options.assessmentRunner, assessmentService, chatPipeline, riskAgent,
     riskClient, riskTools, research, finchContext,
+    publicDemoEnabled, demoLimiter, demoDailyLimiter,
     studyBusinessQuestion: runBusinessResearch, researchHistory };
   const server = createServer(async (req, res) => {
     const requestId = `fc-${randomUUID().replaceAll("-", "").slice(0, 16)}`;
@@ -962,7 +992,25 @@ export function createFlowCreditServer(options = {}) {
       const agentMode = url.pathname === AGENT_ASK_PATH || url.pathname === AGENT_STREAM_PATH
         || url.pathname === FINCH_AGENT_PATH;
       const canonicalOptions = { canonical: contractMode || publicMode || chatMode || agentMode, apiVersion: publicMode || chatMode || agentMode ? PUBLIC_API_VERSION : undefined, schemaVersion: contractMode || publicMode ? RULE_VERSION_V021 : chatMode || agentMode ? PRODUCT_VERSION_V03 : undefined };
-      if (isProtectedApi(req.method, url.pathname)) {
+      const publicDemo = req.method === "POST" && url.pathname === FINCH_DEMO_PATH;
+      if (publicDemo) {
+        if (!context.publicDemoEnabled) {
+          output = sendJson(res, 404, { errorCode: "NOT_FOUND", error: "Public demo is disabled." }, requestId, canonicalOptions);
+        } else {
+          const rate = context.demoLimiter.consume(clientKey(req, security));
+          const daily = context.demoDailyLimiter.consume(clientKey(req, security));
+          res.setHeader("X-FlowCredit-Demo", "true");
+          res.setHeader("RateLimit-Limit", String(rate.limit));
+          res.setHeader("RateLimit-Remaining", String(Math.min(rate.remaining, daily.remaining)));
+          res.setHeader("RateLimit-Reset", new Date(Math.min(rate.resetAt, daily.resetAt)).toISOString());
+          if (!rate.allowed || !daily.allowed) {
+            res.setHeader("Retry-After", String(Math.max(rate.retryAfterSeconds, daily.retryAfterSeconds)));
+            output = sendJson(res, 429, { errorCode: "RATE_LIMIT_EXCEEDED", error: "Public demo rate limit exceeded." }, requestId, canonicalOptions);
+          } else if (!acceptsJson(req)) {
+            output = sendJson(res, 415, { errorCode: "UNSUPPORTED_MEDIA_TYPE", error: "Content-Type must be application/json." }, requestId, canonicalOptions);
+          } else output = await route(req, res, requestId, context);
+        }
+      } else if (isProtectedApi(req.method, url.pathname)) {
         const rate = limiter.consume(clientKey(req, security));
         res.setHeader("RateLimit-Limit", String(rate.limit));
         res.setHeader("RateLimit-Remaining", String(rate.remaining));

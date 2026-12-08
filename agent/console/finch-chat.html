@@ -149,29 +149,11 @@
   .session-toggle { display: flex; align-items: center; gap: 4px; color: var(--faint); font-size: 10.5px; white-space: nowrap; cursor: pointer; }
   .session-toggle input { margin: 0; accent-color: var(--accent); }
   .route { margin-left: auto; color: var(--faint); font: 10px var(--mono); white-space: nowrap; }
-  .key-state { color: var(--faint); font: 10px var(--mono); white-space: nowrap; }
-  .key-state.ok { color: var(--good); }
-  .key-state.missing { color: var(--warn); }
-  .key-btn { border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--muted); padding: 2px 7px; font: 10px var(--mono); cursor: pointer; white-space: nowrap; }
-  .key-btn:hover { color: var(--accent); border-color: var(--accent); }
   .send-circle { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--text); color: var(--bg); font-size: 16px; cursor: pointer; transition: opacity .15s, transform .15s; }
   .send-circle:hover { transform: translateY(-1px); }
   .send-circle:disabled { background: var(--line); color: var(--faint); cursor: not-allowed; transform: none; }
   .send-circle.stop { background: var(--danger); color: #fff; font-size: 11px; }
   .foot-note { width: min(820px, 100%); margin: 9px auto 0; color: var(--faint); font-size: 10px; text-align: center; }
-
-  /* ── API key dialog ─────────────────────────────────────────── */
-  dialog { width: min(420px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text); box-shadow: 0 24px 80px rgba(0,0,0,.25); }
-  dialog::backdrop { background: rgba(0,0,0,.35); backdrop-filter: blur(2px); }
-  .key-form { padding: 18px; }
-  .key-form h3 { margin: 0; font-size: 15px; }
-  .key-form p { margin: 6px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.55; }
-  .key-form input { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; outline: 0; background: var(--bg); color: var(--text); font: 12px var(--mono); }
-  .key-form input:focus { border-color: var(--accent); }
-  .key-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-  .key-actions button { padding: 7px 13px; border-radius: 8px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: 12px; }
-  .key-actions .primary { border-color: var(--accent); background: var(--accent); color: #fff; }
-  .key-actions .primary:hover { opacity: .92; }
 
   @media (max-width: 720px) {
     .topbar { padding: 12px 16px; gap: 8px; }
@@ -213,9 +195,7 @@
       <label class="session-toggle" title="Finch P4 默认不转发自定义 header；勾选后模拟平台转发会话 id">
         <input type="checkbox" id="session-toggle" /> 模拟 session
       </label>
-      <span class="route" id="route-label">Finch P4 · 非流式</span>
-      <span class="key-state missing" id="key-state">未设置 Key</span>
-      <button class="key-btn" id="key-btn" type="button" title="设置 API Key">Key</button>
+      <span class="route" id="route-label">Finch P4 · 公开演示</span>
       <button class="send-circle" id="send" type="submit" title="发送" aria-label="发送">↑</button>
     </div>
   </form>
@@ -225,18 +205,6 @@
 <div class="sr-only" aria-hidden="true">
   <span id="session-label"></span>
 </div>
-
-<dialog id="key-dialog">
-  <form class="key-form" id="key-form">
-    <h3>API Key</h3>
-    <p>线上服务启用了 Bearer 鉴权。Key 只保存在本机浏览器 localStorage，不会写入聊天内容或仓库。</p>
-    <input id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="FLOWCREDIT_API_KEY" />
-    <div class="key-actions">
-      <button type="button" id="key-cancel">取消</button>
-      <button type="button" class="primary" id="key-save">保存并使用</button>
-    </div>
-  </form>
-</dialog>
 
 <script>
 (() => {
@@ -250,26 +218,19 @@
   const sessionLabel = document.getElementById("session-label");
   const newButton = document.getElementById("new");
   const routeLabel = document.getElementById("route-label");
+  const modeGroup = document.querySelector(".mode");
   const modeButtons = [...document.querySelectorAll("[data-mode]")];
   const sessionToggle = document.getElementById("session-toggle");
   const sideNote = document.getElementById("side-note");
-  const keyState = document.getElementById("key-state");
-  const keyButton = document.getElementById("key-btn");
-  const keyDialog = document.getElementById("key-dialog");
-  const keyInput = document.getElementById("key-input");
-  const keySave = document.getElementById("key-save");
-  const keyCancel = document.getElementById("key-cancel");
   let busy = false;
   let activeAbort = null;
   let mode = "finch";
 
   const SESSION_KEY = "flowcredit.finch.session";
-  const API_KEY = "flowcredit.apiKey";
+  const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const FINCH_DEMO_PATH = "/api/web/finch";
   const readStore = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
   const writeStore = (key, value) => { try { sessionStorage.setItem(key, value); } catch { /* private mode */ } };
-  const readKey = () => { try { return localStorage.getItem(API_KEY) || ""; } catch { return ""; } };
-  const REQUIRE_KEY = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  const canSend = () => !REQUIRE_KEY || Boolean(readKey());
   let session = readStore(SESSION_KEY) || ("web-" + crypto.randomUUID());
   writeStore(SESSION_KEY, session);
   sessionLabel.textContent = session;
@@ -714,17 +675,7 @@
     scrollToBottom();
   }
 
-  function authHeaders() {
-    const key = readKey();
-    return key ? { "Authorization": "Bearer " + key } : {};
-  }
-
   async function sendFinch(prompt, turn) {
-    if (!canSend()) {
-      openKeyDialog();
-      setStatus("先设置 API Key", "error");
-      return;
-    }
     const startedAt = performance.now();
     busy = true;
     send.disabled = true;
@@ -735,16 +686,16 @@
     setBotMood("think");
     turn.model.textContent = "Finch P4";
     try {
-      const headers = { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID(), ...authHeaders() };
+      const headers = { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() };
       if (sessionToggle.checked) headers["X-FlowCredit-Session"] = session;
-      const response = await fetch("/api/v1/finch", {
+      // 公开演示同源入口：服务端持有 Bearer key，浏览器不接触任何密钥。
+      const response = await fetch(FINCH_DEMO_PATH, {
         method: "POST", headers,
         body: JSON.stringify({ content: [{ type: "text", text: prompt }] })
       });
       const raw = await response.text();
       let body = null;
       try { body = JSON.parse(raw); } catch { /* keep raw */ }
-      if (response.status === 401) { openKeyDialog(); throw new Error("API Key 无效或未设置"); }
       if (!response.ok || !body || body.ok !== true) {
         throw new Error(body?.error?.message || body?.error?.code || ("HTTP " + response.status));
       }
@@ -777,15 +728,20 @@
 
   function updateModeChrome() {
     const finch = mode === "finch";
-    routeLabel.textContent = finch ? "Finch P4 · 非流式" : "Local SSE · DeepSeek";
+    modeGroup.hidden = !IS_LOCAL;
+    routeLabel.textContent = finch
+      ? (IS_LOCAL ? "Finch P4 · 本地" : "Finch P4 · 公开演示")
+      : "Local SSE · DeepSeek";
     sessionToggle.closest("label").hidden = !finch;
     sideNote.textContent = finch
-      ? "Finch P4 是同步单次 JSON：没有 SSE、thinking 或工具轨迹；追问需要平台转发 session。"
+      ? (IS_LOCAL
+        ? "Finch P4 是同步单次 JSON：没有 SSE、thinking 或工具轨迹；追问需要平台转发 session。"
+        : "公开演示：同源代理 + 服务端 Bearer，浏览器不接触密钥；确定性路由，无需 API Key。")
       : "LLM 只做编排与解释；TAI / CCI / 等级 / 指纹由确定性引擎产出。";
   }
 
   function setMode(next) {
-    if (busy || next === mode) return;
+    if (busy || !IS_LOCAL || next === mode) return;
     mode = next;
     for (const button of modeButtons) button.classList.toggle("active", button.dataset.mode === mode);
     updateModeChrome();
@@ -811,13 +767,11 @@
         "Idempotency-Key": crypto.randomUUID(),
         "X-FlowCredit-Session": session,
         "X-FlowCredit-Model-Consent": "true",
-        "X-FlowCredit-Model-Required": "true",
-        ...authHeaders()
+        "X-FlowCredit-Model-Required": "true"
       },
       body: JSON.stringify({ content: [{ type: "text", text: prompt }] }),
       signal: controller.signal
     });
-    if (response.status === 401) { openKeyDialog(); throw new Error("API Key 无效或未设置"); }
     if (!response.ok || !response.body) {
       let message = "HTTP " + response.status;
       try { const body = await response.json(); message = body?.error?.message || body?.error?.code || message; } catch { /* not JSON */ }
@@ -854,7 +808,6 @@
 
   async function sendPrompt(prompt) {
     if (busy || !prompt) return;
-    if (!canSend()) { openKeyDialog(); setStatus("先设置 API Key", "error"); return; }
     hideWelcome();
     addUser(prompt);
     const turn = createTurn();
@@ -906,43 +859,6 @@
     text.focus();
   }
 
-  function updateKeyState() {
-    const hasKey = Boolean(readKey());
-    if (!REQUIRE_KEY && !hasKey) {
-      keyState.textContent = "本地免 Key";
-      keyState.className = "key-state ok";
-      return;
-    }
-    keyState.textContent = hasKey ? "Key 已设置" : "未设置 Key";
-    keyState.className = "key-state " + (hasKey ? "ok" : "missing");
-  }
-
-  function openKeyDialog() {
-    keyInput.value = readKey();
-    if (typeof keyDialog.showModal === "function") keyDialog.showModal();
-    else keyDialog.setAttribute("open", "");
-    setTimeout(() => keyInput.focus(), 30);
-  }
-
-  function closeKeyDialog() {
-    if (typeof keyDialog.close === "function") keyDialog.close();
-    else keyDialog.removeAttribute("open");
-  }
-
-  keyButton.addEventListener("click", openKeyDialog);
-  keyCancel.addEventListener("click", closeKeyDialog);
-  keySave.addEventListener("click", () => {
-    const value = keyInput.value.trim();
-    try { value ? localStorage.setItem(API_KEY, value) : localStorage.removeItem(API_KEY); } catch { /* private mode */ }
-    updateKeyState();
-    closeKeyDialog();
-    setStatus(value ? "Key 已保存" : "未设置 Key", value ? "ok" : "error");
-    text.focus();
-  });
-  keyInput.addEventListener("keydown", event => {
-    if (event.key === "Enter") { event.preventDefault(); keySave.click(); }
-  });
-
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (busy) { activeAbort?.abort(); return; }
@@ -964,7 +880,6 @@
     if (!busy) resetConversation();
   });
 
-  updateKeyState();
   updateModeChrome();
   renderWelcome();
   setStatus("就绪", "ok");

@@ -40,7 +40,18 @@ Railway 的 Config-as-Code 已标记 deprecated（可用到 2027-01-01），若�
 HOST=0.0.0.0
 AUTH_ENABLED=true
 FLOWCREDIT_API_KEY=<至少 16 字符，Finch Bearer>
+PUBLIC_DEMO_ENABLED=true
+TRUST_PROXY=true
 ```
+
+公开演示限流（可选，默认值如下）：
+
+```text
+PUBLIC_DEMO_MAX_REQUESTS=20
+PUBLIC_DEMO_DAILY_MAX=200
+```
+
+`TRUST_PROXY=true` 让限流按 `X-Forwarded-For` 的真实客户端 IP 计；Railway 前面有代理，不设会让所有访客共享同一个限流桶。公网页面只调用 `POST /api/web/finch`，该入口只走确定性路由，浏览器不接触 `FLOWCREDIT_API_KEY`。
 
 可选 LLM：
 
@@ -70,13 +81,18 @@ curl -s -X POST https://<domain>/api/v1/finch \
   -H 'Authorization: Bearer <FLOWCREDIT_API_KEY>' \
   -H 'Content-Type: application/json' \
   -d '{"content":[{"type":"text","text":"帮我查一下 CoreWeave 的收入"}]}'
-# data.answer + data.status=tool-result
+# data.answer + data.status=tool-result（Finch 平台用这条带 Bearer 的路径）
+
+curl -s -X POST https://<domain>/api/web/finch \
+  -H 'Content-Type: application/json' \
+  -d '{"content":[{"type":"text","text":"帮我查一下 CoreWeave 的收入"}]}'
+# 200：公网页面用的同源代理路径，不需要 Bearer；只走确定性路由
 
 curl -s https://<domain>/ -o /dev/null -w '%{http_code}\n'
-# 200：返回 Finch 风格的聊天页（/site/index.html）
+# 200：返回动画头像聊天页（/site/index.html）
 
 curl -s https://<domain>/finch-chat -o /dev/null -w '%{http_code}\n'
-# 开了 AUTH_ENABLED 后页面没有 token 会 401；Finch 只用 API，不影响
+# 200：页面本身公开；页面请求走 /api/web/finch
 ```
 
 ## 4. Finch 切换
@@ -102,6 +118,8 @@ curl -s https://<domain>/finch-chat -o /dev/null -w '%{http_code}\n'
 
 - P4 是同步单次 JSON，没有 SSE/thinking/tool trace。
 - Railway 重启/重新部署会丢容器内审计和草稿，除非 Volume 持久化。
-- `/finch-chat` 页面固定要求模型编排；如果 `DEEPSEEK_API_KEY` 未配置，页面会返回 503，但 Finch API 的确定性路径仍可用。
+- 公网 `/finch-chat` 固定确定性路由，不需要 `DEEPSEEK_API_KEY`；只有 localhost 的「本地实时」模式和显式带模型 headers 的 `/api/v1/finch` 调用才需要 DeepSeek。
+- 公开演示入口按 IP 限流；如果 `TRUST_PROXY` 未开，Railway 代理后所有访客会共享同一个限流桶。
+- 公网入口不暴露 API Key；不要把 `FLOWCREDIT_API_KEY` 写进 HTML、JS 或任何前端构建产物。
 - 当前根 `Dockerfile` 与 `agent/Dockerfile` 均已修正 `HOST=0.0.0.0`、`research/`、`knowledge/` 复制，并提供 `/` 页面；根镜像本地 `docker build` 已通过，容器内 `/health`=200、`/`=200、`/finch-chat`=200、`/api/v1/finch` 返回 CoreWeave 收入。
 - 若部署的是旧提交，Railway 仍会按旧镜像失败；必须等根 Dockerfile 这一批改动进入远端分支后再部署。
