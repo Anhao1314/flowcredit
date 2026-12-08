@@ -11,6 +11,9 @@
 
 import { classifyDeterministicIntent } from "./risk-intents.js";
 import { extractNaturalLanguageDraft } from "./nl-draft-v01.js";
+import { runCompanyDiscovery } from "./workflows/company-discovery.js";
+import { runPublicCompanyDeepDive } from "./workflows/public-company-deep-dive.js";
+import { runQuantResearch } from "./workflows/quant-research.js";
 
 const PERCENT = new Set(["validRatePct", "repaymentRatePct", "overdue30Pct", "top5ConcentrationPct", "dataCoveragePct"]);
 
@@ -35,7 +38,7 @@ const GENERIC_COMPANY_TOKENS = new Set([
 function companyFromPrompt(prompt) {
   const text = String(prompt || "").trim();
   const patterns = [
-    /(?:评估|分析|判断|看看|查(?:一下|查|下)?|查询|look\s*up|check)\s*([A-Za-z][A-Za-z0-9.\- ]{1,40}?)(?=\s*(?:的|这家|公司|能|可以|信用|风险|偿债|杠杆|solvency|经营|财务|收入|现金|债务|承诺|算力|财报|$|[，,。？?]))/i,
+    /(?:评估|分析|判断|深挖|看看|查(?:一下|查|下)?|查询|look\s*up|check)\s*([A-Za-z][A-Za-z0-9.\- ]{1,40}?)(?=\s*(?:的|这家|公司|能|可以|信用|风险|偿债|杠杆|solvency|经营|财务|收入|现金|债务|承诺|算力|财报|$|[，,。？?]))/i,
     /^([A-Za-z][A-Za-z0-9.\- ]{1,40}?)\s*(?:的|在|最近|怎么样|如何|财务|收入|现金|债务|承诺|算力|财报|信用|风险)/i,
     /\b([A-Z]{2,5})\b/
   ];
@@ -250,82 +253,6 @@ async function commitments(prompt, tools, contextCompany = null) {
   return { status: "tool-result", tool: "fetch_public_commitments", company: result.company.ticker || result.company.name || company, answer: lines.join("\n") };
 }
 
-const RESIDUAL_FIELDS = Object.freeze([
-  "inputTokensM", "outputTokensM", "gpuHours", "computeSpendUsd",
-  "repaymentRatePct", "overdue30Pct", "payingCustomers", "top5ConcentrationPct",
-  "validRatePct", "operatingHistoryDays", "dataCoveragePct"
-]);
-
-const FIELD_HINTS = Object.freeze({
-  inputTokensM: "本月输入 token（百万），例如：64",
-  outputTokensM: "本月输出 token（百万），例如：16",
-  gpuHours: "本月 GPU 小时，例如：4200",
-  computeSpendUsd: "本月算力支出（美元），例如：58000",
-  repaymentRatePct: "回款率，例如：96%",
-  overdue30Pct: "30 天逾期率，例如：2%",
-  payingCustomers: "付费客户数，例如：168",
-  top5ConcentrationPct: "前五大客户占比，例如：36%",
-  validRatePct: "有效 token 率，例如：94%",
-  operatingHistoryDays: "经营天数，例如：720",
-  dataCoveragePct: "数据覆盖率，例如：100%"
-});
-
-/**
- * 公司评估发现：用户只给公司名/代码时，先查 SEC 公开数据，再把 partial draft
- * 留在会话里；只向用户询问公开源确实没有的经营字段。
- */
-async function companyAssessment(prompt, tools, company, draft = null) {
-  const result = await tools.execute("assess_public_company", { query: company });
-  if (!result?.ok) {
-    // 用户已经带了可评估的经营字段时，不要让公开查询失败吞掉正常评估路径。
-    const hasOperatingData = draft && Object.keys(draft)
-      .some(field => !["label", "periodStart", "periodEnd"].includes(field));
-    if (hasOperatingData) return null;
-    return {
-      status: "tool-result", tool: "assess_public_company",
-      answer: `没有查到 ${company} 的 SEC 公开数据。请给我公司全名或股票代码（例如 CoreWeave / CRWV）；如果它不是美国上市公司，直接给经营数据即可。`
-    };
-  }
-  let validation = null;
-  try { validation = await tools.execute("validate_draft", { draft: result.draft }); } catch { /* fall back to tool missingInputs */ }
-  const missing = validation?.missingInputs ?? result.missingInputs ?? [];
-  const residual = RESIDUAL_FIELDS.filter(field => missing.includes(field)).slice(0, 3);
-  const fallbackResidual = residual.length ? residual : missing.filter(field => field !== "label").slice(0, 3);
-  const publicDraft = result.draft || {};
-  const basis = result.derived?.basis || "latest SEC filing";
-  const capital = result.capitalStructure;
-  const lines = [
-    `**${result.company?.name || company}（${result.company?.ticker || company}）自动发现**`,
-    `已从 SEC EDGAR 取到 ${basis} 的公开数据：`,
-    `- 月均收入：${usd(publicDraft.revenueUsd)}`,
-    `- 现金：${usd(publicDraft.cashAndCashEquivalentsUsd)}`,
-    `- 总债务：${usd(publicDraft.totalDebtUsd)}`,
-    `- 月均利息：${usd(publicDraft.interestExpenseUsd)}`,
-    `- 月均经营利润：${usd(publicDraft.operatingIncomeUsd)}`
-  ];
-  if (capital) {
-    lines.push(`- 资本结构 overlay：score ${capital.score}/100 · CCI cap ${capital.cciCap}（公开数据口径，不是完整 TAI/CCI）`);
-  } else {
-    lines.push("- 资本结构 overlay：不可用（申报缺少债务/利息字段）");
-  }
-  if (fallbackResidual.length) {
-    lines.push("", `**还差 ${fallbackResidual.length} 项经营数据**（SEC 不披露，不能编）：`);
-    fallbackResidual.forEach((field, index) => {
-      lines.push(`${index + 1}. ${FIELD_HINTS[field] || field}`);
-    });
-    lines.push("", "发我这几项后我继续评估；若仍缺关键字段，再告诉你下一批，不会重复问已有数据。");
-  } else {
-    lines.push("", "公开数据已覆盖当前 intake 的可用字段；可以继续补充经营数据做完整评估。");
-  }
-  lines.push("", "来源：SEC EDGAR；公开数据只用于资本结构/收入侧，不替代 Token、GPU、回款与客户数据。");
-  return {
-    status: "tool-result", tool: "assess_public_company",
-    company: result.company?.ticker || result.company?.name || company,
-    draft: publicDraft,
-    answer: lines.join("\n")
-  };
-}
-
 async function predictions(prompt, tools) {
   const ticker = (String(prompt).match(/\b([A-Z]{2,5})\b/) || [])[1];
   const result = await tools.execute("check_predictions", ticker ? { ticker } : {});
@@ -461,6 +388,18 @@ export async function routeFinchIntent(prompt, { draft = null, tools, research, 
   if (/还缺|缺哪些|缺什么|需要补|补充什么|missing|what\s+.*missing/i.test(prompt)) return null;
   const extractedCompany = companyFromPrompt(prompt);
   const companyName = extractedCompany || contextCompany;
+  if (companyName && /深挖|deep\s*dive|全面.*公开|公开.*(?:承诺|治理)/i.test(prompt)) {
+    const result = await runPublicCompanyDeepDive({ company: companyName }, { tools });
+    return result.ok
+      ? { ...result, tool: "public-company-deep-dive" }
+      : { status: "tool-result", tool: "public-company-deep-dive", answer: result.message || "公开公司深挖未完成。" };
+  }
+  if (/量化研究|研究裁决|完整研究|跑一下量化研究|因子.*回放.*校准/i.test(prompt)) {
+    const result = await runQuantResearch({ periods: 24 }, { tools });
+    return result.ok
+      ? { ...result, tool: "quant-research" }
+      : { status: "tool-result", tool: "quant-research", answer: result.message || "量化研究未完成。" };
+  }
   const asksAssessment = /评估|信用风险|交易对手|偿债|杠杆|风险|solvency|credit\s*risk|assess/i.test(prompt);
   const extractedUser = extractNaturalLanguageDraft(prompt).draft || {};
   const userDraft = { ...extractedUser, ...(draft || {}) };
@@ -470,7 +409,7 @@ export async function routeFinchIntent(prompt, { draft = null, tools, research, 
     .some(field => userDraft[field] != null);
   // 用户只给公司名/代码、没有足够经营数据时，先查公开数据；已有 3+ 经营字段则走正常评估。
   if (companyName && asksAssessment && !hasPublicFields && userFieldCount < 3) {
-    const discovered = await companyAssessment(prompt, tools, companyName, userDraft);
+    const discovered = await runCompanyDiscovery(tools, companyName, userDraft);
     if (discovered) {
       if (discovered.draft && Object.keys(userDraft).length) {
         // 用户明确给出的字段优先于公开源，避免公开数据覆盖用户口径。

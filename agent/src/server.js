@@ -48,11 +48,13 @@ import { createFinchContext } from "./finch-context.js";
 import { createRiskAssistant } from "./risk-assistant.js";
 import { createRiskClient } from "./llm/risk-client.js";
 import { createRiskAuditLogger } from "./audit-risk.js";
+import { WORKFLOW_VERSION, listWorkflows, runWorkflow } from "./workflows/index.js";
 
 const AGENT_ASK_PATH = "/api/v1/agent/ask";
 const AGENT_STREAM_PATH = "/api/v1/agent/ask/stream";
 const CHAT_PAGE_PATH = "/chat";
 const FINCH_CHAT_PAGE_PATH = "/finch-chat";
+const WORKFLOWS_PATH = "/api/v1/workflows";
 const FINCH_ASSESS_PATH = "/api/finch/assess";
 const FINCH_AGENT_PATH = "/api/finch/agent";
 // 公开演示入口：同源页面用，不带 Bearer；只允许确定性路径，永远不触发模型。
@@ -642,8 +644,26 @@ async function route(req, res, requestId, context = {}) {
     return sendJson(res, 200, {
       service: "FlowCredit Risk Intelligence API", release: RELEASE_VERSION, apiVersion: PUBLIC_API_VERSION,
       intakeVersion: PRODUCT_VERSION_V03, riskEngineVersion: RULE_VERSION_V021,
-      endpoints: { assess: PUBLIC_ASSESS_PATH, chat: PUBLIC_CHAT_PATH, research: RESEARCH_PATH, researchSchema: RESEARCH_PATH + "/schema", agentAsk: AGENT_ASK_PATH, agentStream: AGENT_STREAM_PATH, schema: PUBLIC_SCHEMA_PATH, health: "/health", ready: "/ready" }
+      endpoints: { assess: PUBLIC_ASSESS_PATH, chat: PUBLIC_CHAT_PATH, research: RESEARCH_PATH, researchSchema: RESEARCH_PATH + "/schema", agentAsk: AGENT_ASK_PATH, agentStream: AGENT_STREAM_PATH, workflows: WORKFLOWS_PATH, schema: PUBLIC_SCHEMA_PATH, health: "/health", ready: "/ready" }
     }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: RULE_VERSION_V021 });
+  }
+  if (req.method === "GET" && url.pathname === WORKFLOWS_PATH) {
+    return sendJson(res, 200, {
+      version: WORKFLOW_VERSION,
+      workflows: listWorkflows()
+    }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: WORKFLOW_VERSION });
+  }
+  const workflowMatch = /^\/api\/v1\/workflows\/([a-z0-9-]+)$/.exec(url.pathname);
+  if (req.method === "POST" && workflowMatch) {
+    const body = await readJson(req);
+    const result = await runWorkflow(workflowMatch[1], body, { tools: context.riskTools, research: context.research });
+    const status = result.ok ? 200 : (result.status || (result.code === "WORKFLOW_NOT_FOUND" ? 404 : result.code === "INVALID_INPUT" ? 400 : 502));
+    const payload = result.ok ? result : {
+      ...result,
+      errorCode: result.code || "WORKFLOW_FAILED",
+      error: result.message || "Workflow failed."
+    };
+    return sendJson(res, status, payload, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: WORKFLOW_VERSION });
   }
   if (req.method === "GET" && url.pathname === PUBLIC_SCHEMA_PATH) {
     const { inputSchema, outputSchema } = finchSchemas();

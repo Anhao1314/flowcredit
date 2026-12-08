@@ -198,6 +198,28 @@ test("company-only assessment with an unknown company asks for a ticker, not the
   assert.doesNotMatch(envelope.data.answer, /完整模板|19 个字段/);
 });
 
+test("deep-dive workflow composes commitments and governance in the chat path", async () => {
+  const { status, envelope } = await request("深挖 CoreWeave");
+  assert.equal(status, 200);
+  assert.equal(validateOutput(envelope), true, ajv.errorsText(validateOutput.errors));
+  assert.equal(envelope.data.tool, "public-company-deep-dive");
+  assert.match(envelope.data.answer, /CoreWeave/);
+  assert.match(envelope.data.answer, /算力\/租赁承诺/);
+  assert.match(envelope.data.answer, /治理/);
+});
+
+test("quant-research workflow runs the full research chain in the chat path", async () => {
+  const { status, envelope } = await request("跑一下量化研究");
+  assert.equal(status, 200);
+  assert.equal(validateOutput(envelope), true, ajv.errorsText(validateOutput.errors));
+  assert.equal(envelope.data.tool, "quant-research");
+  assert.match(envelope.data.answer, /量化研究裁决/);
+  assert.match(envelope.data.answer, /因子 IC/);
+  assert.match(envelope.data.answer, /评分模型草案/);
+  assert.match(envelope.data.answer, /历史回放/);
+  assert.match(envelope.data.answer, /校准表/);
+});
+
 test("a session remembers the public company for follow-up questions", async () => {
   const session = "company-context-" + Date.now();
   const first = await request("帮我查一下 CoreWeave 的收入", { session });

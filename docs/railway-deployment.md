@@ -88,6 +88,15 @@ curl -s -X POST https://<domain>/api/web/finch \
   -d '{"content":[{"type":"text","text":"帮我查一下 CoreWeave 的收入"}]}'
 # 200：公网页面用的同源代理路径，不需要 Bearer；只走确定性路由
 
+curl -s https://<domain>/api/v1/workflows
+# 200：列出 3 条冻结工作流（公开目录）
+
+curl -s -X POST https://<domain>/api/v1/workflows/company-quick-assessment \
+  -H 'Authorization: Bearer <FLOWCREDIT_API_KEY>' \
+  -H 'Content-Type: application/json' \
+  -d '{"company":"CoreWeave"}'
+# 200：工作流执行（Bearer 保护）
+
 curl -s https://<domain>/ -o /dev/null -w '%{http_code}\n'
 # 200：返回动画头像聊天页（/site/index.html）
 

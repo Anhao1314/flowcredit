@@ -59,6 +59,8 @@
 | `query_compute_knowledge` | 知识图谱查询（确定性）：按概念/链/接缝检索算力领域底图——定义、出处事实、关联边、前中后接缝风险；图谱是领域底图而非评估输入 |
 | `preset_draft` | 合成示例草稿（healthy / watch / sybil） |
 
+**冻结工作流（2026-12-08）**：工具之上新增 `agent/src/workflows/` 注册表，把常用组合包装成 3 条可复用工作流：`company-quick-assessment`（先查 SEC，再只问剩余字段）、`public-company-deep-dive`（财务 + 承诺 + 治理）、`quant-research`（面板 → 因子 IC → 评分草案 → 回放 → 校准）。`GET /api/v1/workflows` 列出目录，`POST /api/v1/workflows/:id`（Bearer）执行；对话框「能力」菜单与自然语言路由都调用同一套工作流。详见 [`docs/workflows.md`](workflows.md)。
+
 **配套能力**：
 - **治理/关键人事件 overlay（可选）**：`agent/research/governance-events.json`（`FC_GOVERNANCE_EVENTS_FILE` 覆盖）登记人工核实的 8-K Item 5.02 事件；只作为治理风险提示，与信用事件标签分开统计，不参与校准/回放/评分。无出处不入库；空结果 = 未登记，不表示没有发生。
 - **显式信用事件标签库**（可选）：`agent/research/credit-events.json`（`FC_CREDIT_EVENTS_FILE` 覆盖）登记经核实的信用事件（破产/重组/实际退市/违约/困境出售）与交易所合规通知（`listing-deficiency`），每条**必须带申报出处**（如 8-K accession）；filed 对齐前瞻 365 天窗口自动映射为观测标签，优先于市场代理标签用于因子 IC 与回放——修正"股权变彩票"导致的价格代理标签失真（CORZ 破产季代理标签漏报的教训）。无证据的事件不入库。**双标签**：`labelCreditEvent` 只计严格信用事件；`labelDistressEvent` 额外包含交易所合规通知。校准/回放使用严格标签，通知类事件不冒充信用事件正例。
@@ -123,7 +125,7 @@ agent 调 `what_if` → 卡片：**CCI 929 → 914 · ΔCCI −15 · Grade A→A
 
 ## 7. 质量与治理
 
-- **测试**：agent 372 / quant 164，全绿；离线评估 68/68 字段、18/18 用例
+- **测试**：agent 382 / quant 164，全绿；离线评估 68/68 字段、18/18 用例
 - **Prompt 探针**：7 场景实测 0 失败（步数 10→7、注入拒绝 0 伪造数字）——`npm run prompt-probe`
 - **审计**：每次回答落一条仅元数据 JSONL（问题/回答只存哈希，`~/.flowcredit-agent/`）
 - **模型失败降级**、**consent 门禁**、**封闭工具注册表**均有测试锁定

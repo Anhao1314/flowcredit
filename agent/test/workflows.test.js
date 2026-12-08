@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { listWorkflows, runWorkflow } from "../src/workflows/index.js";
+
+function fakeTools(overrides = {}) {
+  const calls = [];
+  const handlers = {
+    assess_public_company: async () => ({
+      ok: true,
+      company: { name: "CoreWeave", ticker: "CRWV" },
+      draft: { label: "CoreWeave", periodStart: "2026-09-01", periodEnd: "2026-09-30", revenueUsd: 1_200_000_000, cashAndCashEquivalentsUsd: 4_000_000_000, totalDebtUsd: 47_000_000_000, interestExpenseUsd: 250_000_000, operatingIncomeUsd: 60_000_000 },
+      derived: { basis: "10-Q 2026-09-30" },
+      capitalStructure: { score: 28.4, cciCap: 650 },
+      missingInputs: ["inputTokensM", "outputTokensM", "gpuHours", "repaymentRatePct"],
+      facts: [],
+      sources: []
+    }),
+    validate_draft: async () => ({ ok: true, missingInputs: ["inputTokensM", "outputTokensM", "gpuHours", "repaymentRatePct", "payingCustomers"] }),
+    fetch_public_commitments: async () => ({
+      ok: true,
+      company: { name: "CoreWeave", ticker: "CRWV" },
+      commitments: { aggregateCommittedSpendUsd: 90_000_000_000, twelveMonthCommittedSpendUsd: 7_000_000_000, liquidityUsd: 14_000_000_000, commitmentCoverageConservativeX: 2 },
+      filing: { form: "10-Q", filed: "2026-11-05" }
+    }),
+    query_governance_events: async () => ({ ok: true, events: [{ eventDate: "2026-10-01", person: "Jane Doe", role: "CFO", type: "appointment" }] }),
+    build_research_panel: async () => ({ ok: true, panelId: "rp-test", stats: { companies: 12, observations: 96 }, labelStatus: "proxy-market" }),
+    factor_report: async () => ({ ok: true, icSummary: [{ factor: "grossMarginPct", meanIc: 0.31, tStat: 2.1 }, { factor: "dd", meanIc: 0.2, tStat: 1.4 }] }),
+    build_scoring_model: async () => ({ ok: true, model: { factors: [{ factor: "grossMarginPct", weight: 0.4, sign: 1 }], walkForward: { compositeIc: 0.18, ddIc: 0.12 } } }),
+    replay_report: async () => ({ ok: true, labelStatus: "proxy-market", rates: { recall: 0.88, falsePositiveRate: 0.79, precision: 0.5 } }),
+    calibration_report: async () => ({ ok: true, baseRate: 0.023, baseRateCi95: { lower: 0.008, upper: 0.066 }, brier: { inSample: 0.022 }, walkForward: { status: "insufficient positives" }, monotonicity: { ok: false } }),
+    ...overrides
+  };
+  return {
+    calls,
+    execute: async (name, args) => {
+      calls.push({ name, args });
+      const handler = handlers[name];
+      if (!handler) throw new Error("unexpected tool " + name);
+      return handler(args);
+    }
+  };
+}
+
+test("workflow registry exposes the three frozen workflows", () => {
+  const ids = listWorkflows().map(item => item.id);
+  assert.deepEqual(ids, ["company-quick-assessment", "public-company-deep-dive", "quant-research"]);
+  for (const workflow of listWorkflows()) assert.equal(workflow.inputSchema.type, "object");
+});
+
+test("company quick assessment discovers SEC data before asking for operating fields", async () => {
+  const tools = fakeTools();
+  const result = await runWorkflow("company-quick-assessment", { company: "CRWV" }, { tools });
+  assert.equal(result.ok, true);
+  assert.equal(result.workflow, "company-quick-assessment");
+  assert.equal(result.tool, "assess_public_company");
+  assert.match(result.answer, /自动发现/);
+  assert.match(result.answer, /还差 3 项经营数据/);
+  assert.ok(result.draft.revenueUsd > 0);
+  assert.deepEqual(tools.calls.map(call => call.name), ["assess_public_company", "validate_draft"]);
+});
+
+test("public-company deep dive composes SEC, commitments and governance without inventing data", async () => {
+  const tools = fakeTools();
+  const result = await runWorkflow("public-company-deep-dive", { company: "CRWV" }, { tools });
+  assert.equal(result.ok, true);
+  assert.equal(result.workflow, "public-company-deep-dive");
+  assert.match(result.answer, /算力\/租赁承诺/);
+  assert.match(result.answer, /\$90\.00B/);
+  assert.match(result.answer, /治理 \/ 关键人事件/);
+  assert.match(result.answer, /Jane Doe/);
+  assert.deepEqual(result.steps.map(step => step.tool), [
+    "assess_public_company", "validate_draft", "fetch_public_commitments", "query_governance_events"
+  ]);
+});
+
+test("quant research composes panel, factor, model, replay and calibration with honest caveats", async () => {
+  const tools = fakeTools();
+  const result = await runWorkflow("quant-research", { periods: 24 }, { tools });
+  assert.equal(result.ok, true);
+  assert.equal(result.workflow, "quant-research");
+  assert.match(result.answer, /量化研究裁决/);
+  assert.match(result.answer, /grossMarginPct/);
+  assert.match(result.answer, /历史回放/);
+  assert.match(result.answer, /校准表/);
+  assert.match(result.answer, /不是信用事件/);
+  assert.equal(result.panelId, "rp-test");
+});
+
+test("unknown workflow and invalid input fail closed", async () => {
+  const tools = fakeTools();
+  const missing = await runWorkflow("does-not-exist", {}, { tools });
+  assert.equal(missing.ok, false);
+  assert.equal(missing.code, "WORKFLOW_NOT_FOUND");
+  assert.equal(missing.status, 404);
+
+  const invalid = await runWorkflow("company-quick-assessment", { company: "" }, { tools });
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.code, "INVALID_INPUT");
+});
