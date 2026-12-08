@@ -59,7 +59,7 @@ test("protocol helpers keep the existing parsing, usage and truncation semantics
 
 test("system message injects the deterministic intent only when known", () => {
   assert.equal(buildSystemMessage("unclear"), SYSTEM_PROMPT_RISK);
-  assert.match(buildSystemMessage("facts"), /DETECTED INTENT \(deterministic\): facts/);
+  assert.match(buildSystemMessage("facts"), /ROUTING HINT \(deterministic, not a capability limit\): facts/);
   assert.match(SYSTEM_PROMPT_RISK, /tool outputs are the only source of numbers/);
   assert.match(SYSTEM_PROMPT_RISK, /Never output PD/);
 });

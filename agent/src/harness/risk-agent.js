@@ -64,15 +64,29 @@ function toolHasEvidence(call) {
  * Facts and numbers about a named company or a concrete economic question need at least
  * one successful tool result. Conceptual/help/small-talk answers do not. This is a
  * claim-level gate, not a requirement to call a tool for every sentence.
+ *
+ * The earlier version keyed on economic vocabulary alone, so "why can revenue grow while
+ * cash flow worsens?" was blocked even though it names no company and states no figure.
+ * Conceptual reasoning is legitimate; fabricated company facts are not.
  */
+function namesEntityOrFigure(prompt) {
+  const text = String(prompt || "");
+  // "AI", "GPU", "SEC" are domain vocabulary, not company identifiers. Only an
+  // uppercase token outside that set is treated as a ticker-like reference.
+  const generic = new Set(["AI", "GPU", "CPU", "API", "SEC", "CEO", "CFO", "IPO", "LLM", "TAI", "CCI", "PD", "USD", "HK", "US"]);
+  const ticker = (text.match(/\b[A-Z]{2,5}\b/g) || []).some(token => !generic.has(token));
+  const figure = /\d/.test(text);
+  const namedCompany = /(?:公司|企业|服务商|operator)[^，。；\n]{0,6}(?:叫|名为|named)/i.test(text);
+  return ticker || figure || namedCompany;
+}
+
 function requiresToolEvidence(intent, prompt) {
   if (["help", "small-talk", "out-of-scope"].includes(intent)) return false;
   if (["facts", "csv", "evidence-pack", "what-if"].includes(intent)) return true;
   if (["public-financials", "research", "scoring-model", "replay", "calibration", "predictions", "commitments"].includes(intent)) return true;
-  // General concept explanations may be answered without a tool. Company-specific or
-  // numeric knowledge claims still need the grounding check below.
-  if (intent === "knowledge") return /(?:\b[A-Z]{2,5}\b|收入|现金|债务|毛利|回款|逾期|财报|10-[QK]|估值|现金流|违约|利润)/i.test(prompt);
-  return intent === "unclear" && /(?:\b[A-Z]{2,5}\b|收入|现金|债务|毛利|回款|逾期|token|GPU|算力承诺|财报|10-[QK]|估值|现金流|违约|利润|增长)/i.test(prompt);
+  if (intent === "knowledge") return /(?:\b[A-Z]{2,5}\b|财报|10-[QK])/i.test(prompt);
+  if (intent === "unclear") return namesEntityOrFigure(prompt);
+  return false;
 }
 
 const PROMPT_MAX_CHARS = INTAKE_SCHEMA_V03.maxTextLength;
@@ -231,6 +245,34 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       .map(call => ({ tool: call.name, assessmentFingerprint: call.assessmentFingerprint, inputFingerprint: call.inputFingerprint }));
   }
 
+  /**
+   * Deterministic rescue when the model produced no tool evidence: run the shared
+   * capability router for the same prompt and keep its grounded answer. This is the
+   * same router used when the model is disabled, so it cannot invent company facts.
+   * Returns null when the router has nothing better than the model's prose.
+   */
+  async function routerRescue(prompt, sessionId, signal) {
+    if (typeof deterministicRouter !== "function") return null;
+    try {
+      const routed = await deterministicRouter({ prompt, sessionId, signal });
+      if (!routed || typeof routed.answer !== "string" || !routed.answer.trim()) return null;
+      return {
+        answer: routed.answer,
+        status: typeof routed.status === "string" ? routed.status : "tool-result",
+        authority: routed.assessmentFingerprint ? "deterministic-tools" : "deterministic-router",
+        toolCalls: [{
+          step: 1, name: routed.tool || "deterministic-router", ok: true,
+          assessmentFingerprint: routed.assessmentFingerprint ?? null,
+          inputFingerprint: routed.inputFingerprint ?? null,
+          result: routed, error: null
+        }],
+        citations: []
+      };
+    } catch {
+      return null;
+    }
+  }
+
   /** 确定性回答：chat-pipeline 的结果包装成 agent 结果（含工具轨迹，供产物卡渲染）。 */
   async function deterministicResult({ prompt, sessionId, requestId, harnessStatus, code = null, note, signal, priorCalls = [] }) {
     if (priorCalls.some(call => ["assess_prompt", "assess_draft"].includes(call.name) &&
@@ -319,9 +361,17 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     // 意图层 v0.1：确定性意图（高置信才判定）；其余交回模型，unclear 不施加工具限制。
     const intentInfo = typeof prompt === "string" ? classifyDeterministicIntent(prompt) : { intent: "unclear" };
     const turnCase = beginCase(sessionId, intentInfo.intent, prompt, signal);
-    const finish = result => {
+    const finish = async result => {
       const { fromDeterministicChat, ...delivery } = turnCase.deliver(result);
       result = delivery;
+      // Grounded rescue: when the model produced no tool evidence for a question that
+      // names an entity or figure, the shared capability router may still answer with
+      // public facts. It cannot invent data, and it never overrides a tool-backed answer.
+      if (!result.toolCalls?.some(toolHasEvidence) && namesEntityOrFigure(prompt) &&
+          ["unclear"].includes(intentInfo.intent)) {
+        const rescued = await routerRescue(prompt, sessionId, signal);
+        if (rescued) result = { ...result, ...rescued, ok: true };
+      }
       const finalIntent = intentInfo.intent !== "unclear"
         ? { intent: intentInfo.intent, intentSource: intentInfo.confidence === "semantic" ? "semantic" : "deterministic" }
         : { intent: intentFromTools(result.toolCalls ?? []), intentSource: "derived" };
@@ -341,11 +391,11 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     };
 
     if (typeof prompt !== "string" || !prompt.trim() || prompt.length > PROMPT_MAX_CHARS) {
-      return finish({ ok: false, code: "INVALID_PROMPT", harnessStatus: "not-requested", answer: "", toolCalls: [], steps: 0, citations: [], usage: null, sessionId, agentVersion: AGENT_VERSION, model: model.model });
+      return await finish({ ok: false, code: "INVALID_PROMPT", harnessStatus: "not-requested", answer: "", toolCalls: [], steps: 0, citations: [], usage: null, sessionId, agentVersion: AGENT_VERSION, model: model.model });
     }
 
     if (evidencePackText(prompt) || isAssessmentResume(prompt)) {
-      return finish(await deterministicResult({ prompt, sessionId, requestId, signal, harnessStatus: "not-requested" }));
+      return await finish(await deterministicResult({ prompt, sessionId, requestId, signal, harnessStatus: "not-requested" }));
     }
 
     // 门禁一：consent——false 时连 transport 都不应被调用；回答来自确定性对话管线。
@@ -354,7 +404,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         prompt, sessionId, requestId, signal, harnessStatus: "not-requested",
         note: "未获得 modelConsent=true：不发送任何文本到模型；以上为确定性对话管线回答，工具轨迹仅供产物卡展示。"
       });
-      return finish(result);
+      return await finish(result);
     }
 
     // 门禁二：未配置密钥 → 降级，不触网。
@@ -363,7 +413,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         prompt, sessionId, requestId, signal, harnessStatus: "unconfigured", code: "HARNESS_UNCONFIGURED",
         note: "未配置 DEEPSEEK_API_KEY：以上为确定性对话管线回答；模型编排需配置密钥。"
       });
-      return finish(result);
+      return await finish(result);
     }
 
     const messages = [
@@ -376,10 +426,10 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     let totalUsage = null;
 
     for (let step = 1; step <= MAX_STEPS_RISK; step += 1) {
-      if (signal?.aborted) return finish({ ok: false, harnessStatus: "aborted", code: "MODEL_ABORTED", answer: "",
+      if (signal?.aborted) return await finish({ ok: false, harnessStatus: "aborted", code: "MODEL_ABORTED", answer: "",
         toolCalls, steps, citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
       const budgetCode = budgetViolation(messages, totalUsage);
-      if (budgetCode) return finish({ ok: false, harnessStatus: "budget-exceeded", code: budgetCode,
+      if (budgetCode) return await finish({ ok: false, harnessStatus: "budget-exceeded", code: budgetCode,
         answer: "研究达到本轮资源上限。已执行的工具结果保留，请缩小问题范围后继续。", toolCalls, steps,
         citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
       let message = null;
@@ -405,12 +455,12 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
           prompt, sessionId, requestId, signal, priorCalls: toolCalls, harnessStatus: status, code: lastError?.code || "MODEL_ERROR",
           note: "回答为确定性对话管线答案；模型不可用时的降级路径，数字全部来自确定性工具。"
         });
-        return finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
+        return await finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
       }
 
       if (Array.isArray(message.tool_calls) && message.tool_calls.length) {
         if (toolCalls.length + message.tool_calls.length > MAX_TOOL_CALLS_RISK) {
-          return finish({ ok: false, harnessStatus: "budget-exceeded", code: "TOOL_CALL_BUDGET_EXCEEDED",
+          return await finish({ ok: false, harnessStatus: "budget-exceeded", code: "TOOL_CALL_BUDGET_EXCEEDED",
             answer: "本轮工具调用数量超过资源上限；该批调用未执行。请缩小问题范围后继续。",
             toolCalls, steps, citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
         }
@@ -456,16 +506,16 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
 
       const { answer, truncated } = finalAnswer(message, finishReason);
       if (!toolCalls.length && intentInfo.intent === "facts") {
-        return finish(await deterministicResult({ prompt, sessionId, requestId, signal, harnessStatus: "ok" }));
+        return await finish(await deterministicResult({ prompt, sessionId, requestId, signal, harnessStatus: "ok" }));
       }
       if (!answer.trim()) {
         const result = await deterministicResult({
           prompt, sessionId, requestId, signal, priorCalls: toolCalls, harnessStatus: "unavailable", code: "MODEL_EMPTY_ANSWER",
           note: "回答为确定性对话管线答案；模型返回为空时的降级路径。"
         });
-        return finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
+        return await finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
       }
-      return finish({
+      return await finish({
         ok: true, harnessStatus: "ok",
         answer, truncated, toolCalls, steps,
         citations: citationsFrom(toolCalls),
@@ -481,7 +531,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       prompt, sessionId, requestId, signal, priorCalls: toolCalls, harnessStatus: "max-steps-reached", code: "MAX_STEPS_EXCEEDED",
       note: "回答为确定性对话管线答案；模型超出工具轮次预算时的降级路径。"
     });
-    return finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
+    return await finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
   }
 
   async function askRiskStream({ prompt, modelConsent = false, sessionId = null, onEvent = () => {}, signal = null } = {}) {
@@ -499,9 +549,14 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       emit({ type: "thinking", text, ...(source ? { source } : {}) });
     };
     const turnCase = beginCase(sessionId, intentInfo.intent, prompt, signal);
-    const finish = result => {
+    const finish = async result => {
       const { fromDeterministicChat, ...delivery } = turnCase.deliver(result);
       result = delivery;
+      if (!result.toolCalls?.some(toolHasEvidence) && namesEntityOrFigure(prompt) &&
+          ["unclear"].includes(intentInfo.intent)) {
+        const rescued = await routerRescue(prompt, sessionId, signal);
+        if (rescued) result = { ...result, ...rescued, ok: true };
+      }
       if (reasoning) result.reasoning = reasoning;
       const finalIntent = intentInfo.intent !== "unclear"
         ? { intent: intentInfo.intent, intentSource: intentInfo.confidence === "semantic" ? "semantic" : "deterministic" }
@@ -524,11 +579,11 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
 
     if (typeof prompt !== "string" || !prompt.trim() || prompt.length > PROMPT_MAX_CHARS) {
       think("[route] prompt 无效 → 直接拒绝（INVALID_PROMPT），不调用模型与工具");
-      return finish({ ok: false, code: "INVALID_PROMPT", harnessStatus: "not-requested", answer: "", toolCalls: [], steps: 0, citations: [], usage: null, sessionId, agentVersion: AGENT_VERSION, model: model.model });
+      return await finish({ ok: false, code: "INVALID_PROMPT", harnessStatus: "not-requested", answer: "", toolCalls: [], steps: 0, citations: [], usage: null, sessionId, agentVersion: AGENT_VERSION, model: model.model });
     }
 
     if (evidencePackText(prompt) || isAssessmentResume(prompt)) {
-      return finish(await deterministicResult({ prompt, sessionId, requestId, signal, harnessStatus: "not-requested" }));
+      return await finish(await deterministicResult({ prompt, sessionId, requestId, signal, harnessStatus: "not-requested" }));
     }
 
     if (modelConsent !== true) {
@@ -537,7 +592,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         prompt, sessionId, requestId, signal, harnessStatus: "not-requested",
         note: "未获得 modelConsent=true：不发送任何文本到模型；以上为确定性对话管线回答，工具轨迹仅供产物卡展示。"
       });
-      return finish(result);
+      return await finish(result);
     }
 
     if (!model.configured()) {
@@ -546,7 +601,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
         prompt, sessionId, requestId, signal, harnessStatus: "unconfigured", code: "HARNESS_UNCONFIGURED",
         note: "未配置 DEEPSEEK_API_KEY：以上为确定性对话管线回答；模型编排需配置密钥。"
       });
-      return finish(result);
+      return await finish(result);
     }
 
     think("[route] modelConsent=true → agent 循环：4 步工具轮预算，工具输出权威，模型只做编排与叙述；思考链=路由说明 + 研究底稿 + 模型 reasoning（如有）");
@@ -568,10 +623,10 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     let researchNotesEmitted = false;
 
     for (let step = 1; step <= MAX_STEPS_RISK; step += 1) {
-      if (signal?.aborted) return finish({ ok: false, harnessStatus: "aborted", code: "MODEL_ABORTED", answer: "",
+      if (signal?.aborted) return await finish({ ok: false, harnessStatus: "aborted", code: "MODEL_ABORTED", answer: "",
         toolCalls, steps, citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
       const budgetCode = budgetViolation(messages, totalUsage);
-      if (budgetCode) return finish({ ok: false, harnessStatus: "budget-exceeded", code: budgetCode,
+      if (budgetCode) return await finish({ ok: false, harnessStatus: "budget-exceeded", code: budgetCode,
         answer: "研究达到本轮资源上限。已执行的工具结果保留，请缩小问题范围后继续。", toolCalls, steps,
         citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
       let message = null;
@@ -602,7 +657,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       }
       if (!message) {
         if (lastError?.code === "MODEL_ABORTED") {
-          return finish({ ok: false, harnessStatus: "aborted", code: "MODEL_ABORTED", answer: "", toolCalls, steps, citations: [], usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, note: "已停止生成；本轮不进入会话记忆。" });
+          return await finish({ ok: false, harnessStatus: "aborted", code: "MODEL_ABORTED", answer: "", toolCalls, steps, citations: [], usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, note: "已停止生成；本轮不进入会话记忆。" });
         }
         think(`[route] 模型不可用（${lastError?.code || "MODEL_ERROR"}）→ 降级为确定性管线：工具结果直接编排为回答`);
         const status = lastError?.code === "HARNESS_UNCONFIGURED" ? "unconfigured" : "unavailable";
@@ -610,12 +665,12 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
           prompt, sessionId, requestId, signal, priorCalls: toolCalls, harnessStatus: status, code: lastError?.code || "MODEL_ERROR",
           note: "回答为确定性对话管线答案；模型不可用时的降级路径，数字全部来自确定性工具。"
         });
-        return finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
+        return await finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
       }
 
       if (Array.isArray(message.tool_calls) && message.tool_calls.length) {
         if (toolCalls.length + message.tool_calls.length > MAX_TOOL_CALLS_RISK) {
-          return finish({ ok: false, harnessStatus: "budget-exceeded", code: "TOOL_CALL_BUDGET_EXCEEDED",
+          return await finish({ ok: false, harnessStatus: "budget-exceeded", code: "TOOL_CALL_BUDGET_EXCEEDED",
             answer: "本轮工具调用数量超过资源上限；该批调用未执行。请缩小问题范围后继续。",
             toolCalls, steps, citations: citationsFrom(toolCalls), usage: totalUsage, sessionId, agentVersion: AGENT_VERSION, model: model.model, modelUsed: false });
         }
@@ -689,7 +744,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
 
       const { answer, truncated } = finalAnswer(message, finishReason);
       if (!toolCalls.length && intentInfo.intent === "facts") {
-        return finish(await deterministicResult({ prompt, sessionId, requestId, signal, harnessStatus: "ok" }));
+        return await finish(await deterministicResult({ prompt, sessionId, requestId, signal, harnessStatus: "ok" }));
       }
       if (!answer.trim()) {
         think("[route] 模型返回为空 → 降级为确定性管线回答");
@@ -697,9 +752,9 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
           prompt, sessionId, requestId, signal, priorCalls: toolCalls, harnessStatus: "unavailable", code: "MODEL_EMPTY_ANSWER",
           note: "回答为确定性对话管线答案；模型返回为空时的降级路径。"
         });
-        return finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
+        return await finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
       }
-      return finish({
+      return await finish({
         ok: true, harnessStatus: "ok",
         answer, truncated, toolCalls, steps,
         citations: citationsFrom(toolCalls),
@@ -716,7 +771,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       prompt, sessionId, requestId, signal, priorCalls: toolCalls, harnessStatus: "max-steps-reached", code: "MAX_STEPS_EXCEEDED",
       note: "回答为确定性对话管线答案；模型超出工具轮次预算时的降级路径。"
     });
-    return finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
+    return await finish({ ...result, toolCalls: [...toolCalls, ...result.toolCalls], steps: steps + result.toolCalls.length });
   }
 
   return { askRisk, askRiskStream, maxSteps: MAX_STEPS_RISK, maxToolCalls: MAX_TOOL_CALLS_RISK,

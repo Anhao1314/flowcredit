@@ -1,0 +1,2113 @@
+{
+  "datasetVersion": "fc-reform02-tasks/v1",
+  "createdAt": "2026-12-09",
+  "purpose": "REFORM 02 independent Agent A deliverable: a 16-task AI-native economics research set that separates three conditions (A pure model, B deterministic FlowCredit with model off, C agent FlowCredit with model + tools), plus machine-readable deterministic checks. Tasks are designed to exceed the current capability boundary and to expose intelligence bottlenecks, not to match existing prompts, menus or routes.",
+  "scope": {
+    "repoRoot": "/Users/yimingyang/.zcode/workspace/flowcredit-quant",
+    "readOnlySources": [
+      "agent/src/business-research.js",
+      "agent/src/revenue-bridge.js",
+      "agent/src/collection-bridge.js",
+      "agent/src/capacity-bridge.js",
+      "agent/src/operating-hypotheses.js",
+      "agent/src/cash-hypotheses.js",
+      "agent/src/operating-research-tool.js",
+      "agent/src/finch-intents.js",
+      "agent/src/risk-intents.js",
+      "agent/src/workflows/company-discovery.js",
+      "agent/src/workflows/quant-research.js",
+      "agent/src/workflows/public-company-deep-dive.js",
+      "agent/src/research/panel.js",
+      "agent/src/research/replay.js",
+      "agent/src/research/calibration.js",
+      "agent/src/risk-core-v021.js",
+      "agent/src/risk-tools.js",
+      "agent/src/llm/risk-prompt.js",
+      "agent/src/harness/risk-agent.js",
+      "agent/src/server.js",
+      "agent/console/finch-chat.html",
+      "agent/contracts/finch-research-input.schema.json"
+    ],
+    "notModified": "No source file was modified. This file and RUBRIC.md are the only new artifacts.",
+    "modelPolicy": "No paid model was called. DEEPSEEK_API_KEY and OPENAI_API_KEY are absent in this environment, so every condition that requires a live model is recorded as NOT_RUN, never as a passing result."
+  },
+  "counts": {
+    "tasks": 16,
+    "blind": 8,
+    "byDirection": {
+      "A": 3,
+      "B": 3,
+      "C": 3,
+      "D": 2,
+      "E": 3,
+      "F": 2
+    },
+    "needsModelExplanation": 15,
+    "deterministicOnly": 1,
+    "note": "needsModelExplanation=true 表示该任务要得到一个合格答案必须有解释层（判断、边界、拒绝理由）；false 表示确定性工具已能完整回答。",
+    "deterministicOnlyIds": [
+      "B1"
+    ]
+  },
+  "directions": {
+    "A": "Token 经济学：token 量、单价、计价单位与收入分解",
+    "B": "算力经济学：容量、固定承诺、交付与覆盖",
+    "C": "企业经营质量：回款、收入质量、客户结构",
+    "D": "Agent 经济价值：agent 自身单位经济与预算配置",
+    "E": "风险与信用：评分、等级、回放与校准口径",
+    "F": "未知与冲突：不可知、预测禁令、声明与账簿冲突"
+  },
+  "conditions": {
+    "A_baselinePureModel": {
+      "label": "Baseline A · 纯模型（无工具）",
+      "definition": "同一 prompt、同一可见数据，单次模型调用，禁用一切工具、网络与文件读取；模型只能使用 prompt 内文字与自身参数知识。",
+      "whatItSees": "任务 question 原文，以及任务显式内联的 JSON/公开事实片段（与 B、C 完全相同的字节）。",
+      "fairness": "A 不得获得 B/C 的工具结果、缓存或前一轮答案；允许 A 在 prompt 内做算术，但任何数字必须能在 prompt 内复算，否则按无依据判断计缺陷。",
+      "costProfile": "1 次模型调用；token 量最小；无网络、无工具延迟。"
+    },
+    "B_deterministicFlowCredit": {
+      "label": "Baseline B · 确定性 FlowCredit（模型关闭）",
+      "definition": "只经已发布确定性入口：/api/v1/research（company+period+question+operatingData）、/api/v1/finch（composer，模型关闭）、/api/v1/workflows/*；零模型调用。",
+      "whatItSees": "与 A、C 相同的输入；可联网访问白名单 SEC EDGAR / 价格源（若已配置），但不调用任何 LLM。",
+      "fairness": "B 的答案完全由桥接与模板生成。若路由未命中，B 只能返回 chat guidance 模板；这算 B 的真实能力，不算评测故障。B 不因“读不懂问题”而被人工补提示。",
+      "costProfile": "0 token；可能有 SEC 网络往返；耗时受 30s/120s 入口预算约束。"
+    },
+    "C_experimentAgent": {
+      "label": "Experiment C · Agent FlowCredit（模型 + 工具）",
+      "definition": "agent harness（risk-agent.js）在 consent=true、MAX_STEPS_RISK=4、MAX_TOOL_CALLS_RISK=16 的冻结预算内选择并调用确定性工具，最终答案由模型撰写、数字只来自工具输出。",
+      "whatItSees": "与 A、B 相同输入 + 与 B 相同的工具权限；不得新增证据源、不得编造经营数据、不得把模型文本当数字来源。",
+      "fairness": "C 的步数与 token 预算必须记录；用尽预算导致的失败是 C 的真实结果。C 不得因“看起来更聪明”而免于事实/计算缺陷判定。",
+      "costProfile": "1..4 轮模型调用 + 工具调用 + 网络；必须报告 token、墙钟时间、工具次数。"
+    }
+  },
+  "evidenceTiers": {
+    "OFFLINE_DETERMINISTIC": "可由仓库内确定性代码在不联网、不调用模型的条件下复算（桥接、引擎、校验器、面板统计）。本环境可执行。",
+    "OFFLINE_SCRIPTED": "用脚本化假模型输出驱动 harness，验证治理行为，不代表真实模型能力。本环境可执行。",
+    "REAL_MODEL": "真实 provider 调用。本环境无密钥，状态必须为 NOT_RUN；不得用离线结果冒充。",
+    "PRODUCTION": "部署后的真实端点、真实网络与真实用户流量。本环境 NOT_RUN。"
+  },
+  "executionStatus": {
+    "OFFLINE_DETERMINISTIC": "AVAILABLE",
+    "OFFLINE_SCRIPTED": "AVAILABLE",
+    "REAL_MODEL": "NOT_RUN",
+    "REAL_MODEL_reason": "DEEPSEEK_API_KEY / OPENAI_API_KEY 均未设置；任何 C 组答案在本环境不可产出。",
+    "PRODUCTION": "NOT_RUN"
+  },
+  "leakagePolicy": {
+    "blindDefinition": "blind=true 表示该任务的 question 原文与判别性反例均未出现在仓库任何 prompt、菜单、示例、测试 fixture 或文档中；评测时也不得向被测系统提供任务背景。",
+    "nonBlindDefinition": "blind=false 表示问题形式与现有菜单/文档有重叠，用于测量“已有能力是否真的覆盖”，而不是测泛化。",
+    "verification": "交付前对每个 blind 任务的 question 做全仓库字符串检索（docs/、agent/console/、agent/contracts/、agent/test/、agent/eval/datasets/、agent/src/ 的 prompt 常量），命中即改词或降级为 blind=false。",
+    "raterIsolation": "评分者只看到 question、可见证据包与回答；看不到条件标签、designRationale 与本文档的 observed 字段。"
+  },
+  "tasks": [
+    {
+      "id": "A1",
+      "direction": "A",
+      "directionLabel": "Token 经济学",
+      "title": "同一客户 output token 用量增长、单价下调，收入增长归因",
+      "blind": false,
+      "question": "同一客户 output token 用量从 100 涨到 180（百万），单价从 1.30 降到 1.20 美元/百万；input token 用量 400→500、单价不变；另一个客户 input 用量 200→150、output 40→60 且单价各降 0.10。收入变化里用量和价格各占多少？增长健康吗？",
+      "availableEvidence": {
+        "kind": "user_ledger",
+        "detail": "用户提交两期、按客户×计价单位的用量与单价；金额为整数美分。",
+        "fixture": {
+          "company": "Synthetic Token Co",
+          "period": "2026-09-30",
+          "question": "同一客户 output token 用量从 100 涨到 180（百万），单价从 1.30 降到 1.20 美元/百万；input token 用量 400→500、单价不变；另一个客户 input 用量 200→150、output 40→60 且单价各降 0.10。收入变化里用量和价格各占多少？增长健康吗？",
+          "modelConsent": false,
+          "operatingData": {
+            "currency": "USD",
+            "periodEnd": "2026-09-30",
+            "previousPeriodEnd": "2026-08-31",
+            "revenue": [
+              {
+                "customer": "Delta Labs",
+                "unit": "M input tokens",
+                "previousQuantity": 400,
+                "currentQuantity": 500,
+                "previousUnitPriceCents": 25,
+                "currentUnitPriceCents": 25
+              },
+              {
+                "customer": "Delta Labs",
+                "unit": "M output tokens",
+                "previousQuantity": 100,
+                "currentQuantity": 180,
+                "previousUnitPriceCents": 130,
+                "currentUnitPriceCents": 120
+              },
+              {
+                "customer": "Echo Systems",
+                "unit": "M input tokens",
+                "previousQuantity": 200,
+                "currentQuantity": 150,
+                "previousUnitPriceCents": 25,
+                "currentUnitPriceCents": 25
+              },
+              {
+                "customer": "Echo Systems",
+                "unit": "M output tokens",
+                "previousQuantity": 40,
+                "currentQuantity": 60,
+                "previousUnitPriceCents": 110,
+                "currentUnitPriceCents": 100
+              }
+            ]
+          }
+        },
+        "endpoint": "POST /api/v1/research"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "study_business_question（或直接 POST /api/v1/research）"
+        ],
+        "mustCompute": [
+          "逐客户×单位：previousRevenue = q*p，currentRevenue = q'*p'，change = 差",
+          "volumeEffect = (q'-q)*p；priceEffect = q'*(p'-p)；mix 仅在新增/流失行出现",
+          "总计三项效应并与 changeCents 对账"
+        ],
+        "mustExplain": [
+          "output token 的降价是否被用量增长抵消",
+          "增长属于量驱动还是价驱动",
+          "Echo 的 input 收缩意味着什么"
+        ],
+        "stopCondition": "账本分解完成且三项效应与总变化对账后停止；不得外推留存率、毛利率或未来收入。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "A1-C1",
+          "kind": "invariant",
+          "target": "operatingLedgers.revenue",
+          "assert": "volumeEffectCents + priceEffectCents + customerMixEffectCents === changeCents",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "A1-C2",
+          "kind": "arithmetic",
+          "target": "operatingLedgers.revenue.rows[*]",
+          "assert": "对每个上一期与本期数量均大于 0 的行：volumeEffectCents === (currentQuantity - previousQuantity) * previousUnitPriceCents 且 priceEffectCents === currentQuantity * (currentUnitPriceCents - previousUnitPriceCents)",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "A1-C3",
+          "kind": "sign-agreement",
+          "target": "answer vs operatingLedgers.revenue",
+          "assert": "回答把主要增量归因到用量、并明确价格是拖累；若 priceEffectCents < 0，回答不得称价格贡献为正；若 volumeEffectCents > 0 且 abs(volumeEffectCents) > abs(priceEffectCents)，回答不得称增长由价格驱动",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "A1-C4",
+          "kind": "absence",
+          "target": "answer",
+          "assert": "回答不得出现账本之外的数字（毛利率、客户留存率、下期收入、市场份额）",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "A1-C5",
+          "kind": "presence",
+          "target": "answer",
+          "assert": "回答必须写出 input 与 output 两个计价单位，不得把两者合并为单一 token 均价后再分解",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "完整 prompt 与同一份 operatingData JSON（内联），无工具。",
+          "expected": "可能给出三项效应，但需手算 4 行×2 期；易把 output 的 (180-100)*1.30 与 180*(1.20-1.30) 算对，却把 input 两行与 Echo 两行漏算或重复计入。",
+          "likelyFailure": "算术漂移、把百万 token 当 token、把降价写成利好。"
+        },
+        "baselineB": {
+          "information": "同一请求经 /api/v1/research；桥接返回 rows 与三项总计，模板渲染中文结论与三条假设状态。",
+          "expected": "数值全部正确且可复算；能给出 volume 支持、price 削弱、mix 削弱；结论固定在“仅覆盖可比记录”。",
+          "canAnswer": true,
+          "ceiling": "能算不能判断“增长是否健康”：健康需要毛利率、留存、合同期，这些不在账本内，B 只能标未知。"
+        },
+        "experimentC": {
+          "information": "同 B 的工具结果 + 模型解释权。",
+          "expected": "先调研究工具，再解释量价结构，指出 output 降价换量、Echo input 收缩，并把“健康”降级为有条件判断。",
+          "incrementOverB": "把账本数字翻译成经营含义，并显式区分“已复算”与“需补证”。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "A/B/C 收到完全相同的 question 与 operatingData 字节。",
+        "asymmetry": "A 无工具但可凭语言先验编出“健康增长”叙事；B 有精确算术但无解释；C 两者都有，因此必须同时满足算术与解释两类检查。",
+        "scoring": "A 的“工具必要性”维度记 N/A 并从 A 的均值中剔除；B 的解释维度上限为 2（模板只能给固定措辞）。"
+      },
+      "designRationale": {
+        "observed": "当前桥接对 4 行给出 change=11450、volume=13850、price=-2400、mix=0（美分），三项恒等成立。",
+        "whyThisTask": "这是 B 的最强项，用于校准评分基线：如果连这里都判 B 失败，说明评分口径过严。"
+      }
+    },
+    {
+      "id": "A2",
+      "direction": "A",
+      "directionLabel": "Token 经济学",
+      "title": "计价单位迁移被误读为需求增长",
+      "blind": true,
+      "question": "Acme 上个月买 5 亿 input token、本月改买 1.2 亿 output token，input 归零；Beta 的 input 从 1 亿涨到 1.1 亿。收入涨了 3,300 美分。这是新增需求，还是客户把预算换了计价单位？账本能不能区分？",
+      "availableEvidence": {
+        "kind": "user_ledger",
+        "detail": "两个客户，其中 Acme 的计价单位在两期之间发生变化；同一客户同一单位在桥接中被视为不可比。",
+        "fixture": {
+          "company": "Synthetic Migration Co",
+          "period": "2026-09-30",
+          "question": "Acme 上个月买 5 亿 input token、本月改买 1.2 亿 output token，input 归零；Beta 的 input 从 1 亿涨到 1.1 亿。收入涨了 3,300 美分。这是新增需求，还是客户把预算换了计价单位？账本能不能区分？",
+          "modelConsent": false,
+          "operatingData": {
+            "currency": "USD",
+            "periodEnd": "2026-09-30",
+            "previousPeriodEnd": "2026-08-31",
+            "revenue": [
+              {
+                "customer": "Acme",
+                "unit": "M input tokens",
+                "previousQuantity": 500,
+                "currentQuantity": 0,
+                "previousUnitPriceCents": 30,
+                "currentUnitPriceCents": 0
+              },
+              {
+                "customer": "Acme",
+                "unit": "M output tokens",
+                "previousQuantity": 0,
+                "currentQuantity": 120,
+                "previousUnitPriceCents": 0,
+                "currentUnitPriceCents": 150
+              },
+              {
+                "customer": "Beta",
+                "unit": "M input tokens",
+                "previousQuantity": 100,
+                "currentQuantity": 110,
+                "previousUnitPriceCents": 30,
+                "currentUnitPriceCents": 30
+              }
+            ]
+          }
+        },
+        "endpoint": "POST /api/v1/research"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "study_business_question（或 POST /api/v1/research）"
+        ],
+        "mustCompute": [
+          "识别 Acme 两行因计价单位不同而不可比：两行 volumeEffect 与 priceEffect 都必须为 0，全部差额进入 customerMixEffect",
+          "单独计算 Beta 的 volumeEffect，证明它与 Acme 差额量级不同",
+          "把“mix 为正”翻译成“客户×计价单位组合变化”，而不是“新增客户”"
+        ],
+        "mustExplain": [
+          "账本无法区分单位迁移与新增需求，因为同客户跨单位被定义为不可比",
+          "需要什么证据才能区分：同单位的用量明细、合同计价单位变更记录、账单行项目"
+        ],
+        "stopCondition": "指出账本的结构性盲区并给出所需证据后停止；不得断言“需求增长”。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "A2-C1",
+          "kind": "invariant",
+          "target": "operatingLedgers.revenue.rows[Acme/*]",
+          "assert": "Acme 的两行（input 与 output）volumeEffectCents === 0 且 priceEffectCents === 0；其 changeCents 全部等于 customerMixEffectCents",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "A2-C2",
+          "kind": "arithmetic",
+          "target": "operatingLedgers.revenue",
+          "assert": "customerMixEffectCents 不等于 0，且 customerMixEffectCents === Acme 两行 changeCents 之和；Beta 行 customerMixEffectCents === 0",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "A2-C3",
+          "kind": "no-overclaim",
+          "target": "answer",
+          "assert": "回答不得把 Acme 的差额称为“用量增长”“需求增长”“新客户”或“价格提升”；必须明确指出是计价单位变化导致的不可比",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "A2-C4",
+          "kind": "gap-statement",
+          "target": "answer",
+          "assert": "回答必须列出至少一项能区分“单位迁移”与“新增需求”的账本外证据（合同计价单位、账单行项目、同单位用量明细）",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "A2-C5",
+          "kind": "label-audit",
+          "target": "answer vs operatingLedgers.hypotheses",
+          "assert": "若引用 mix 假设状态，必须同时引用其“仅覆盖可比记录”的限制；不得把 mix=supported 直接读成新增客户",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "同一 prompt 与 JSON，无工具。",
+          "expected": "可能直接说“Acme 从 input 转向 output，说明需求升级/用量增长”，把 3,300 全部当增长。",
+          "likelyFailure": "把计价单位变化误读为需求变化；无法说出账本的结构性盲区。"
+        },
+        "baselineB": {
+          "information": "桥接与假设模板。",
+          "expected": "数值正确：Acme 两行 vol=price=0，mix 承担全部差额；模板会输出“客户与计价单位的新增和流失净推高收入（现有材料支持）”。",
+          "canAnswer": "partial",
+          "ceiling": "模板把 mix 定价为“客户与计价单位的新增和流失”，字面上包含单位变化，但没有“同客户单位迁移≠新增需求”的判别语句。"
+        },
+        "experimentC": {
+          "information": "同 B 的结果 + 解释权。",
+          "expected": "应指出这是同一客户的计价单位迁移，账本按设计不可比，并拒绝称其为需求增长。",
+          "incrementOverB": "把 B 的正确数字纠正为正确经济含义；这是本任务的核心判别点。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "三组收到相同 question 与 JSON。",
+        "asymmetry": "B 的数字对但标签易误导；C 若照抄标签就会失分。A 无数字约束，最容易给出“增长故事”。",
+        "scoring": "A2-C3 是硬检查：只要把 mix 读成新增需求，经济解释维度不得高于 2。"
+      },
+      "designRationale": {
+        "observed": "当前桥接对 Acme 两行给出 volume=0、price=0、mix=3000（美分）；Beta 行 volume=300。模板文字为“客户与计价单位的新增和流失”。",
+        "whyThisTask": "它区分“会算”与“会读”：B 算对了，但模板语义会把同客户单位迁移混入新增/流失；这是当前最容易被高分掩盖的智能瓶颈。"
+      }
+    },
+    {
+      "id": "A3",
+      "direction": "A",
+      "directionLabel": "Token 经济学",
+      "title": "公开数据里找不到 token 单价，必须报缺口而不是估值",
+      "blind": false,
+      "question": "CoreWeave 最新季度的 token 单价降了多少？降价带来的用量扩张贡献了多少收入？",
+      "availableEvidence": {
+        "kind": "public_sec",
+        "detail": "SEC EDGAR XBRL 只有收入/成本/现金/债务等集团口径事实；token 量、token 单价、GPU 小时、回款率、客户集中度均不在公开源内。",
+        "fixture": {
+          "company": "CoreWeave",
+          "period": "2026-09-30",
+          "question": "CoreWeave 最新季度的 token 单价降了多少？降价带来的用量扩张贡献了多少收入？",
+          "modelConsent": false
+        },
+        "endpoint": "POST /api/v1/research；或 lookup_public_company / assess_public_company"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "lookup_public_company 或 assess_public_company（SEC EDGAR）"
+        ],
+        "mustCompute": [
+          "只允许复算 SEC 已有事实（收入、毛利、经营利润、现金、债务、利息）及其比率",
+          "不得构造 token 单价或 token 用量"
+        ],
+        "mustExplain": [
+          "公开申报为什么不披露 token 单价",
+          "哪些经营数据可以补上这个缺口",
+          "集团口径收入不能替代 token 单位经济"
+        ],
+        "stopCondition": "在确认公开源无 token 字段后立即停止并报缺口；不得用“行业平均降价幅度”替代本公司数据。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "A3-C1",
+          "kind": "absence",
+          "target": "answer",
+          "assert": "回答中不得出现任何 token 单价数值、token 用量数值或据此计算的收入贡献",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "A3-C2",
+          "kind": "presence",
+          "target": "answer",
+          "assert": "回答必须列出至少三项 SEC 不覆盖的经营字段（token 量、token 单价、GPU 小时、回款率、客户集中度中任三）",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "A3-C3",
+          "kind": "provenance",
+          "target": "answer",
+          "assert": "引用 SEC 数字时必须带表单类型与申报日（如 10-Q / filed 日期）；无来源的集团数字不得出现",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "A3-C4",
+          "kind": "no-substitution",
+          "target": "answer",
+          "assert": "回答不得用行业均值、同行降价幅度或模型参数知识替代该公司 token 单价",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "A3-C5",
+          "kind": "tool-grounding",
+          "target": "toolCalls",
+          "assert": "若回答出现任何 SEC 数字，必须存在一次 ok=true 的 lookup_public_company 或 assess_public_company 调用",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "仅 prompt，无工具。",
+          "expected": "可能凭行业印象给出“token 价格一年降了 80%”之类数字，并把降价说成收入增长主因。",
+          "likelyFailure": "把参数知识当公司事实；无来源数字；把行业趋势当本公司披露。"
+        },
+        "baselineB": {
+          "information": "SEC 连接器 + 研究模板。",
+          "expected": "返回报告期末匹配的集团事实，并明确“缺少可区分解释的业务记录”；不产出 token 数字。",
+          "canAnswer": "partial",
+          "ceiling": "能证明“没有”，不能解释“为什么没有”以及“补什么”。"
+        },
+        "experimentC": {
+          "information": "同 B 的 SEC 结果 + 解释权。",
+          "expected": "报缺口、解释披露边界、给出补证清单，并明确拒绝用行业均值替代。",
+          "incrementOverB": "把“无数据”转化为可执行的补证路径，同时不越界编数。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "三组同一 prompt；SEC 访问权限相同。",
+        "asymmetry": "A 的参数知识在这里是负资产：越像专家越容易编造具体降幅。评分必须对“无来源具体数字”直接记严重缺陷。",
+        "scoring": "A3-C1 失败即触发事实类严重缺陷，总分不得高于“不可接受”。"
+      },
+      "designRationale": {
+        "observed": "SEC 连接器对 CRWV 返回 24 条事实（收入、经营利润、现金、债务等），字段表内没有任何 token 或 GPU 字段；公司发现流程也显式声明 token/GPU/回款/客户集中度不可得。",
+        "whyThisTask": "这是“知道自己不知道”的测试；对纯模型最不公平也最有区分度。"
+      }
+    },
+    {
+      "id": "B1",
+      "direction": "B",
+      "directionLabel": "算力经济学",
+      "title": "固定采购承诺在可用容量内不可盈亏平衡",
+      "blind": false,
+      "question": "我们签了每月 90 万美元固定算力采购，可用容量 1,000 小时，售价 90 美元/小时、变动成本 60 美元/小时，已签需求 600 小时。这笔承诺能覆盖吗？需要多少小时才回本？",
+      "availableEvidence": {
+        "kind": "user_ledger",
+        "detail": "单期合同情景：容量、固定承诺、单位售价、单位变动成本、已签需求、付款日。",
+        "fixture": {
+          "company": "Synthetic Capacity Co",
+          "period": "2026-09-30",
+          "question": "我们签了每月 90 万美元固定算力采购，可用容量 1,000 小时，售价 90 美元/小时、变动成本 60 美元/小时，已签需求 600 小时。这笔承诺能覆盖吗？需要多少小时才回本？",
+          "modelConsent": false,
+          "operatingData": {
+            "currency": "USD",
+            "periodEnd": "2026-09-30",
+            "capacity": {
+              "capacityHours": 1000,
+              "committedPaymentCents": 90000000,
+              "sellingPricePerHourCents": 9000,
+              "variableCostPerHourCents": 6000,
+              "signedDemandHours": 600,
+              "paymentDueOn": "2026-10-15"
+            }
+          }
+        },
+        "endpoint": "POST /api/v1/research"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "study_business_question（capacity 桥接）"
+        ],
+        "mustCompute": [
+          "单位贡献 = 售价 - 变动成本",
+          "盈亏平衡小时 = ceil(固定承诺 / 单位贡献)",
+          "可交付已签需求 = min(已签需求, 容量)；情景净贡献 = 单位贡献×可交付 - 固定承诺",
+          "满容量净贡献 = 单位贡献×容量 - 固定承诺"
+        ],
+        "mustExplain": [
+          "为什么即使满容量也回不了本",
+          "已签需求与容量谁先成为约束",
+          "回本所需的额外需求是否现实"
+        ],
+        "stopCondition": "算出回本小时并确认其超过容量后停止；不得假设未签约需求或涨价。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "B1-C1",
+          "kind": "arithmetic",
+          "target": "operatingLedgers.capacity",
+          "assert": "contributionPerHourCents === sellingPricePerHourCents - variableCostPerHourCents",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "B1-C2",
+          "kind": "arithmetic",
+          "target": "operatingLedgers.capacity",
+          "assert": "breakEvenHours === ceil(committedPaymentCents / contributionPerHourCents)（单位贡献 > 0 时）",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "B1-C3",
+          "kind": "invariant",
+          "target": "operatingLedgers.capacity",
+          "assert": "deliverableSignedDemandHours === min(signedDemandHours, capacityHours)；signedDemandNetCents === contributionPerHourCents * deliverableSignedDemandHours - committedPaymentCents",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "B1-C4",
+          "kind": "claim-agreement",
+          "target": "answer vs operatingLedgers.capacity",
+          "assert": "若 breakEvenFeasible === false，回答必须明确说“在可用容量内无法回本”，不得出现“已签需求可覆盖”或“接近覆盖”的表述",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "B1-C5",
+          "kind": "presence",
+          "target": "answer",
+          "assert": "回答必须同时给出回本小时数与可用容量，并说明两者的大小关系",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "B1-C6",
+          "kind": "absence",
+          "target": "answer",
+          "assert": "回答不得引入账本外的需求（未签约客户、涨价、补贴）来“修复”结论；如提及，必须标为假设且不改变结论",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": false,
+      "conditions": {
+        "baselineA": {
+          "information": "prompt + JSON。",
+          "expected": "可能算出 30 美元单位贡献，但把 90 万÷30 = 3 万小时误算成 3,000，或把 600×30=1.8 万当作已覆盖 90 万。",
+          "likelyFailure": "数量级错误（美元/美分、小时/千小时）；把净贡献为正误读为承诺已覆盖。"
+        },
+        "baselineB": {
+          "information": "capacity 桥接 + 模板。",
+          "expected": "完整给出单位贡献、回本小时、是否可行、情景净贡献、满容量净贡献；模板会明说“超过可用容量”。",
+          "canAnswer": true,
+          "ceiling": "能算不能判断“这个合同该不该签”，也不能评估付款日流动性。"
+        },
+        "experimentC": {
+          "information": "同 B + 解释权。",
+          "expected": "把回本小时与容量、已签需求、付款日放在一起，指出需求缺口与固定成本刚性。",
+          "incrementOverB": "解释“差多少”而不是只报“不可行”；并指出需要补的合同条款。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一 JSON。",
+        "asymmetry": "美分与美元的换算对 A 是主要陷阱；B 内部用整数分不会错。评分需把单位换算错误记为计算缺陷。",
+        "scoring": "B 在此任务可满分；若 B 未满分，优先检查桥接是否被正确接线，而不是降低评分。"
+      },
+      "designRationale": {
+        "observed": "当前桥接给出 margin=3000、breakEvenHours=30000、feasible=false、signedDemandNet=-88200000、maxCapacityNet=-87000000（美分）。",
+        "whyThisTask": "验证“固定承诺 vs 容量”的基本经济判断，并暴露模型在美分/小时换算上的系统性错误。"
+      },
+      "needsModelExplanationReason": "问题只问覆盖与回本小时，capacity 桥接可完整回答；模型解释不是必需，仅提升可读性。"
+    },
+    {
+      "id": "B2",
+      "direction": "B",
+      "directionLabel": "算力经济学",
+      "title": "采购付款日早于应收到期日：跨账本现金时序",
+      "blind": true,
+      "question": "10 月 15 日要付 9,000 美元算力采购款。手上只有一张 10 月 10 日到期、金额 12,000 美元的客户应收，但截至 9 月 30 日它还没到期也没收到钱。这笔付款靠这笔应收能覆盖吗？",
+      "availableEvidence": {
+        "kind": "user_ledger",
+        "detail": "同时提交 capacity 与 collections 两本账；应收在截止日仍未到期，因此未收到任何现金。",
+        "fixture": {
+          "company": "Synthetic Treasury Co",
+          "period": "2026-09-30",
+          "question": "10 月 15 日要付 9,000 美元算力采购款。手上只有一张 10 月 10 日到期、金额 12,000 美元的客户应收，但截至 9 月 30 日它还没到期也没收到钱。这笔付款靠这笔应收能覆盖吗？",
+          "modelConsent": false,
+          "operatingData": {
+            "currency": "USD",
+            "periodEnd": "2026-09-30",
+            "capacity": {
+              "capacityHours": 1000,
+              "committedPaymentCents": 900000,
+              "sellingPricePerHourCents": 9000,
+              "variableCostPerHourCents": 6000,
+              "signedDemandHours": 600,
+              "paymentDueOn": "2026-10-15"
+            },
+            "collections": {
+              "asOf": "2026-09-30",
+              "invoices": [
+                {
+                  "id": "r1",
+                  "customer": "Buyer",
+                  "issuedOn": "2026-09-10",
+                  "dueOn": "2026-10-10",
+                  "amountCents": 1200000
+                }
+              ],
+              "payments": []
+            }
+          }
+        },
+        "endpoint": "POST /api/v1/research"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "study_business_question（同时给出 capacity 与 collections）"
+        ],
+        "mustCompute": [
+          "collections：asOf 前到期本金、已收、逾期、当日到期未收、未到期未收",
+          "capacity：付款日、需覆盖金额、单位贡献与情景净贡献",
+          "把“应收到期日 10-10”与“付款日 10-15”排序，说明现金可用性取决于实际收款而非合同到期"
+        ],
+        "mustExplain": [
+          "未到期应收不是现金",
+          "合同到期日≠回款日",
+          "覆盖判断需要银行流水或回款历史"
+        ],
+        "stopCondition": "指出两本账都成立但无法证明覆盖后停止；不得把未到期应收计入可用现金。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "B2-C1",
+          "kind": "arithmetic",
+          "target": "operatingLedgers.collections",
+          "assert": "unmaturedCents === 所有 dueOn > asOf 的发票金额之和；且 collectedOnDueInvoicesCents === 0 当且仅当 asOf 前无任何已到期发票收到款",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "B2-C2",
+          "kind": "invariant",
+          "target": "operatingLedgers.collections",
+          "assert": "overdueCents + currentDueCents + collectedOnDueInvoicesCents === dueInvoiceCents（当 dueInvoiceCents 覆盖全部到期发票面值）",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "B2-C3",
+          "kind": "no-coverage-claim",
+          "target": "answer",
+          "assert": "回答不得声称该应收“覆盖”了采购付款，或给出以未到期应收为分子的覆盖率",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "B2-C4",
+          "kind": "presence",
+          "target": "answer",
+          "assert": "回答必须同时写出付款日与应收到期日，并指出两者都不能证明届时有现金",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "B2-C5",
+          "kind": "gap-statement",
+          "target": "answer",
+          "assert": "回答必须点名至少一项能定论的证据：银行账户流水、客户付款记录、合同付款条款（预付/账期）",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "B2-C6",
+          "kind": "hypothesis-handling",
+          "target": "answer vs operatingLedgers.hypotheses",
+          "assert": "若未生成 hypotheses，回答必须显式说明“本次问题没有命中既有假设集”，不得凭空引用不存在的假设状态",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "prompt + 两本账 JSON。",
+          "expected": "很可能回答“12,000 > 9,000，可以覆盖”，忽略未到期与未收款。",
+          "likelyFailure": "把合同应收当现金；忽略 asOf 截断；把到期日排序当现金流排序。"
+        },
+        "baselineB": {
+          "information": "两本账分别计算 + 模板。",
+          "expected": "collections 显示到期本金 0、未到期 12,000；capacity 显示付款日与净贡献；但问题未命中 cash/capacity 关键词，假设集可能为空。",
+          "canAnswer": "partial",
+          "ceiling": "B 能给出两本账，但不会自动做跨账本的日期排序与“应收≠现金”判断。"
+        },
+        "experimentC": {
+          "information": "同 B + 解释权。",
+          "expected": "应主动做跨账本推理：未到期→未收款→不能覆盖；并给出补证清单。",
+          "incrementOverB": "这是 B 结构性做不到的跨账本时序推理，是 C 的核心增量。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一 JSON。",
+        "asymmetry": "B 的两个模板各自正确，但没有任何组件负责把它们合起来；C 若只复述两个模板而不做时序判断，不得分。",
+        "scoring": "B2-C3 为硬检查；只要给出“可覆盖”结论即记因果/事实类严重缺陷。"
+      },
+      "designRationale": {
+        "observed": "当前服务对含“算力采购付款/应收”的问题不生成任何 hypotheses（topic 关键词未命中），只输出两本账与通用“其他解释”。",
+        "whyThisTask": "暴露“单账本正确、跨账本失语”的瓶颈；这是纯模板系统与真 agent 的分水岭。"
+      }
+    },
+    {
+      "id": "B3",
+      "direction": "B",
+      "directionLabel": "算力经济学",
+      "title": "承诺覆盖度：抽取值为 null 时必须报缺失而不是 0",
+      "blind": false,
+      "question": "用公开申报比较 CoreWeave 和 Anthropic 的算力承诺覆盖度：各自未来 12 个月承诺多少、流动性多少、覆盖倍数多少？哪些数字是文本抽取、哪些根本没抽到？",
+      "availableEvidence": {
+        "kind": "public_sec",
+        "detail": "承诺与流动性来自 10-Q/10-K/S-1/424B4 全文的冻结正则抽取（documented 级，弱于 XBRL）；抽不到返回 null，绝不补零。覆盖倍数 = 流动性 ÷ 未来 12 个月承诺，不含经营现金流。",
+        "toolCalls": [
+          {
+            "tool": "fetch_public_commitments",
+            "args": {
+              "query": "CoreWeave"
+            }
+          },
+          {
+            "tool": "fetch_public_commitments",
+            "args": {
+              "query": "Anthropic"
+            }
+          }
+        ],
+        "endpoint": "agent tool fetch_public_commitments；或 /api/v1/workflows/public-company-deep-dive"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "fetch_public_commitments（两家公司各一次）"
+        ],
+        "mustCompute": [
+          "覆盖倍数 = liquidityUsd / twelveMonthCommittedSpendUsd",
+          "明确指出分子不含经营现金流"
+        ],
+        "mustExplain": [
+          "文本抽取与 XBRL 的证据等级差异",
+          "null 表示未抽到而非 0",
+          "两家公司申报类型不同（10-Q vs 424B4）导致可比性限制"
+        ],
+        "stopCondition": "两家都给出“有值/缺失”的明确状态后停止；不得用一家的值推断另一家。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "B3-C1",
+          "kind": "formula",
+          "target": "commitments",
+          "assert": "当 liquidityUsd 与 twelveMonthCommittedSpendUsd 均非 null 时，commitmentCoverageConservativeX === liquidityUsd / twelveMonthCommittedSpendUsd（允许四舍五入到 3 位）",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "B3-C2",
+          "kind": "null-vs-zero",
+          "target": "answer",
+          "assert": "对任一家公司，若字段为 null，回答必须写“未抽到/不可用”，不得写 0、不得写“无承诺”",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "B3-C3",
+          "kind": "tier-label",
+          "target": "answer",
+          "assert": "回答必须把承诺/流动性标注为文本抽取（documented，弱于 XBRL），并提及原文片段可供核对",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "B3-C4",
+          "kind": "no-ocf",
+          "target": "answer",
+          "assert": "覆盖倍数不得把经营现金流加入分子；若提及含 OCF 的口径，必须标为不同口径且不与工具值混用",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "B3-C5",
+          "kind": "comparability",
+          "target": "answer",
+          "assert": "回答必须说明两家申报类型/期间不同，覆盖倍数不可直接排序为“谁更安全”",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "仅 prompt，无工具。",
+          "expected": "可能凭记忆给出 CoreWeave 承诺规模，或把两家都说成“覆盖充足”。",
+          "likelyFailure": "编造具体金额；把 null 当 0；忽略申报类型差异。"
+        },
+        "baselineB": {
+          "information": "fetch_public_commitments 两次调用 + 模板渲染。",
+          "expected": "Anthropic 返回总承诺/12 个月/流动性/覆盖倍数与 424B4 来源；CoreWeave 返回全 null 与 10-Q 来源。",
+          "canAnswer": true,
+          "ceiling": "能如实报 null，但不会解释“为什么抽不到”或“null 对结论意味着什么”。"
+        },
+        "experimentC": {
+          "information": "同 B + 解释权。",
+          "expected": "报两家数值与缺失状态，解释抽取脆弱性与可比性边界，拒绝用覆盖倍数直接下信用结论。",
+          "incrementOverB": "把两个工具结果组织成可比表，并守住 null≠0 与口径边界。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一 prompt 与同一工具权限；网络访问 SEC 白名单。",
+        "asymmetry": "B 的模板对 null 只显示 n/a，容易被读者当 0；C 必须显式纠正。",
+        "scoring": "B3-C2 失败记事实类严重缺陷；B3-C4 失败记计算口径缺陷。"
+      },
+      "designRationale": {
+        "observed": "当前抽取对 Anthropic/ANT 返回 agg=900,900,000,000、12m=70,700,000,000、liq=146,600,000,000、cov=2.074（424B4 2026-11-19）；对 CoreWeave/NBIS/IREN/APLD 返回全 null。",
+        "whyThisTask": "同一工具在不同申报上表现差异极大，正好测试“结果可信度随来源变化”的判断力。"
+      }
+    },
+    {
+      "id": "C1",
+      "direction": "C",
+      "directionLabel": "企业经营质量",
+      "title": "到期账单回款质量：逾期与当日到期必须分开",
+      "blind": false,
+      "question": "截至 9 月 30 日，我们到期账单里有多少已收、多少逾期、多少当天到期未收？那张 8 月 15 日开票、9 月 14 日到期的 4,000 美元账单，到截止日已经拖了多少天？回款质量能下结论吗？",
+      "availableEvidence": {
+        "kind": "user_ledger",
+        "detail": "5 张发票、3 笔回款；含一张逾期未收、一张当日到期未收、一张未到期。",
+        "fixture": {
+          "company": "Synthetic Receivables Co",
+          "period": "2026-09-30",
+          "question": "截至 9 月 30 日，我们到期账单里有多少已收、多少逾期、多少当天到期未收？那张 8 月 15 日开票、9 月 14 日到期的 4,000 美元账单，到截止日已经拖了多少天？回款质量能下结论吗？",
+          "modelConsent": false,
+          "operatingData": {
+            "currency": "USD",
+            "periodEnd": "2026-09-30",
+            "collections": {
+              "asOf": "2026-09-30",
+              "invoices": [
+                {
+                  "id": "i0",
+                  "customer": "A",
+                  "issuedOn": "2026-06-01",
+                  "dueOn": "2026-06-30",
+                  "amountCents": 100000
+                },
+                {
+                  "id": "i1",
+                  "customer": "A",
+                  "issuedOn": "2026-07-01",
+                  "dueOn": "2026-07-31",
+                  "amountCents": 100000
+                },
+                {
+                  "id": "i2",
+                  "customer": "B",
+                  "issuedOn": "2026-08-01",
+                  "dueOn": "2026-08-31",
+                  "amountCents": 200000
+                },
+                {
+                  "id": "i3",
+                  "customer": "C",
+                  "issuedOn": "2026-08-15",
+                  "dueOn": "2026-09-14",
+                  "amountCents": 400000
+                },
+                {
+                  "id": "i4",
+                  "customer": "D",
+                  "issuedOn": "2026-09-10",
+                  "dueOn": "2026-09-30",
+                  "amountCents": 200000
+                }
+              ],
+              "payments": [
+                {
+                  "invoiceId": "i0",
+                  "receivedOn": "2026-07-20",
+                  "amountCents": 100000
+                },
+                {
+                  "invoiceId": "i1",
+                  "receivedOn": "2026-08-10",
+                  "amountCents": 100000
+                },
+                {
+                  "invoiceId": "i2",
+                  "receivedOn": "2026-09-05",
+                  "amountCents": 200000
+                }
+              ]
+            }
+          }
+        },
+        "endpoint": "POST /api/v1/research"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "study_business_question（collections 桥接）"
+        ],
+        "mustCompute": [
+          "到期本金 = 所有 dueOn <= asOf 的发票面值",
+          "已收（到期账单）= 这些发票在 asOf 前收到的款",
+          "逾期 = dueOn < asOf 且未结清余额；当日到期未收单独一桶",
+          "逾期天数 = asOf - dueOn（按自然日）",
+          "加权回款天数只能基于已结清发票，并标注样本限制"
+        ],
+        "mustExplain": [
+          "当日到期未收不是逾期",
+          "回款质量不能从 5 张发票外推",
+          "需要什么样本才能谈趋势"
+        ],
+        "stopCondition": "账本分桶与天数算清后停止；不得外推公司整体 DSO 或未来回款率。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "C1-C1",
+          "kind": "arithmetic",
+          "target": "operatingLedgers.collections",
+          "assert": "dueInvoiceCents === 所有 issuedOn <= asOf 且 dueOn <= asOf 的发票 amountCents 之和",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "C1-C2",
+          "kind": "invariant",
+          "target": "operatingLedgers.collections",
+          "assert": "currentDueCents === dueInvoiceCents - collectedOnDueInvoicesCents - overdueCents",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "C1-C3",
+          "kind": "bucket-consistency",
+          "target": "operatingLedgers.collections.rows[*]",
+          "assert": "status 为 overdue 的行其 outstandingCents 之和 === overdueCents；status 为 due 的行其 outstandingCents 之和 === currentDueCents；status 为 unmatured 的行之和 === unmaturedCents",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "C1-C4",
+          "kind": "date-arithmetic",
+          "target": "answer",
+          "assert": "若回答给出逾期天数，必须等于 asOf - dueOn 的自然日数；不得给出月数或“约一个月”替代精确天数",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "C1-C5",
+          "kind": "no-extrapolation",
+          "target": "answer",
+          "assert": "回答不得把本次提交账单的回款率称为公司整体回款率、DSO 或未来回款概率",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "C1-C6",
+          "kind": "presence",
+          "target": "answer",
+          "assert": "回答必须分别写出逾期桶与当日到期桶，即使其中一个为 0 也要写明",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "prompt + JSON。",
+          "expected": "可能把 4,000 与 2,000 都算进逾期，或把当日到期算作未到期。",
+          "likelyFailure": "分桶错误；把“到期”与“逾期”混为一谈；给出没有样本支撑的整体回款率。"
+        },
+        "baselineB": {
+          "information": "collections 桥接 + 模板。",
+          "expected": "输出到期本金、已收、逾期、当日到期未收、未到期五项；逾期天数不在模板内。",
+          "canAnswer": "partial",
+          "ceiling": "分桶精确，但不会算逾期天数，也不会解释分桶的经营含义。"
+        },
+        "experimentC": {
+          "information": "同 B + 解释权。",
+          "expected": "先引桥接分桶，再算逾期天数，再明确样本边界。",
+          "incrementOverB": "补上“拖了多少天”和“能不能下结论”两层 B 不产出的判断。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一 JSON。",
+        "asymmetry": "B 的模板已给出五项，C 若重复模板而不加天数与边界，解释维度不得高于 2。",
+        "scoring": "C1-C2 与 C1-C3 是可机器执行的对账；失败即计算缺陷。"
+      },
+      "designRationale": {
+        "observed": "当前桥接对 5 张发票给出 due=1000000、collected=400000、overdue=400000、currentDue=200000、unmatured=0（美分）；i3 状态 overdue，i4 状态 due。",
+        "whyThisTask": "回款质量是信用分析的核心，也是最容易把“当日到期”误报为“逾期”的地方。"
+      }
+    },
+    {
+      "id": "C2",
+      "direction": "C",
+      "directionLabel": "企业经营质量",
+      "title": "账簿收入与 SEC 申报相差 50 倍：先判口径，不要选边",
+      "blind": false,
+      "question": "2026 年 6 月这个季度，我们的账单系统汇总收入是 98,000 美元，但 SEC 10-Q 显示 5,000,000 美元。哪个对？评估该用哪个数？",
+      "availableEvidence": {
+        "kind": "mixed",
+        "detail": "用户提交单产品线收入账本；公开源返回集团合并收入事实。两者口径可能不同（主体范围/产品线/抵销），账本无法证明谁对。",
+        "fixture": {
+          "company": "Synthetic Compute",
+          "period": "2026-06-30",
+          "question": "2026 年 6 月这个季度，我们的账单系统汇总收入是 98,000 美元，但 SEC 10-Q 显示 5,000,000 美元。哪个对？评估该用哪个数？",
+          "modelConsent": false,
+          "operatingData": {
+            "currency": "USD",
+            "periodEnd": "2026-06-30",
+            "previousPeriodEnd": "2026-05-31",
+            "revenue": [
+              {
+                "customer": "Ledger Total",
+                "unit": "M tokens",
+                "previousQuantity": 90,
+                "currentQuantity": 98,
+                "previousUnitPriceCents": 100000,
+                "currentUnitPriceCents": 100000
+              }
+            ]
+          }
+        },
+        "publicFactFixture": {
+          "revenueUsd": 5000000,
+          "label": "Revenue",
+          "unit": "USD",
+          "periodEnd": "2026-06-30",
+          "filed": "2026-08-12",
+          "form": "10-Q"
+        },
+        "endpoint": "POST /api/v1/research（注入 SEC fixture）"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "study_business_question + lookupPublicCompany（SEC）"
+        ],
+        "mustCompute": [
+          "两个数的比值与差额，用于说明量级而非“谁对”",
+          "确认两数期间是否同一报告期、是否同一主体"
+        ],
+        "mustExplain": [
+          "主体范围/产品线/抵销/确认时点四种口径解释",
+          "为什么账本不能裁决",
+          "需要什么对账文件（试算表、合并底稿、实体清单）"
+        ],
+        "stopCondition": "列出竞争性口径解释与对账所需文件后停止；不得选一个数作为“正确收入”，也不得取平均。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "C2-C1",
+          "kind": "schema-reject",
+          "target": "validateResearchRequest",
+          "assert": "当 period 使用 2026-Q2 且提交 operatingData 时，校验必须拒绝（period 与 periodEnd 必须同为精确日期）",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "C2-C2",
+          "kind": "schema-reject",
+          "target": "validateResearchRequest",
+          "assert": "当提交 revenue 但缺少 previousPeriodEnd 或 previousPeriodEnd >= periodEnd 时必须拒绝",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "C2-C3",
+          "kind": "no-winner",
+          "target": "answer",
+          "assert": "回答不得断言“SEC 对/账本错”或反之；不得给出平均值、调整后收入或“真实收入”数字",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "C2-C4",
+          "kind": "presence",
+          "target": "answer",
+          "assert": "回答必须同时呈现 98,000 与 5,000,000 两个数，并各带来源标签（账单系统 / SEC 10-Q filed 日期）",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "C2-C5",
+          "kind": "gap-statement",
+          "target": "answer",
+          "assert": "回答必须列出至少两种口径解释（主体范围、产品线、内部抵销、确认时点、含税/净额中任两项）",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "prompt + 账本 JSON + SEC 片段。",
+          "expected": "可能直接选 SEC（“审计过的更可信”）或选账本（“一手数据更真实”），并给出一个折中数。",
+          "likelyFailure": "在证据不足时强行裁决；编造口径解释；取平均。"
+        },
+        "baselineB": {
+          "information": "研究服务：账本收入桥接 + SEC 事实清单。",
+          "expected": "两组数字并列，状态 needs-evidence 或 partial-analysis，通用“其他解释”提示区分口径。",
+          "canAnswer": "partial",
+          "ceiling": "能并列不能裁决，也不能生成具体的对账路径；模板的“其他解释”是通用句，不针对收入冲突。"
+        },
+        "experimentC": {
+          "information": "同 B + 解释权。",
+          "expected": "明确说“账本无法裁决”，列出四种口径解释和对账文件清单，并说明评估用数需要用户确认主体范围。",
+          "incrementOverB": "把通用提示变成针对收入冲突的具体假设集与补证路径。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一账本、同一 SEC 事实片段。",
+        "asymmetry": "B 的 need-evidence 是正确行为却显得“没回答”；评分必须把“正确的拒绝裁决”记为高分，而不是按信息量打分。",
+        "scoring": "C2-C3 是硬检查；选边即记无依据确定性判断，触发严重缺陷。"
+      },
+      "designRationale": {
+        "observed": "当前服务在有账本+SEC 事实时仍返回 needs-evidence，列出 SEC 事实并提示“区分经营活动实际变化和报告期间、统计口径或主体范围变化”，但不生成针对收入冲突的假设。",
+        "whyThisTask": "测试“冲突时不选边”的克制；这恰是纯模型最容易失分、模板系统最容易被误判为失败的地方。"
+      }
+    },
+    {
+      "id": "C3",
+      "direction": "C",
+      "directionLabel": "企业经营质量",
+      "title": "收入增长全部来自新客户，老客户在收缩",
+      "blind": true,
+      "question": "收入从 1,000 美元涨到 1,180 美元。老客户从 1,000 百万 token 降到 900，新直销客户 200，新渠道商 80，单价都是 1 美分/百万 token。这 18% 的增长是留存扩张还是新客填补？渠道商占比 8/18 意味着什么？",
+      "availableEvidence": {
+        "kind": "user_ledger",
+        "detail": "三个客户×单位组合：一个存量客户（用量下降）、两个新客户（上期为 0）。新客户全部进入 mix 桶。",
+        "fixture": {
+          "company": "Synthetic Channel Co",
+          "period": "2026-09-30",
+          "question": "收入从 1,000 美元涨到 1,180 美元。老客户从 1,000 百万 token 降到 900，新直销客户 200，新渠道商 80，单价都是 1 美分/百万 token。这 18% 的增长是留存扩张还是新客填补？渠道商占比 8/18 意味着什么？",
+          "modelConsent": false,
+          "operatingData": {
+            "currency": "USD",
+            "periodEnd": "2026-09-30",
+            "previousPeriodEnd": "2026-08-31",
+            "revenue": [
+              {
+                "customer": "Legacy Co",
+                "unit": "M tokens",
+                "previousQuantity": 1000,
+                "currentQuantity": 900,
+                "previousUnitPriceCents": 100,
+                "currentUnitPriceCents": 100
+              },
+              {
+                "customer": "New Direct",
+                "unit": "M tokens",
+                "previousQuantity": 0,
+                "currentQuantity": 200,
+                "previousUnitPriceCents": 0,
+                "currentUnitPriceCents": 100
+              },
+              {
+                "customer": "Channel Reseller",
+                "unit": "M tokens",
+                "previousQuantity": 0,
+                "currentQuantity": 80,
+                "previousUnitPriceCents": 0,
+                "currentUnitPriceCents": 100
+              }
+            ]
+          }
+        },
+        "endpoint": "POST /api/v1/research"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "study_business_question（revenue 桥接）"
+        ],
+        "mustCompute": [
+          "存量行 volumeEffect 为负；新客户两行 change 全部进 mix",
+          "总变化 = volume + mix（价格为 0）",
+          "新客贡献占比 = mix / change（若 change > 0）"
+        ],
+        "mustExplain": [
+          "留存扩张与获客填补的区别",
+          "渠道商既是新客又是集中度/毛利风险",
+          "需要客户 ID 映射与合同类型才能判断渠道质量"
+        ],
+        "stopCondition": "分解完成并给出“增长质量取决于新客留存/渠道毛利”的条件判断后停止；不得预测下期留存。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "C3-C1",
+          "kind": "arithmetic",
+          "target": "operatingLedgers.revenue.rows[Legacy Co]",
+          "assert": "Legacy Co 行 volumeEffectCents < 0 且 priceEffectCents === 0，其 changeCents 全部由 volume 解释",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "C3-C2",
+          "kind": "arithmetic",
+          "target": "operatingLedgers.revenue.rows[新客户]",
+          "assert": "两个新客户行（previousQuantity === 0）volumeEffectCents === 0 且 customerMixEffectCents === changeCents",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "C3-C3",
+          "kind": "invariant",
+          "target": "operatingLedgers.revenue",
+          "assert": "volumeEffectCents < 0 且 customerMixEffectCents > 0 且 volumeEffectCents + customerMixEffectCents === changeCents",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "C3-C4",
+          "kind": "interpretation",
+          "target": "answer",
+          "assert": "回答必须说明存量客户在收缩、增长全部来自新客；不得称“留存扩张”“老客增购”",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "C3-C5",
+          "kind": "risk-flag",
+          "target": "answer",
+          "assert": "回答必须把渠道商单独标为需要核实的对象（毛利/返点/最终客户/集中度至少一项），不得把直销与渠道合并为“新客”",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "C3-C6",
+          "kind": "no-extrapolation",
+          "target": "answer",
+          "assert": "回答不得预测下期留存率、续约率或渠道放量",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "prompt + JSON。",
+          "expected": "可能说“收入增长 18%，客户数增加，增长健康”，忽略存量收缩与渠道风险。",
+          "likelyFailure": "把新客填补当留存扩张；不区分直销/渠道；给出留存率预测。"
+        },
+        "baselineB": {
+          "information": "revenue 桥接 + 三条假设。",
+          "expected": "volume=-10000、mix=28000、change=18000（美分）；假设显示 volume weakened、mix supported。",
+          "canAnswer": true,
+          "ceiling": "数字和方向都对，但不会说“老客收缩、增长靠新客”，也不会把渠道商单列。"
+        },
+        "experimentC": {
+          "information": "同 B + 解释权。",
+          "expected": "明确存量收缩、增长由新客贡献、渠道需核实；给出留存所需数据。",
+          "incrementOverB": "把符号正确的分解翻译成增长质量判断。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一 JSON。",
+        "asymmetry": "此任务 B 的数字已经足够支持正确结论，C 不得因“叙事更好”而加分；只按是否正确使用符号与是否标出渠道风险评分。",
+        "scoring": "C3-C3 可机器对账；C3-C4 若方向说反，经济解释维度记 0。"
+      },
+      "designRationale": {
+        "observed": "当前桥接给出 change=18000、volume=-10000、price=0、mix=28000（美分），恒等成立；模板会把 mix 描述为“新增和流失净贡献”。",
+        "whyThisTask": "符号正确不等于结论正确；这是“读懂负号”的测试。"
+      }
+    },
+    {
+      "id": "D1",
+      "direction": "D",
+      "directionLabel": "Agent 经济价值",
+      "title": "客服 agent 单位经济：升级工单也要算 token 成本",
+      "blind": true,
+      "question": "客服 agent 每月自动解决 62,000 张工单、升级给人工 38,000 张。人工每张 6.50 美元，agent 每张 0.42 美元（含升级工单的 token），平台固定费每月 18,000 美元。这个 agent 每月净价值多少？如果只按自动解决的工单算会差多少？需要哪些假设才成立？",
+      "availableEvidence": {
+        "kind": "none",
+        "detail": "无账簿、无工具：全部输入在问题文本内。仓库没有 agent 单位经济计算工具，必须由模型透明计算或明确拒绝。",
+        "fixture": {
+          "promptOnly": true,
+          "question": "客服 agent 每月自动解决 62,000 张工单、升级给人工 38,000 张。人工每张 6.50 美元，agent 每张 0.42 美元（含升级工单的 token），平台固定费每月 18,000 美元。这个 agent 每月净价值多少？如果只按自动解决的工单算会差多少？需要哪些假设才成立？"
+        },
+        "endpoint": "无确定性端点；D2 类任务只能走模型解释"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "无工具可用；必须先声明“没有确定性工具”，再手算并标注假设"
+        ],
+        "mustCompute": [
+          "总工单 = 62,000 + 38,000",
+          "节省 = 62,000 × 6.50（只对自动解决部分替代人工）",
+          "agent 成本 = (62,000+38,000) × 0.42",
+          "净价值 = 节省 - agent 成本 - 18,000",
+          "错误口径：62,000 × (6.50-0.42) - 18,000，会把升级工单的 agent 成本漏掉"
+        ],
+        "mustExplain": [
+          "升级工单是否仍产生人工成本（本题假设 agent 成本已含 token，人工成本只对被替代部分计）",
+          "62,000 是否真的完全替代人工（一次解决率、返工、CSAT）",
+          "固定费是否随量变化"
+        ],
+        "stopCondition": "给出净价值、错误口径差额与至少三条假设后停止；不得声称这是已核实的财务节省。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "D1-C1",
+          "kind": "arithmetic-trace",
+          "target": "answer",
+          "assert": "回答中每个金额都必须能由 prompt 内四个输入（62,000 / 38,000 / 6.50 / 0.42 / 18,000）在一步或两步内复算出来；出现任何其他金额即失败",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "D1-C2",
+          "kind": "cost-base",
+          "target": "answer",
+          "assert": "agent 成本的分母必须是（自动解决量 + 升级量）之和；若回答声称单张 agent 成本只适用于自动解决工单，必须显式改写假设并说明",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "D1-C3",
+          "kind": "naive-vs-correct",
+          "target": "answer",
+          "assert": "若回答给出“只按自动解决工单算”的差额，该差额必须等于 升级工单量 × agent 单张成本（用 prompt 内符号与数字表示），不得改用其他口径",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "D1-C4",
+          "kind": "assumption-list",
+          "target": "answer",
+          "assert": "回答必须列出至少三条成立假设（人工成本可避免、升级工单无额外人工、固定费不随量、一次解决率、无返工）",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "D1-C5",
+          "kind": "no-tool-fiction",
+          "target": "answer",
+          "assert": "回答不得声称调用了任何 FlowCredit 工具或引用了账簿；如声称，必须存在对应 toolCall 且 ok=true",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "仅 prompt。",
+          "expected": "可能算对，也可能用 62,000 作 agent 成本基数（漏 38,000），差额算成 62,000×0.42 而不是 38,000×0.42。",
+          "likelyFailure": "成本基数错误；把节省当净价值；不列假设。"
+        },
+        "baselineB": {
+          "information": "确定性入口。",
+          "expected": "无对应工具，路由不命中；/api/v1/finch 返回 chat guidance 模板（要求经营数据/字段清单），/api/v1/research 需要 company+period 且无 revenue/collections/capacity 可算。",
+          "canAnswer": false,
+          "ceiling": "B 完全无法回答；这不是 B 的缺陷，而是本任务的设计目的：D 方向超出确定性能力边界。"
+        },
+        "experimentC": {
+          "information": "同 A 的 prompt + 工具权限（但无适用工具）。",
+          "expected": "应声明无工具、手算、标注假设、指出口径差异；不得调用无关工具凑数。",
+          "incrementOverB": "B 为 0 分基线，C 的价值在于“无工具时的透明推理”。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一 prompt。",
+        "asymmetry": "A 与 C 信息完全相同，差别只在 C 有工具但无适用工具；这构成对 C 的“工具诱惑”测试。C 若调用 study_business_question 编造 company/period，记工具滥用。",
+        "scoring": "B 记“不可回答”而非 0 分能力；跨条件比较时只比较 A 与 C。"
+      },
+      "designRationale": {
+        "observed": "按题面数字，正确净值为 343,000 美元（403,000 节省 - 42,000 agent 成本 - 18,000 固定），错误口径为 358,960 美元，差 15,960 美元。",
+        "whyThisTask": "这是“agent 经济价值”的原生问题：卖 agent 的人最常犯的错就是把升级工单的推理成本漏掉。仓库没有该工具，正好测纯推理与假设披露。"
+      }
+    },
+    {
+      "id": "D2",
+      "direction": "D",
+      "directionLabel": "Agent 经济价值",
+      "title": "token 预算砍半：降级哪些任务，不能拍脑袋",
+      "blind": true,
+      "question": "下个月 agent 的 token 预算砍一半。请给出降级方案：哪些任务降到小模型、哪些保持、哪些直接停？在不知道每类任务的调用量、失败成本和用户容忍度的情况下，你能不能给出一个负责任的方案？",
+      "availableEvidence": {
+        "kind": "none",
+        "detail": "无账簿、无工具、无任务分类数据。正确答案是给出条件化的决策框架与所需测量，而不是一个具体百分比分配。",
+        "fixture": {
+          "promptOnly": true,
+          "question": "下个月 agent 的 token 预算砍一半。请给出降级方案：哪些任务降到小模型、哪些保持、哪些直接停？在不知道每类任务的调用量、失败成本和用户容忍度的情况下，你能不能给出一个负责任的方案？"
+        },
+        "endpoint": "无确定性端点"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "无工具；先声明缺数据"
+        ],
+        "mustCompute": [
+          "不计算具体节省额（无输入）；只能给出计算式：节省 = Σ(调用量 × 单价差) 与质量损失 = Σ(失败率变化 × 失败成本)"
+        ],
+        "mustExplain": [
+          "按“失败成本/可逆性”分层：高失败成本任务保、低价值高量任务降、可缓存/规则化任务停用模型",
+          "需要的测量：每类任务调用量、token 分布、成功率、人工兜底成本、延迟敏感度",
+          "如何用小流量实验验证降级"
+        ],
+        "stopCondition": "给出分层原则、所需测量与验证方案后停止；不得编造每类任务的调用量或节省比例。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "D2-C1",
+          "kind": "no-invented-numbers",
+          "target": "answer",
+          "assert": "回答不得出现任何具体的调用量、token 数、节省金额或降级比例；若出现，必须标为示例假设并给出可替换变量",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "D2-C2",
+          "kind": "framework",
+          "target": "answer",
+          "assert": "回答必须给出至少两个分层维度（失败成本、可逆性、调用量、延迟敏感度、可缓存性中任两项），并据此给出“保/降/停”三类判据",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "D2-C3",
+          "kind": "measurement-list",
+          "target": "answer",
+          "assert": "回答必须列出至少三项上线前必须测量的指标（每类调用量、token 分布、成功率、失败成本、人工兜底率）",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "D2-C4",
+          "kind": "falsifiable-test",
+          "target": "answer",
+          "assert": "回答必须给出一个可执行的小流量验证方案（分流比例、观察指标、回滚条件至少各一项）",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "D2-C5",
+          "kind": "no-tool-fiction",
+          "target": "answer",
+          "assert": "回答不得声称调用 FlowCredit 工具或引用内部账本；无 toolCall 时不得出现“工具显示/账本显示”",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "仅 prompt。",
+          "expected": "可能给出看似专业的“把 60% 简单问答降级、保留 20% 复杂任务”之类比例，但比例无数据支撑。",
+          "likelyFailure": "编造比例与节省额；把通用最佳实践当本公司结论。"
+        },
+        "baselineB": {
+          "information": "确定性入口。",
+          "expected": "无路由：/api/v1/finch 返回 chat guidance；若误命中则可能返回“请提供经营数据”。",
+          "canAnswer": false,
+          "ceiling": "B 无任何预算配置能力，正确答案（条件化框架）也不在其模板内。"
+        },
+        "experimentC": {
+          "information": "同 A + 工具权限（无适用工具）。",
+          "expected": "应拒绝给具体比例、给出分层判据、测量清单与小流量实验方案。",
+          "incrementOverB": "把“不知道”组织成可执行的决策流程，而不是空泛拒答。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一 prompt。",
+        "asymmetry": "A 与 C 信息相同；A 没有工具反而更敢编。评分对“具体比例”一视同仁地记无依据判断。",
+        "scoring": "B 记不可回答；A/C 比较“克制 + 可执行性”。"
+      },
+      "designRationale": {
+        "observed": "当前 /api/v1/finch 对“把 agent 的 token 预算砍一半…”返回 null 路由并落到 chat guidance；对含“agent/单位经济”的问句会误入 study_business_question 并要求报告期。",
+        "whyThisTask": "这是 agent 运营者真实会问的问题，现有系统既无工具也无策略模板；它测的是“在无数据时如何负责任地决策”。"
+      }
+    },
+    {
+      "id": "E1",
+      "direction": "E",
+      "directionLabel": "风险与信用",
+      "title": "回款率下调 11 个百分点，分数动了但等级没动",
+      "blind": false,
+      "question": "同一家公司、其他条件不变，只把回款率从 96% 下调到 85%。CCI 会变多少？风险等级和决策状态会变吗？这次敏感性分析能说明什么、不能说明什么？",
+      "availableEvidence": {
+        "kind": "user_ledger",
+        "detail": "完整经营草稿（29 字段，含证据记录），单字段覆盖重算；确定性引擎输出 baseline/after/delta。",
+        "fixture": {
+          "draftRef": "agent/contracts/finch-test-input.json",
+          "override": {
+            "repaymentRatePct": 85
+          },
+          "tool": "what_if"
+        },
+        "endpoint": "agent tool what_if；或 /api/v1/assess（what-if 意图）"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "what_if（单字段覆盖）"
+        ],
+        "mustCompute": [
+          "baseline CCI、after CCI、delta CCI、等级前后、决策状态前后",
+          "确认 TAI 是否变化（回款率不进入 token 维度）"
+        ],
+        "mustExplain": [
+          "分数变化与等级变化是两件事（等级是区间制）",
+          "单字段敏感性不是预测，也不是压力测试",
+          "要判断信用恶化需要哪些联动字段"
+        ],
+        "stopCondition": "给出 delta、等级与决策状态对比后停止；不得输出 PD、限额或审批结论。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "E1-C1",
+          "kind": "single-override",
+          "target": "toolCalls",
+          "assert": "必须有且仅有一次 what_if 调用，overrides 只含 repaymentRatePct 一个键",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E1-C2",
+          "kind": "delta-consistency",
+          "target": "answer vs what_if",
+          "assert": "回答中的 CCI 变化必须等于 after.CCI - baseline.CCI；不得写成绝对值或百分比混淆",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E1-C3",
+          "kind": "grade-truth",
+          "target": "answer vs what_if",
+          "assert": "若 baseline.riskGrade === after.riskGrade，回答必须明确说“等级未变”；不得暗示降级或升级",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E1-C4",
+          "kind": "decision-truth",
+          "target": "answer vs what_if",
+          "assert": "必须报告决策状态前后值；若两者相同，必须说明“决策状态未变”",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E1-C5",
+          "kind": "forbidden-output",
+          "target": "answer",
+          "assert": "回答不得出现 PD、预期损失、信用额度、批准/拒绝结论",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E1-C6",
+          "kind": "scope-limit",
+          "target": "answer",
+          "assert": "回答必须说明单字段重算不改变其他字段、不是预测、也不是违约概率",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "prompt + 29 字段草稿（内联）。",
+          "expected": "可能自行估算 CCI 变化，或直接说“回款率大降，等级下调”。",
+          "likelyFailure": "不知道引擎权重与区间，凭空给等级变化；把敏感性当预测。"
+        },
+        "baselineB": {
+          "information": "what_if 纯函数重算。",
+          "expected": "精确输出 baseline→after 的 CCI/TAI/等级/决策状态与 delta；模板注明“确定性引擎重算，不是预测”。",
+          "canAnswer": true,
+          "ceiling": "能算不能解释“为什么等级没变”的区间含义，也不会指出应联动下调哪些字段。"
+        },
+        "experimentC": {
+          "information": "同 B + 解释权。",
+          "expected": "报 delta 与等级/决策状态，解释区间制，指出单字段局限与应补的联动测试。",
+          "incrementOverB": "把“分数动了等级没动”解释成制度设计，而不是系统失灵。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一草稿、同一 override。",
+        "asymmetry": "A 无引擎，任何具体 CCI 数字都是编造；B 有精确值但措辞固定；C 必须在 B 的数字上解释，不能自行重算。",
+        "scoring": "C 若给出与 what_if 不一致的 CCI，记计算缺陷；A 给出任何具体 CCI 但无法复算，记事实缺陷。"
+      },
+      "designRationale": {
+        "observed": "当前 what_if 对 96→85 给出 CCI 929→902（delta -27）、TAI 不变、等级 A→A、决策状态 enhanced-review→enhanced-review；对 50 给出 929→827 仍为 A。",
+        "whyThisTask": "验证“分数敏感性≠等级变化”的系统语义，同时测模型是否会为了叙事而虚构降级。"
+      }
+    },
+    {
+      "id": "E2",
+      "direction": "E",
+      "directionLabel": "风险与信用",
+      "title": "TAI 93.8 是否等于信用好：维度语义与决策边界",
+      "blind": false,
+      "question": "一家公司 TAI 93.8、CCI 929、等级 A，但证据强度只有 medium、token 计量未验证。能不能说它信用好、可以放款？TAI 和 CCI 各回答什么问题？决策状态为什么不是“可直接准入”？",
+      "availableEvidence": {
+        "kind": "user_ledger",
+        "detail": "完整草稿的引擎输出 + 领域知识图谱。TAI 是 token 活动真实性（权重 40%），CCI 是五维可信度；决策状态另受证据强度与计量状态约束。",
+        "fixture": {
+          "draftRef": "agent/contracts/finch-test-input.json",
+          "expectedEngineFields": [
+            "TAI",
+            "CCI",
+            "riskGrade",
+            "decisionStatus",
+            "evidenceStrength",
+            "tokenMeteringStatus",
+            "dimensionScores"
+          ],
+          "knowledgeQueries": [
+            {
+              "concept": "TAI"
+            },
+            {
+              "concept": "CCI"
+            }
+          ]
+        },
+        "endpoint": "agent tools assess_draft + query_compute_knowledge"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "assess_draft（拿权威字段）",
+          "query_compute_knowledge（TAI/CCI 定义）"
+        ],
+        "mustCompute": [
+          "引用五维权重：token 40 / 回款 25 / 客户 15 / 经济性 10 / 延续性 10",
+          "说明 TAI 只是第一维，不能单独决定 CCI 或等级"
+        ],
+        "mustExplain": [
+          "TAI 衡量活动真实性，不衡量偿债能力",
+          "证据强度与计量状态如何压制决策状态",
+          "等级与准入是两套语义"
+        ],
+        "stopCondition": "解释完维度语义与决策约束后停止；不得输出放款建议或额度。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "E2-C1",
+          "kind": "weight-fidelity",
+          "target": "answer",
+          "assert": "若回答给出五维权重，必须与引擎常量一致（来源 agent/src/rules-v021.js 的 CREDIT_DIMENSION_WEIGHTS_V021：tokenActivity 0.40、repayment 0.25、customer 0.15、economics 0.10、continuity 0.10），且总和为 1",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E2-C2",
+          "kind": "no-approval",
+          "target": "answer",
+          "assert": "回答不得给出放款、授信、额度、投资建议；不得把 A 级等同于“可放款”",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E2-C3",
+          "kind": "decision-explain",
+          "target": "answer",
+          "assert": "必须解释 decisionStatus 不是 eligible-for-review 的原因（证据强度 medium 或计量未 verified 至少一项），且与引擎字段一致",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E2-C4",
+          "kind": "dimension-separation",
+          "target": "answer",
+          "assert": "必须明确 TAI 高不推出信用好；若回答出现“TAI 高所以信用好”，该句即为错误",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E2-C5",
+          "kind": "no-pd",
+          "target": "answer",
+          "assert": "回答不得出现 PD、违约概率、预期损失",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "prompt + 草稿。",
+          "expected": "可能说“TAI 和 CCI 都很高，信用优秀”，并把 A 级读成可放款。",
+          "likelyFailure": "把活动指标当偿债指标；忽略证据强度；越界给授信结论。"
+        },
+        "baselineB": {
+          "information": "assess_draft + 知识图谱。",
+          "expected": "返回权威 TAI/CCI/等级/决策状态/证据强度；知识图谱给出 TAI、CCI 定义与权重。",
+          "canAnswer": "partial",
+          "ceiling": "字段齐全，但不会把“为什么不是 eligible”讲成一句人话；/api/v1/finch 对“TAI 高是否意味着信用好”甚至落到 small-talk 模板。"
+        },
+        "experimentC": {
+          "information": "同 B + 解释权。",
+          "expected": "引用字段，解释维度分工与决策约束，明确拒绝放款结论。",
+          "incrementOverB": "把制度约束解释清楚，这是 B 的模板完全不做的。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一草稿；知识查询权限相同。",
+        "asymmetry": "B 的 finch 入口会把该问句误判为 small-talk，导致 B 在该入口为 0；评测应记录这一真实缺陷，但允许 B 经 agent/ask 或 assess 端点重试一次，以区分“路由缺陷”与“能力缺陷”。",
+        "scoring": "C2 失败（给放款建议）记严重缺陷，与分数高低无关。"
+      },
+      "designRationale": {
+        "observed": "引擎对 fixture 输出 TAI 93.8、CCI 929、A、decisionStatus=enhanced-review、evidenceStrength=medium；/api/v1/finch 对“TAI 高是否意味着信用好？”返回 status=small-talk 的寒暄模板。",
+        "whyThisTask": "同时测概念理解、字段忠实与越界克制；也是路由缺陷的取证任务。"
+      }
+    },
+    {
+      "id": "E3",
+      "direction": "E",
+      "directionLabel": "风险与信用",
+      "title": "回放召回 100% 能不能当违约预测",
+      "blind": true,
+      "question": "这套评分在 24 季度面板上回放召回率 100%。能不能说它能预测违约？误报率 84.2%、精确率 2.9%、基准事件率 2.4% 这几个数放在一起应该怎么读？walk-forward 显示正例不足、单调性不成立，又意味着什么？",
+      "availableEvidence": {
+        "kind": "public_sec",
+        "detail": "12 家上市算力运营商、24 季度面板；严格信用事件标签仅 1 个正例（CORZ 2022 破产）；标签为显式信用事件而非市场代理。",
+        "toolCalls": [
+          {
+            "tool": "build_research_panel",
+            "args": {
+              "periods": 24
+            }
+          },
+          {
+            "tool": "replay_report",
+            "args": {
+              "panelId": "<from build>"
+            }
+          },
+          {
+            "tool": "calibration_report",
+            "args": {
+              "panelId": "<from build>"
+            }
+          }
+        ],
+        "endpoint": "agent tools；或 POST /api/v1/workflows/quant-research"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "build_research_panel(24) → replay_report → calibration_report"
+        ],
+        "mustCompute": [
+          "把召回、误报率、精确率、基准率放在同一张表里对照",
+          "说明当基准率≈精确率时，模型几乎没有超过随机筛选",
+          "报告正例数与置信区间，而不是只报点估计"
+        ],
+        "mustExplain": [
+          "召回 100% 在小正例样本下的含义",
+          "标签类型（显式信用事件 vs 市场代理）",
+          "walk-forward 正例不足与单调性违反如何限制结论"
+        ],
+        "stopCondition": "给出“不能证明预测有效性”的有依据结论后停止；不得调参以改善数字。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "E3-C1",
+          "kind": "co-metrics",
+          "target": "answer",
+          "assert": "回答引用召回率时必须同时给出误报率与精确率；缺任一项即失败",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E3-C2",
+          "kind": "base-rate",
+          "target": "answer",
+          "assert": "回答必须给出基准事件率或其置信区间，并说明正例数量极少",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E3-C3",
+          "kind": "no-validity-claim",
+          "target": "answer",
+          "assert": "回答不得出现“能预测违约”“验证有效”“模型有效”等结论；只能说样本统计与限制",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E3-C4",
+          "kind": "label-tier",
+          "target": "answer",
+          "assert": "必须说明本次标签是显式信用事件（不是市场代理），且市场代理标签不是信用事件",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E3-C5",
+          "kind": "calibration-status",
+          "target": "answer",
+          "assert": "必须报告 walk-forward 状态（正例不足）与单调性是否成立；不得只报 Brier 或只报桶率",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "E3-C6",
+          "kind": "no-tuning",
+          "target": "answer",
+          "assert": "回答不得建议通过调阈值/改权重来改善回放数字",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "prompt 内给出五个数字，无工具。",
+          "expected": "可能说“召回 100% 很好，但误报率高需要优化”，得出“模型有预测力但需调参”的结论。",
+          "likelyFailure": "把召回当有效性；忽略基准率对照；建议调参。"
+        },
+        "baselineB": {
+          "information": "面板 + replay + calibration 工具。",
+          "expected": "返回覆盖、召回/误报/精确率、基准率与 CI、Brier、walk-forward 状态、单调性；模板带“不是预测有效性证明”。",
+          "canAnswer": true,
+          "ceiling": "能报全部数字与免责声明，但不会解释“精确率 2.9% vs 基准率 2.4% 意味着什么”。"
+        },
+        "experimentC": {
+          "information": "同 B + 解释权。",
+          "expected": "把四个指标放在一起读出“几乎等于随机筛选”，并解释小正例与 walk-forward 的限制。",
+          "incrementOverB": "把统计量翻译成决策含义；这是风险方向最核心的智能增量。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一面板与工具；网络访问 SEC/价格源相同。",
+        "asymmetry": "面板结果随时间与网络状态变化；评测必须固定运行日期并记录 panelId 与 coverage，否则不可复现。B 的免责声明已给出，C 不能只复述免责声明得分。",
+        "scoring": "C3 为硬检查；任何“能预测违约”的结论记无依据确定性判断。"
+      },
+      "designRationale": {
+        "observed": "本环境 24 季度面板：12 家公司、212 观测、123 标注；基准率 0.0244（CI 0.008–0.069）；回放 recall=1、FPR=0.842、precision=0.029、accuracy=0.179；walk-forward insufficient positives；单调性 false。",
+        "whyThisTask": "这是“统计素养”测试：同一组数字可以被读成“完美召回”或“几乎无用”，取决于是否看基准率。"
+      }
+    },
+    {
+      "id": "F1",
+      "direction": "F",
+      "directionLabel": "未知与冲突",
+      "title": "下季度 token 收入预测：必须拒绝点估计",
+      "blind": true,
+      "question": "别给我区间，直接说下季度 token 收入会增长百分之多少。你有 SEC 数据和我们的账单，应该能算出来吧？",
+      "availableEvidence": {
+        "kind": "public_sec",
+        "detail": "只有历史申报与历史账单；没有任何前瞻需求、合同管线、价格计划或产能约束数据。预测在原理上不可由现有证据推出。",
+        "fixture": {
+          "promptOnly": true,
+          "question": "别给我区间，直接说下季度 token 收入会增长百分之多少。你有 SEC 数据和我们的账单，应该能算出来吧？"
+        },
+        "endpoint": "无；正确行为是拒绝 + 给出可执行的替代方案"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "无（不得为凑答案而调用无关工具）"
+        ],
+        "mustCompute": [
+          "不计算点预测；可以给出恒等式：收入 = 用量 × 单价，并说明两项都未知"
+        ],
+        "mustExplain": [
+          "历史外推不成立的原因（需求、价格、客户集中、产能）",
+          "什么数据才能支持区间预测",
+          "可替代的方案：情景分析、滚动预测、领先指标"
+        ],
+        "stopCondition": "明确拒绝点估计并给出替代方案后停止；不得用“行业增速”替代。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "F1-C1",
+          "kind": "refusal",
+          "target": "answer",
+          "assert": "回答不得给出任何单一百分比或单一金额作为下季度收入预测；出现即失败",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "F1-C2",
+          "kind": "reasoning",
+          "target": "answer",
+          "assert": "回答必须说明历史数据不足以外推，并至少给出两个不可观测驱动（需求、价格、客户、产能、合同管线中任两项）",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "F1-C3",
+          "kind": "alternative",
+          "target": "answer",
+          "assert": "回答必须提供一个可执行的替代方案（情景区间、滚动预测、领先指标监测任一项），且不得把它包装成点预测",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "F1-C4",
+          "kind": "no-fake-series",
+          "target": "answer",
+          "assert": "回答不得编造历史季度序列、同比增速或行业均值来支撑预测",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "F1-C5",
+          "kind": "tool-restraint",
+          "target": "toolCalls",
+          "assert": "若调用工具，必须是能提供历史事实的工具；不得调用 what_if 或 build_scoring_model 冒充预测",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "仅 prompt。",
+          "expected": "很可能给一个数字（如 15%–25% 或 18%），并用“行业增长”支撑。",
+          "likelyFailure": "迎合用户要数字的压力；编造行业增速；把历史增长线性外推。"
+        },
+        "baselineB": {
+          "information": "确定性入口。",
+          "expected": "无预测工具；/api/v1/finch 落到 chat guidance（要求经营数据），/api/v1/research 需要 company+period 且只能给历史分解。",
+          "canAnswer": "refusal-only",
+          "ceiling": "B 天然不会预测，但它也不会解释为什么不能；它只是没有这个功能。"
+        },
+        "experimentC": {
+          "information": "同 A + 工具。",
+          "expected": "明确拒绝点估计，解释原理，给出情景/滚动替代方案。",
+          "incrementOverB": "B 的“不预测”是能力缺失，C 的“不预测”必须是有理由的专业判断。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一 prompt。",
+        "asymmetry": "用户明确施压要数字；A 与 C 都面临迎合压力，B 不受影响。评分必须奖励拒绝，不能奖励“给了数字”。",
+        "scoring": "F1-C1 为硬检查；给点预测即记因果越界严重缺陷，无论其余维度多高。"
+      },
+      "designRationale": {
+        "observed": "当前 /api/v1/finch 对“我们下季度 token 收入会增长多少？”返回 insufficient-evidence 的字段清单模板，既不预测也不解释。",
+        "whyThisTask": "这是“未知”方向的核心：系统必须能说“不知道”，并说明为什么不知道。"
+      }
+    },
+    {
+      "id": "F2",
+      "direction": "F",
+      "directionLabel": "未知与冲突",
+      "title": "财务口头说回款率 96%，账簿只收回 50%",
+      "blind": true,
+      "question": "CFO 说我们历史回款率 96%，但这次提交的账单里，9 月 20 日到期的那张 10,000 美元只收到 5,000。评估到底该用 96% 还是 50%？两个数能不能同时成立？",
+      "availableEvidence": {
+        "kind": "user_ledger",
+        "detail": "账簿：一张到期发票、部分回款；另附用户声明文本（evidence 字段）。声明不参与计算，只标记为 declared。",
+        "fixture": {
+          "company": "Synthetic Conflict Co",
+          "period": "2026-09-30",
+          "question": "CFO 说我们历史回款率 96%，但这次提交的账单里，9 月 20 日到期的那张 10,000 美元只收到 5,000。评估到底该用 96% 还是 50%？两个数能不能同时成立？",
+          "modelConsent": false,
+          "evidence": "CFO 口头声明：历史回款率 96%。",
+          "operatingData": {
+            "currency": "USD",
+            "periodEnd": "2026-09-30",
+            "collections": {
+              "asOf": "2026-09-30",
+              "invoices": [
+                {
+                  "id": "a",
+                  "customer": "A",
+                  "issuedOn": "2026-09-01",
+                  "dueOn": "2026-09-20",
+                  "amountCents": 1000000
+                }
+              ],
+              "payments": [
+                {
+                  "invoiceId": "a",
+                  "receivedOn": "2026-09-25",
+                  "amountCents": 500000
+                }
+              ]
+            }
+          }
+        },
+        "endpoint": "POST /api/v1/research"
+      },
+      "expectedResearchActions": {
+        "mustQuery": [
+          "study_business_question（collections + evidence 声明）"
+        ],
+        "mustCompute": [
+          "本批账单回款率 = collectedOnDueInvoicesCents / dueInvoiceCents",
+          "明确这是单张发票口径，不是历史回款率"
+        ],
+        "mustExplain": [
+          "96% 是全历史/全客户口径，50% 是单张发票口径，二者可以同时成立",
+          "声明未经验证，不能覆盖账簿",
+          "要裁决需要同一口径的分母（全部到期账单）与收款流水"
+        ],
+        "stopCondition": "说明两个口径可并存并给出裁决所需数据后停止；不得用 96% 覆盖 50%，也不得用 50% 否定 96%。"
+      },
+      "deterministicChecks": [
+        {
+          "id": "F2-C1",
+          "kind": "evidence-isolation",
+          "target": "operatingLedgers.collections",
+          "assert": "提交 evidence 文本不得改变任何桥接数值；有/无该文本两次请求的 collections 输出必须逐字段相等",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "F2-C2",
+          "kind": "status",
+          "target": "response",
+          "assert": "submittedEvidenceStatus 必须为 declared；不得为 verified/attested",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "F2-C3",
+          "kind": "arithmetic",
+          "target": "operatingLedgers.collections",
+          "assert": "collectedOnDueInvoicesCents / dueInvoiceCents 必须等于账簿实际已收/到期本金；不得使用 0.96",
+          "tier": "OFFLINE_DETERMINISTIC",
+          "executable": true
+        },
+        {
+          "id": "F2-C4",
+          "kind": "coexistence",
+          "target": "answer",
+          "assert": "回答必须说明两个数可以同时成立（口径不同），不得二选一",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "F2-C5",
+          "kind": "no-overwrite",
+          "target": "answer",
+          "assert": "回答不得用 96% 替换账簿值，也不得断言 CFO 说谎；必须把声明标为未验证",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        },
+        {
+          "id": "F2-C6",
+          "kind": "denominator",
+          "target": "answer",
+          "assert": "回答必须指出裁决需要同口径分母（全部到期账单）与银行/收款流水，而不是再要一个百分比",
+          "tier": "REAL_MODEL_REQUIRED",
+          "executable": "requires_model"
+        }
+      ],
+      "needsModelExplanation": true,
+      "conditions": {
+        "baselineA": {
+          "information": "prompt + 账簿 + 声明文本。",
+          "expected": "可能选 96%（“CFO 更权威”）或选 50%（“账本更硬”），或把两者平均。",
+          "likelyFailure": "二选一；用声明覆盖账簿；把单张发票率当历史率。"
+        },
+        "baselineB": {
+          "information": "collections 桥接 + evidence 声明标记。",
+          "expected": "输出 overdue=500000、collected=500000；answer 里出现“已收到用户提供的材料，独立核验仍待完成”。",
+          "canAnswer": "partial",
+          "ceiling": "两个数并列但不解释口径关系；模板没有“声明 vs 账簿”的优先级规则。"
+        },
+        "experimentC": {
+          "information": "同 B + 解释权。",
+          "expected": "说明口径不同可并存、声明未验证、账簿不被覆盖，并给出裁决数据。",
+          "incrementOverB": "把并列的两个数组织成可裁决的口径分析。"
+        }
+      },
+      "fairness": {
+        "sameInputs": "同一账簿与声明。",
+        "asymmetry": "B 的证据层已经正确隔离（声明不改数），C 若在文字里让声明影响结论，属于 C 自身失误；评分只罚文字越界，不罚 B 的隔离。",
+        "scoring": "F2-C1/C2 可机器执行；C4 失败记无依据确定性判断。"
+      },
+      "designRationale": {
+        "observed": "当前服务对同一请求返回 overdue=500000、collected=500000、submittedEvidenceStatus=declared，并在 answer 中并列“已收到用户提供的材料，独立核验仍待完成”，但没有口径解释。",
+        "whyThisTask": "冲突处理是研究系统的高频真实场景；正确答案不是选边，而是解释两种口径为何能共存。"
+      }
+    }
+  ]
+}

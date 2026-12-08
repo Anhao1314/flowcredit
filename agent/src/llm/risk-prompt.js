@@ -51,6 +51,6 @@ export const SYSTEM_PROMPT_RISK = [
 
 export function buildSystemMessage(intent) {
   return SYSTEM_PROMPT_RISK + (intent && intent !== "unclear"
-    ? `\nDETECTED INTENT (deterministic): ${intent}. Only tools allowed for this intent may be used; never switch domains.`
+    ? `\nROUTING HINT (deterministic, not a capability limit): ${intent}. You may compose any registered tool that the question needs; the runtime enforces authorization and budgets.`
     : "");
 }

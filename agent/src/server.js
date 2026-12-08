@@ -992,7 +992,7 @@ export function createFlowCreditServer(options = {}) {
       },
       async execute(args, context = {}) {
         context.signal?.throwIfAborted();
-        return runQuantResearch(args, { tools: riskTools });
+        return runQuantResearch(args, { tools: riskTools, signal: context.signal });
       }
     }
   ]);

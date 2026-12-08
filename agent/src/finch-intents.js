@@ -340,7 +340,7 @@ async function knowledge(prompt, tools) {
   return { status: "tool-result", tool: "query_compute_knowledge", answer: "知识图谱没有返回可展示内容。" };
 }
 
-async function factorResearch(research, tools) {
+async function factorResearch(research, tools, signal) {
   const built = await research.buildPanel({ periods: 8 });
   if (!built?.ok) {
     return { status: "tool-result", tool: "factor_report", answer: `研究面板没有构建成功：${built?.message || "数据源不可用"}。` };
@@ -369,7 +369,7 @@ async function factorResearch(research, tools) {
   return { status: "tool-result", tool: "factor_report", answer: lines.join("\n") };
 }
 
-async function scoringModel(research, tools) {
+async function scoringModel(research, tools, signal) {
   const built = await research.buildPanel({ periods: 8 });
   if (!built?.ok) {
     return { status: "tool-result", tool: "build_scoring_model", answer: `研究面板没有构建成功：${built?.message || "数据源不可用"}。` };
@@ -422,7 +422,7 @@ function periodFromPrompt(prompt) {
   return exact ? exact[1] : null;
 }
 
-async function operatingResearch(prompt, tools, contextCompany, publicDemo, sessionId = null) {
+async function operatingResearch(prompt, tools, contextCompany, publicDemo, sessionId = null, signal = null) {
   const company = companyFromPrompt(prompt) || contextCompany;
   if (!company) return null;
   const period = periodFromPrompt(prompt);
@@ -434,7 +434,7 @@ async function operatingResearch(prompt, tools, contextCompany, publicDemo, sess
   }
   let result;
   try {
-    result = await tools.execute("study_business_question", { request: { company, period, question: String(prompt).trim() } }, { prompt, sessionId });
+    result = await tools.execute("study_business_question", { request: { company, period, question: String(prompt).trim() } }, { prompt, sessionId, signal });
   } catch (error) {
     return { status: "tool-result", tool: "study_business_question", answer: `经营研究未完成：${String(error?.message || error)}` };
   }
@@ -456,7 +456,7 @@ async function operatingResearch(prompt, tools, contextCompany, publicDemo, sess
  * draft 来自当前会话的评估草稿；research 为 createResearchService 的实例。
  * publicDemo=true 时拒绝匿名提交私人经营账簿。
  */
-export async function routeFinchIntent(prompt, { draft = null, tools, research, company = null, publicDemo = false, sessionId = null } = {}) {
+export async function routeFinchIntent(prompt, { draft = null, tools, research, company = null, publicDemo = false, sessionId = null, signal = null } = {}) {
   if (!tools || typeof tools.execute !== "function") return null;
   const contextCompany = typeof company === "string" && company ? company : null;
   // “还缺哪些数据？”是草稿补证问题，不是公开公司财务查询；语义路由会误命中 public-financials。
@@ -479,19 +479,23 @@ export async function routeFinchIntent(prompt, { draft = null, tools, research, 
     return governance(prompt, tools, contextCompany);
   }
   if (companyName && /经营研究|收入质量|增长.*现金|现金.*增长|回款.*现金|算力承诺.*覆盖|单位经济|token.*经济/i.test(prompt)) {
-    const result = await operatingResearch(prompt, tools, contextCompany, publicDemo, sessionId);
+    const result = await operatingResearch(prompt, tools, contextCompany, publicDemo, sessionId, signal);
     if (result) return result;
   }
   if (companyName && /^查(?:一下|查|下)?\s/i.test(prompt) && !asksAssessment) {
     return publicFinancials(prompt, tools, contextCompany);
   }
   if (/量化研究|研究裁决|完整研究|跑一下量化研究|因子.*回放.*校准/i.test(prompt)) {
-    const result = await runQuantResearch({ periods: 24 }, { tools });
+    const result = await runQuantResearch({ periods: 24 }, { tools, signal });
     return result.ok
       ? { ...result, tool: "quant-research" }
       : { status: "tool-result", tool: "quant-research", answer: result.message || "量化研究未完成。" };
   }
-  if (/数据健康|覆盖检查|数据覆盖|面板健康|数据缺口|data\s*health/i.test(prompt)) {
+  // "数据覆盖率 100%" is a required intake field name, not a panel-health request.
+  // "数据覆盖率 100%" is a required intake field name, not a panel-health request.
+  const panelHealth = /数据健康|覆盖检查|面板健康|数据缺口|data\s*health/i.test(prompt) ||
+    (/数据覆盖/i.test(prompt) && !/数据覆盖(?:率)?\s*[：:]?\s*\d/.test(prompt));
+  if (panelHealth) {
     const result = await runDataHealth({ periods: 24 }, { tools });
     return result.ok
       ? { ...result, tool: "data-health" }
@@ -531,7 +535,7 @@ export async function routeFinchIntent(prompt, { draft = null, tools, research, 
   if (intent === "predictions") return predictions(prompt, tools);
   if (intent === "commitments") return commitments(prompt, tools, contextCompany);
   if (intent === "knowledge") return knowledge(prompt, tools);
-  if (intent === "research") return factorResearch(research, tools);
-  if (intent === "scoring-model") return scoringModel(research, tools);
+  if (intent === "research") return factorResearch(research, tools, signal);
+  if (intent === "scoring-model") return scoringModel(research, tools, signal);
   return null;
 }
