@@ -16,19 +16,29 @@ import {
 import {
   QUANT_RESEARCH, QUANT_RESEARCH_ID, runQuantResearch
 } from "./quant-research.js";
+import {
+  FULL_CREDIT_ASSESSMENT, FULL_CREDIT_ASSESSMENT_ID, runFullCreditAssessment
+} from "./full-credit-assessment.js";
+import {
+  PREDICTION_REFEREE, PREDICTION_REFEREE_ID, runPredictionReferee
+} from "./prediction-referee.js";
 
 export const WORKFLOW_VERSION = "flowcredit.workflow/v0.1";
 
 export const WORKFLOWS = Object.freeze([
   COMPANY_QUICK_ASSESSMENT,
   PUBLIC_COMPANY_DEEP_DIVE,
-  QUANT_RESEARCH
+  FULL_CREDIT_ASSESSMENT,
+  QUANT_RESEARCH,
+  PREDICTION_REFEREE
 ]);
 
 const RUNNERS = Object.freeze({
   [COMPANY_QUICK_ASSESSMENT_ID]: runCompanyQuickAssessment,
   [PUBLIC_COMPANY_DEEP_DIVE_ID]: runPublicCompanyDeepDive,
-  [QUANT_RESEARCH_ID]: runQuantResearch
+  [FULL_CREDIT_ASSESSMENT_ID]: runFullCreditAssessment,
+  [QUANT_RESEARCH_ID]: runQuantResearch,
+  [PREDICTION_REFEREE_ID]: runPredictionReferee
 });
 
 export function listWorkflows() {

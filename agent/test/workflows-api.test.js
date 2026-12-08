@@ -66,7 +66,7 @@ test("workflow catalog is public and lists the frozen workflows", async () => {
   assert.equal(status, 200);
   assert.equal(envelope.ok, true);
   assert.deepEqual(envelope.data.workflows.map(item => item.id), [
-    "company-quick-assessment", "public-company-deep-dive", "quant-research"
+    "company-quick-assessment", "public-company-deep-dive", "full-credit-assessment", "quant-research", "prediction-referee"
   ]);
 });
 
@@ -82,6 +82,16 @@ test("workflow execution requires Bearer auth and runs the deterministic company
   assert.equal(ok.envelope.data.workflow, "company-quick-assessment");
   assert.equal(ok.envelope.data.tool, "assess_public_company");
   assert.match(ok.envelope.data.answer, /自动发现/);
+});
+
+test("full-credit-assessment runs through the workflow API", async () => {
+  const { status, envelope } = await request("/api/v1/workflows/full-credit-assessment", {
+    body: { prompt: "月收入 100000 美元，回款率 96%，付费客户 168 家" }
+  });
+  assert.equal(status, 200);
+  assert.equal(envelope.ok, true);
+  assert.equal(envelope.data.workflow, "full-credit-assessment");
+  assert.match(envelope.data.answer, /初步风险评估/);
 });
 
 test("unknown workflow returns 404 with a coded error", async () => {

@@ -11,7 +11,9 @@
 |---|---|---|---|
 | `company-quick-assessment` | 公司快速评估 | `assess_public_company` → `validate_draft` | 公开 facts + 资本结构 overlay + 仍缺 ≤3 项经营字段 |
 | `public-company-deep-dive` | 公开公司深挖 | `assess_public_company` → `validate_draft` → `fetch_public_commitments` → `query_governance_events` | 财务/资本结构 + 承诺/流动性 + 治理事件，逐项披露失败 |
+| `full-credit-assessment` | 完整信用评估 | `assess_prompt` 或 `validate_draft` + `assess_draft` | TAI/CCI/grade/decision + 缺口 + 指纹 |
 | `quant-research` | 量化研究裁决 | `build_research_panel` → `factor_report` → `build_scoring_model` → `replay_report` → `calibration_report` | 面板、IC、评分草案、回放、校准；标签口径与缺口如实披露 |
+| `prediction-referee` | 预测裁判 | `check_predictions` | PASS/FAIL/PENDING/UNVERIFIABLE；FAIL 永久记录 |
 
 注册表：`agent/src/workflows/index.js`。
 
@@ -21,7 +23,9 @@
 - 自然语言也会路由到同一工作流：
   - `评估 CoreWeave` → `company-quick-assessment`
   - `深挖 CoreWeave` → `public-company-deep-dive`
+  - 粘贴经营数据 → `full-credit-assessment`（会话评估路径）
   - `跑一下量化研究` → `quant-research`
+  - `我们写的预测判分了吗` → `prediction-referee`（会话预测路径）
 
 ## 3. API
 
@@ -50,10 +54,24 @@ curl -s -X POST https://<domain>/api/v1/workflows/public-company-deep-dive \
 ```
 
 ```bash
+curl -s -X POST https://<domain>/api/v1/workflows/full-credit-assessment \
+  -H "Authorization: Bearer $FLOWCREDIT_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"月收入 100000 美元，回款率 96%，付费客户 168 家"}'
+```
+
+```bash
 curl -s -X POST https://<domain>/api/v1/workflows/quant-research \
   -H "Authorization: Bearer $FLOWCREDIT_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"periods":24}'
+```
+
+```bash
+curl -s -X POST https://<domain>/api/v1/workflows/prediction-referee \
+  -H "Authorization: Bearer $FLOWCREDIT_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"ticker":"ANT"}'
 ```
 
 错误：
@@ -77,4 +95,4 @@ cd agent
 node --test test/workflows.test.js test/workflows-api.test.js test/finch-intents.test.js
 ```
 
-当前全量：**382 agent tests + 164 quant tests**。
+当前全量：**385 agent tests + 164 quant tests**。

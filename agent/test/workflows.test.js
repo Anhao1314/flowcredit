@@ -28,6 +28,22 @@ function fakeTools(overrides = {}) {
     build_scoring_model: async () => ({ ok: true, model: { factors: [{ factor: "grossMarginPct", weight: 0.4, sign: 1 }], walkForward: { compositeIc: 0.18, ddIc: 0.12 } } }),
     replay_report: async () => ({ ok: true, labelStatus: "proxy-market", rates: { recall: 0.88, falsePositiveRate: 0.79, precision: 0.5 } }),
     calibration_report: async () => ({ ok: true, baseRate: 0.023, baseRateCi95: { lower: 0.008, upper: 0.066 }, brier: { inSample: 0.022 }, walkForward: { status: "insufficient positives" }, monotonicity: { ok: false } }),
+    assess_prompt: async () => ({
+      assessed: true,
+      merged: { label: "Acme Inference", taskType: "inference", gpuModel: "h100-equivalent", revenueUsd: 100000, repaymentRatePct: 96, payingCustomers: 168 },
+      extracted: { revenueUsd: 100000 },
+      matchedFields: ["revenueUsd", "repaymentRatePct", "payingCustomers"],
+      warnings: [],
+      TAI: 93.8, CCI: 929, riskGrade: "A", decisionStatus: "insufficient-evidence", readinessStatus: "limited", evidenceStrength: "low",
+      missingByGroup: { "Credit profile": ["overdue30Pct"] }, requiredActions: [],
+      authoritative: { assessmentFingerprint: "sha256:test" }
+    }),
+    check_predictions: async () => ({
+      ok: true,
+      summary: { total: 2, pass: 1, fail: 0, pending: 1, unverifiable: 0 },
+      predictions: [{ subject: { ticker: "ANT" }, metric: "commitmentCoverage", status: "pending", claim: "coverage >= 1.0" }],
+      dataNotes: []
+    }),
     ...overrides
   };
   return {
@@ -41,9 +57,11 @@ function fakeTools(overrides = {}) {
   };
 }
 
-test("workflow registry exposes the three frozen workflows", () => {
+test("workflow registry exposes the five frozen workflows", () => {
   const ids = listWorkflows().map(item => item.id);
-  assert.deepEqual(ids, ["company-quick-assessment", "public-company-deep-dive", "quant-research"]);
+  assert.deepEqual(ids, [
+    "company-quick-assessment", "public-company-deep-dive", "full-credit-assessment", "quant-research", "prediction-referee"
+  ]);
   for (const workflow of listWorkflows()) assert.equal(workflow.inputSchema.type, "object");
 });
 
@@ -84,6 +102,29 @@ test("quant research composes panel, factor, model, replay and calibration with 
   assert.match(result.answer, /校准表/);
   assert.match(result.answer, /不是信用事件/);
   assert.equal(result.panelId, "rp-test");
+});
+
+test("full credit assessment returns the deterministic report and authority", async () => {
+  const tools = fakeTools();
+  const result = await runWorkflow("full-credit-assessment", { prompt: "月收入 100000 美元，回款率 96%，客户 168 家" }, { tools });
+  assert.equal(result.ok, true);
+  assert.equal(result.workflow, "full-credit-assessment");
+  assert.equal(result.status, "insufficient-evidence");
+  assert.match(result.answer, /初步风险评估/);
+  assert.match(result.answer, /TAI|CCI|929/);
+  assert.equal(result.assessment.authoritative.assessmentFingerprint, "sha256:test");
+  assert.deepEqual(result.steps.map(step => step.tool), ["assess_prompt"]);
+});
+
+test("prediction referee reports pass/fail/pending/unverifiable without rewriting the ledger", async () => {
+  const tools = fakeTools();
+  const result = await runWorkflow("prediction-referee", {}, { tools });
+  assert.equal(result.ok, true);
+  assert.equal(result.workflow, "prediction-referee");
+  assert.match(result.answer, /预测裁判/);
+  assert.match(result.answer, /PASS 1/);
+  assert.match(result.answer, /pending/);
+  assert.match(result.answer, /FAIL 是永久记录/);
 });
 
 test("unknown workflow and invalid input fail closed", async () => {
