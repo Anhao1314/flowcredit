@@ -1,22 +1,36 @@
 # Railway 部署（FlowCredit → Finch）
 
-**目标**：把 `agent/` 作为 Docker 服务部署到 Railway，得到公网 HTTPS，再切到 Finch P4 listing。
+**目标**：把 FlowCredit Agent 作为 Docker 服务部署到 Railway，得到公网 HTTPS，再切到 Finch P4 listing。
 **日期**：2026-12-08
 
-> Railway 从 Git 仓库拉代码。当前工作区的 finch/Railway 改动尚未 commit/push；先提交并推送，否则 Railway 构建的是旧代码。
+> Railway 从 Git 仓库拉代码。部署前确认根 `Dockerfile` 已推送到远端分支；否则 Railway 构建的是旧代码。
 
 ## 1. 服务配置
 
+Railway 默认使用**仓库根目录**作为 build context。根目录已有 `Dockerfile` / `railway.json` / `.dockerignore`，直接选仓库即可：
+
 | 项 | 值 |
 |---|---|
-| Root Directory | `agent` |
+| Root Directory | 仓库根目录（默认，留空） |
 | Builder | Dockerfile |
-| Dockerfile Path | `Dockerfile`（`agent/railway.json` 已声明） |
+| Dockerfile Path | `Dockerfile`（根 `railway.json` 已声明） |
 | Healthcheck Path | `/health` |
 | Healthcheck Timeout | 60s |
 | Public Networking | Generate Domain（HTTPS） |
 
-`agent/railway.json` 已写好；Railway 的 Config-as-Code 已标记 deprecated（可用到 2027-01-01），若控制台不读取，按上表手动设置。
+若更愿意只上传 `agent/`，也可把 Root Directory 设为 `agent`，Dockerfile Path 用 `Dockerfile`（`agent/railway.json`）。两种方式镜像内容一致。
+
+Railway 的 Config-as-Code 已标记 deprecated（可用到 2027-01-01），若控制台不读取 `railway.json`，按上表手动设置 Builder / Dockerfile Path / Healthcheck。
+
+### 部署失败排查
+
+若 Railway 报 `Dockerfile not found`、`package.json not found` 或构建后健康检查失败：
+
+1. 确认 **Root Directory 与 Dockerfile 所在层级一致**：根目录部署用根 `Dockerfile`；`agent/` 部署用 `agent/Dockerfile`。
+2. 确认仓库里已包含根 `Dockerfile`（本文件同批改动）；旧提交只有 `agent/Dockerfile`，根目录部署会失败。
+3. Build Logs 里若出现 Nixpacks 而不是 Docker，手动把 Builder 改成 Dockerfile。
+4. 健康检查失败先看 Deploy Logs 是否监听 `0.0.0.0`、端口是否取 Railway 注入的 `PORT`；Dockerfile 已设 `HOST=0.0.0.0`。
+5. 运行用户是 `node`；Volume 权限问题见第 2 节末尾。
 
 ## 2. 环境变量
 
@@ -58,6 +72,9 @@ curl -s -X POST https://<domain>/api/v1/finch \
   -d '{"content":[{"type":"text","text":"帮我查一下 CoreWeave 的收入"}]}'
 # data.answer + data.status=tool-result
 
+curl -s https://<domain>/ -o /dev/null -w '%{http_code}\n'
+# 200：返回 Finch 风格的聊天页（/site/index.html）
+
 curl -s https://<domain>/finch-chat -o /dev/null -w '%{http_code}\n'
 # 开了 AUTH_ENABLED 后页面没有 token 会 401；Finch 只用 API，不影响
 ```
@@ -86,4 +103,5 @@ curl -s https://<domain>/finch-chat -o /dev/null -w '%{http_code}\n'
 - P4 是同步单次 JSON，没有 SSE/thinking/tool trace。
 - Railway 重启/重新部署会丢容器内审计和草稿，除非 Volume 持久化。
 - `/finch-chat` 页面固定要求模型编排；如果 `DEEPSEEK_API_KEY` 未配置，页面会返回 503，但 Finch API 的确定性路径仍可用。
-- 当前镜像已修正 `HOST=0.0.0.0`、`research/`、`knowledge/` 复制；本地 `docker build` 已通过，容器内 `/health`=200、`/finch-chat`=200、`/api/v1/finch` 返回 CoreWeave 收入。
+- 当前根 `Dockerfile` 与 `agent/Dockerfile` 均已修正 `HOST=0.0.0.0`、`research/`、`knowledge/` 复制，并提供 `/` 页面；根镜像本地 `docker build` 已通过，容器内 `/health`=200、`/`=200、`/finch-chat`=200、`/api/v1/finch` 返回 CoreWeave 收入。
+- 若部署的是旧提交，Railway 仍会按旧镜像失败；必须等根 Dockerfile 这一批改动进入远端分支后再部署。

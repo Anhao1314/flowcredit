@@ -22,6 +22,7 @@ COPY console/finch-chat.html ./console/finch-chat.html
 RUN mkdir -p /runtime/logs /runtime/workspace /runtime/audit /runtime/cases /runtime/research /site \
     && chown -R node:node /runtime /site \
     && chmod 700 /runtime/logs /runtime/workspace
+COPY --chown=node:node console/finch-chat.html /site/index.html
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \

@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!.env.example
+agent/node_modules
+**/node_modules
+agent/test
+agent/eval
+docs
+quant
+recordings
+*.webm
+*.mp4
+*.log
+.DS_Store
