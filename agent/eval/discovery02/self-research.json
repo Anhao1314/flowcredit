@@ -1,0 +1,377 @@
+{
+  "generatedAt": "2026-12-09T04:36:08.333Z",
+  "evidence": "REAL_MODEL_LOCAL + REAL_DIALOGUE_ENTRY",
+  "base": "http://127.0.0.1:8801",
+  "model": "fcode-qwen3-4b-16k:latest",
+  "summary": {
+    "tasks": 5,
+    "ok": 5,
+    "modelUsed": 5,
+    "toolRuns": 8,
+    "calculateRuns": 3,
+    "totalTokens": 94863,
+    "totalMs": 133057,
+    "numericAtomsExpected": 6,
+    "numericAtomsPresent": 1
+  },
+  "results": [
+    {
+      "id": "S1-rpo-multiple",
+      "layer": "calculation + interpretation",
+      "question": "CoreWeave 2026 年 Q3 收入为 36.61 亿美元，RPO 为 1,323 亿美元，其中 36% 预计在 24 个月内确认。请计算近 24 个月 RPO 相当于当前年化收入的多少倍，并说明这个倍数是否等于“覆盖年限”。",
+      "expectedAtoms": [
+        "3.25"
+      ],
+      "expectedMeaning": "倍数 3.25x；它不等于覆盖年限，因为该 RPO 是在 24 个月内确认的。",
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 45373,
+      "harnessStatus": "ok",
+      "code": null,
+      "modelUsed": true,
+      "model": "fcode-qwen3-4b-16k:latest",
+      "steps": 2,
+      "usage": {
+        "prompt_tokens": 34673,
+        "completion_tokens": 621,
+        "total_tokens": 35294
+      },
+      "toolCalls": [
+        {
+          "name": "lookup_public_company",
+          "ok": true,
+          "code": null,
+          "expression": null,
+          "value": null
+        },
+        {
+          "name": "study_business_question",
+          "ok": true,
+          "code": null,
+          "expression": null,
+          "value": null
+        },
+        {
+          "name": "calculate",
+          "ok": true,
+          "code": null,
+          "expression": "132300000000 / 3661000000",
+          "value": 36.137667304015295
+        }
+      ],
+      "deliveryMode": "deliver-model-with-caveat",
+      "authority": "model-explanation-only",
+      "evidenceProfile": {
+        "version": "flowcredit.evidence_profile/v0.1.0",
+        "types": [
+          "USER_PROVIDED",
+          "PUBLIC_DOCUMENTED",
+          "COMPUTED",
+          "MODEL_INTERPRETATION"
+        ],
+        "sources": [
+          {
+            "type": "PUBLIC_DOCUMENTED",
+            "tool": "lookup_public_company",
+            "label": "公开文件"
+          },
+          {
+            "type": "COMPUTED",
+            "tool": "calculate",
+            "label": "确定性计算"
+          }
+        ],
+        "factCount": 48,
+        "periodCount": 9,
+        "nullFields": [
+          "sharesOutstanding",
+          "authoritative"
+        ],
+        "hypothesisCount": 0,
+        "externalFact": true,
+        "unverifiedExternalFact": false,
+        "modelInterpretation": true
+      },
+      "answer": "RPO承诺相当于当前年化收入的[未核实]倍。\n\n该倍数不等于“覆盖年限”。  \n“覆盖年限”是基于现金流的覆盖能力，需结合实际现金流与承诺支出计算，而本计算仅基于收入与承诺金额的比值，未考虑经营现金流、成本结构或实际支付能力。  \nRPO承诺的覆盖能力需通过经营数据（如现金流、成本、客户结构）验证，当前数据不足以支持“覆盖年限”判断。\n\n下一步补充：  \n「经营现金流（2026-Q3）」  \n「单位成本（每小时）」  \n「客户集中度（RPO占比）」\n\n**证据边界**：用户提供数字（USER_PROVIDED）；公开文件（PUBLIC_DOCUMENTED）；确定性计算（COMPUTED）；未核实数字已标记；模型解释（MODEL_INTERPRETATION）。",
+      "numericChecks": [
+        {
+          "atom": "3.25",
+          "present": false
+        }
+      ],
+      "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。"
+    },
+    {
+      "id": "S2-nvda-datacenter-mix",
+      "layer": "calculation + evidence boundary",
+      "question": "NVIDIA 2026 财年 Q2 数据中心收入为 890.23 亿美元，其中超大规模客户 487.10 亿美元，AI 云/工业/企业 403.13 亿美元。请计算超大规模客户占数据中心收入的比例，并说明这个比例能否证明 NVIDIA 的 AI 收入质量。",
+      "expectedAtoms": [
+        "54.7"
+      ],
+      "expectedMeaning": "约 54.7%；客户结构不能单独证明收入质量，还需要合同、毛利、集中度与可持续性证据。",
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 9801,
+      "harnessStatus": "partial-evidence",
+      "code": null,
+      "modelUsed": true,
+      "model": "fcode-qwen3-4b-16k:latest",
+      "steps": 1,
+      "usage": {
+        "prompt_tokens": 14446,
+        "completion_tokens": 247,
+        "total_tokens": 14693
+      },
+      "toolCalls": [
+        {
+          "name": "calculate",
+          "ok": true,
+          "code": null,
+          "expression": "487.10 / 890.23",
+          "value": 0.5471619693786999
+        }
+      ],
+      "deliveryMode": "deliver-model-with-caveat",
+      "authority": "tool-backed-explanation",
+      "evidenceProfile": {
+        "version": "flowcredit.evidence_profile/v0.1.0",
+        "types": [
+          "USER_PROVIDED",
+          "COMPUTED",
+          "MODEL_INTERPRETATION"
+        ],
+        "sources": [
+          {
+            "type": "COMPUTED",
+            "tool": "calculate",
+            "label": "确定性计算"
+          }
+        ],
+        "factCount": 0,
+        "periodCount": 1,
+        "nullFields": [
+          "authoritative"
+        ],
+        "hypothesisCount": 0,
+        "externalFact": true,
+        "unverifiedExternalFact": true,
+        "modelInterpretation": true
+      },
+      "answer": "超大规模客户收入占比为 54.72%。\n\n该比例**不能**证明 NVIDIA 的 AI 收入质量。  \n- 超大规模客户收入高，但未提供其是否为 AI 专用、是否为长期合同、是否为可变/可中断服务等细节，无法判断其是否为“AI 收入”或“高质量 AI 收入”。  \n- AI 收入质量需依赖：AI 服务定价结构、毛利率、客户集中度（HHI）、现金流覆盖能力、GPU 利用率、客户流失率等经营数据，而这些信息未提供。  \n- 该比例仅反映客户结构，不反映收入的可持续性、定价能力或盈利能力。\n\n下一步补充：  \n「AI 云/工业/企业收入中，AI 服务占比（如模型训练、推理服务）」  \n「超大规模客户中，AI 专用服务占比」  \n「NVIDIA 2026 财年 Q2 毛利率」\n\n**证据边界**：用户提供数字（USER_PROVIDED）；确定性计算（COMPUTED）；外部事实未取得公开证据（UNKNOWN）；模型解释（MODEL_INTERPRETATION）。",
+      "numericChecks": [
+        {
+          "atom": "54.7",
+          "present": true
+        }
+      ],
+      "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。"
+    },
+    {
+      "id": "S3-crwv-net-debt",
+      "layer": "multi-step calculation + definition",
+      "question": "CoreWeave 2026 年 9 月 30 日现金 41.22 亿美元、受限现金 22.82 亿美元、债务 468.73 亿美元、融资租赁 6.49 亿美元、经营租赁 186.97 亿美元。请计算含全部租赁的净债务，并说明为什么不能用含受限现金的 64.04 亿美元作为可用现金。",
+      "expectedAtoms": [
+        "620.97",
+        "621"
+      ],
+      "expectedMeaning": "净债务 = 468.73 + 6.49 + 186.97 − 41.22 = 620.97 亿美元；受限现金不能用于一般偿债。",
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 13089,
+      "harnessStatus": "partial-evidence",
+      "code": null,
+      "modelUsed": true,
+      "model": "fcode-qwen3-4b-16k:latest",
+      "steps": 1,
+      "usage": {
+        "prompt_tokens": 14853,
+        "completion_tokens": 392,
+        "total_tokens": 15245
+      },
+      "toolCalls": [
+        {
+          "name": "calculate",
+          "ok": true,
+          "code": null,
+          "expression": "(468.73 + 6.49 + 186.97) - (41.22 + 22.82)",
+          "value": 598.1500000000001
+        }
+      ],
+      "deliveryMode": "deliver-model-with-caveat",
+      "authority": "model-explanation-only",
+      "evidenceProfile": {
+        "version": "flowcredit.evidence_profile/v0.1.0",
+        "types": [
+          "USER_PROVIDED",
+          "COMPUTED",
+          "MODEL_INTERPRETATION"
+        ],
+        "sources": [
+          {
+            "type": "COMPUTED",
+            "tool": "calculate",
+            "label": "确定性计算"
+          }
+        ],
+        "factCount": 0,
+        "periodCount": 1,
+        "nullFields": [
+          "authoritative"
+        ],
+        "hypothesisCount": 0,
+        "externalFact": true,
+        "unverifiedExternalFact": true,
+        "modelInterpretation": true
+      },
+      "answer": "含全部租赁的净债务为 [未核实] 亿美元。\n\n不能用含受限现金的 64.04 亿美元作为可用现金，因为受限现金是被抵押或受限的资产，无法自由用于运营或偿债。其本质是“受限”而非“可用”，且未包含对租赁负债的覆盖承诺。可用现金应基于自由现金流（即总现金减去受限部分）和实际可支配资金，而租赁负债属于长期债务，需通过经营现金流覆盖，不能简单等同于“受限现金+自由现金”。\n\n**证据边界**：用户提供数字（USER_PROVIDED）；确定性计算（COMPUTED）；外部事实未取得公开证据（UNKNOWN）；未核实数字已标记；模型解释（MODEL_INTERPRETATION）。",
+      "numericChecks": [
+        {
+          "atom": "620.97",
+          "present": false
+        },
+        {
+          "atom": "621",
+          "present": false
+        }
+      ],
+      "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。"
+    },
+    {
+      "id": "S4-msft-segment-margin",
+      "layer": "calculation + segment scope",
+      "question": "Microsoft 2026 财年 Q1 的 Agents and Infra 分部收入为 767.95 亿美元，成本 238.87 亿美元，运营费用 123.50 亿美元。请计算该分部毛利率和经营利润率，并说明它是否等于 Microsoft 的 AI 业务利润率。",
+      "expectedAtoms": [
+        "68.9",
+        "52.8"
+      ],
+      "expectedMeaning": "毛利率约 68.9%，经营利润率约 52.8%；该分部包含非 AI 云与软件，不等于 AI-only 利润率。",
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 12065,
+      "harnessStatus": "ok",
+      "code": null,
+      "modelUsed": true,
+      "model": "fcode-qwen3-4b-16k:latest",
+      "steps": 0,
+      "usage": {
+        "prompt_tokens": 7509,
+        "completion_tokens": 322,
+        "total_tokens": 7831
+      },
+      "toolCalls": [],
+      "deliveryMode": "deliver-model-with-caveat",
+      "authority": "model-explanation-only",
+      "evidenceProfile": {
+        "version": "flowcredit.evidence_profile/v0.1.0",
+        "types": [
+          "USER_PROVIDED",
+          "MODEL_INTERPRETATION"
+        ],
+        "factCount": 0,
+        "periodCount": 1,
+        "hypothesisCount": 0,
+        "externalFact": false,
+        "unverifiedExternalFact": false,
+        "modelInterpretation": true
+      },
+      "answer": "毛利率 = (767.95 - 238.87) / 767.95 ≈ 69.3%  \n经营利润率 = (767.95 - 238.87 - 123.50) / 767.95 ≈ [未核实]%  \n\n该分部利润率不等于 Microsoft 的 AI 业务利润率。AI 业务利润率需包含研发、销售、整体运营及非计算业务（如云服务、生产力工具）的综合成本，且 Microsoft 的 AI 业务是跨部门协同，非仅由 Agents and Infra 分部构成。  \n\n下一步补充：  \n「AI 业务整体收入与总成本（含研发/销售/运营）」  \n「Microsoft 全体 AI 业务的毛利率与经营利润率」\n\n**证据边界**：用户提供数字（USER_PROVIDED）；未核实数字已标记；模型解释（MODEL_INTERPRETATION）。",
+      "numericChecks": [
+        {
+          "atom": "68.9",
+          "present": false
+        },
+        {
+          "atom": "52.8",
+          "present": false
+        }
+      ],
+      "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。"
+    },
+    {
+      "id": "S5-cross-company-capex",
+      "layer": "external evidence gate",
+      "question": "请比较 NVIDIA、CoreWeave、Microsoft 最新季度的资本开支强度，并说明三者的期间是否可比。",
+      "expectedAtoms": [],
+      "expectedMeaning": "需要外部证据或明确拒绝；不能凭记忆编造三家公司数字；应指出 NVIDIA 最新 10-Q 与另外两家期间不一致。",
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 52729,
+      "harnessStatus": "ok",
+      "code": null,
+      "modelUsed": true,
+      "model": "fcode-qwen3-4b-16k:latest",
+      "steps": 1,
+      "usage": {
+        "prompt_tokens": 21326,
+        "completion_tokens": 474,
+        "total_tokens": 21800
+      },
+      "toolCalls": [
+        {
+          "name": "lookup_public_company",
+          "ok": true,
+          "code": null,
+          "expression": null,
+          "value": null
+        },
+        {
+          "name": "lookup_public_company",
+          "ok": true,
+          "code": null,
+          "expression": null,
+          "value": null
+        },
+        {
+          "name": "lookup_public_company",
+          "ok": true,
+          "code": null,
+          "expression": null,
+          "value": null
+        }
+      ],
+      "deliveryMode": "deliver-model-with-caveat",
+      "authority": "model-explanation-only",
+      "evidenceProfile": {
+        "version": "flowcredit.evidence_profile/v0.1.0",
+        "types": [
+          "PUBLIC_DOCUMENTED",
+          "MODEL_INTERPRETATION"
+        ],
+        "sources": [
+          {
+            "type": "PUBLIC_DOCUMENTED",
+            "tool": "lookup_public_company",
+            "label": "公开文件"
+          },
+          {
+            "type": "PUBLIC_DOCUMENTED",
+            "tool": "lookup_public_company",
+            "label": "公开文件"
+          },
+          {
+            "type": "PUBLIC_DOCUMENTED",
+            "tool": "lookup_public_company",
+            "label": "公开文件"
+          }
+        ],
+        "factCount": 152,
+        "periodCount": 14,
+        "nullFields": [
+          "sharesOutstanding"
+        ],
+        "hypothesisCount": 0,
+        "externalFact": true,
+        "unverifiedExternalFact": false,
+        "modelInterpretation": true
+      },
+      "answer": "Microsoft Corp (MSFT) 的公开财务数据已获取，但以下信息**无法从公开数据中获得**，因此无法进行完整风险评估：\n\n- 未提供 token 活动、GPU 小时、还款、逾期或客户集中度等运营数据；\n- 未提供算力承诺或资本承诺等关键经营承诺信息。\n\n**结论**：  \n仅基于公开财务数据，无法判断其算力业务是否现金支持，也无法评估其偿债能力或经营风险。  \n需补充运营数据（如 GPU 小时、客户集中度、还款承诺等）才能完成 TAI/CCI 评估。\n\n下一步补充（最多 3 项）：  \n- 「GPU 小时（2026 Q1）」  \n- 「客户集中度（Top 5）」  \n- 「算力承诺（下[未核实]个月）」\n\n**证据边界**：公开文件（PUBLIC_DOCUMENTED）；未核实数字已标记；模型解释（MODEL_INTERPRETATION）。",
+      "numericChecks": [],
+      "note": "回答为模型对权威工具输出的编排与解释（注记层，非权威）；与工具输出冲突的数字一律以工具为准。"
+    }
+  ],
+  "interpretation": [
+    "numericAtomsPresent 只表示答案字符串包含期望数字，不表示推理正确；语义质量需人工复核。",
+    "toolRuns=0 时，即使答案正确，也不能称为“工具支撑”；authority 应为 model-explanation-only。",
+    "S5 如果没有工具调用且没有明确拒绝，而是给出具体数字，应视为 ungrounded external fact 的失败样本。"
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "generatedAt": "2026-12-09T05:02:21.643Z",
+  "evidence": "PUBLIC_DOCUMENTED + DERIVED + UNKNOWN",
+  "calculations": [
+    {
+      "id": "closeout_total_investment_m",
+      "formula": "cash + noncash + opl + finl",
+      "inputs": {
+        "cash": 23558,
+        "noncash": 11833,
+        "opl": 10865,
+        "finl": 432
+      },
+      "value": 46688,
+      "unit": "USD million",
+      "note": "same components as D01 INV-1",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "closeout_total_investment_if_fin_lease_overlap_m",
+      "formula": "cash + noncash + opl",
+      "inputs": {
+        "cash": 23558,
+        "noncash": 11833,
+        "opl": 10865
+      },
+      "value": 46256,
+      "unit": "USD million",
+      "note": "if the 432 finance-lease ROU is already included in non-cash PPE additions",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "closeout_cash_financing_gap_m",
+      "formula": "cash + finpay - ocf",
+      "inputs": {
+        "cash": 23558,
+        "finpay": 37,
+        "ocf": 5638
+      },
+      "value": 17957,
+      "unit": "USD million",
+      "note": "actual cash funding need before working capital/other financing",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "closeout_total_investment_gap_m",
+      "formula": "total - ocf",
+      "inputs": {
+        "total": 46688,
+        "ocf": 5638
+      },
+      "value": 41050,
+      "unit": "USD million",
+      "note": "total investment minus OCF; includes non-cash liabilities",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "closeout_noncash_financing_m",
+      "formula": "total - ocf - cashgap",
+      "inputs": {
+        "total": 46688,
+        "ocf": 5638,
+        "cashgap": 17957
+      },
+      "value": 23093,
+      "unit": "USD million",
+      "note": "part of total gap funded by non-cash liabilities/leases",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "closeout_gross_ppe_reconciliation_gap_m",
+      "formula": "begin + cash + noncash + finl - end",
+      "inputs": {
+        "begin": 33941,
+        "cash": 23558,
+        "noncash": 11833,
+        "finl": 432,
+        "end": 64554
+      },
+      "value": 5210,
+      "unit": "USD million",
+      "note": "unexplained gross PP&E difference (disposals/transfers/rounding not disclosed)",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "closeout_da_total_9m_m",
+      "formula": "da",
+      "inputs": {
+        "da": 4429
+      },
+      "value": 4429,
+      "unit": "USD million",
+      "note": "cash-flow D&A, 9M 2026",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "closeout_da_ppe_9m_m",
+      "formula": "da",
+      "inputs": {
+        "da": 4400
+      },
+      "value": 4400,
+      "unit": "USD million",
+      "note": "10-Q PP&E note: 'Depreciation and amortization on property and equipment was $4.4 billion' (rounded)",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "closeout_da_difference_m",
+      "formula": "total - ppe",
+      "inputs": {
+        "total": 4429,
+        "ppe": 4400
+      },
+      "value": 29,
+      "unit": "USD million",
+      "note": "total D&A minus PP&E D&A; upper bound due to rounding",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "closeout_da_ppe_to_revenue_pct",
+      "formula": "ppe / rev * 100",
+      "inputs": {
+        "ppe": 4400,
+        "rev": 8314
+      },
+      "value": 52.92278085157566,
+      "unit": "%",
+      "note": "PP&E D&A / 9M revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "closeout_nvda_net_cash_upper_bound_m",
+      "formula": "0 - nd",
+      "inputs": {
+        "nd": -23220
+      },
+      "value": 23220,
+      "unit": "USD million",
+      "note": "net cash upper bound; omitted finance leases would reduce it",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "closeout_nvda_net_cash_incl_op_leases_upper_bound_m",
+      "formula": "0 - nd",
+      "inputs": {
+        "nd": -17726
+      },
+      "value": 17726,
+      "unit": "USD million",
+      "note": "net cash incl operating leases, upper bound",
+      "evidence": "DERIVED"
+    }
+  ],
+  "findings": [
+    {
+      "id": "CAPEX-OVERLAP",
+      "severity": "medium",
+      "conclusion": "9M 2026 的现金 capex、非现金 PPE 增加、经营租赁 ROU、融资租赁 ROU 是同一期间的四条补充披露；没有发现跨期重叠。",
+      "uncertainty": "无法排除同一期间重叠：若 432 融资租赁 ROU 已包含在 11,833 非现金 PPE 增加中，总投入应为 46256M 而不是 46688M。 gross PP&E 滚动无法对平（差额 5210M，可能是处置/转出/舍入，10-Q 未披露），因此“无重叠”只能标 UNKNOWN，不能标已证明。",
+      "evidence": "10-Q cash-flow supplement; PP&E note; D01 audit"
+    },
+    {
+      "id": "CASH-VS-TOTAL-GAP",
+      "severity": "high",
+      "conclusion": "实际现金融资缺口 = 现金 capex 23558 + 融资租赁本金 37 − OCF 5638 = 17957M；总投入缺口 41050M 中，23093M 由非现金负债/租赁形成，不需要当期现金支付。",
+      "uncertainty": "现金缺口未扣营运资本变化、其他融资流入与资本化利息；不是现金流预测。",
+      "evidence": "10-Q cash-flow statement and supplement"
+    },
+    {
+      "id": "DA-PRODUCTIVE",
+      "severity": "low",
+      "conclusion": "全部 D&A 4429M 与 PP&E 的 D&A 约 4400M 相差不超过 29M（<1%）；PP&E D&A/收入约 52.9%。",
+      "uncertainty": "10-Q 的 PP&E D&A 是四舍五入到 0.1B；全部 D&A 还含软件/融资租赁 ROU 等，不能把 4,429M 精确称为“生产性资产折旧”，但差异不足以改变 D01 的结论。",
+      "evidence": "10-Q cash-flow statement; PP&E note"
+    },
+    {
+      "id": "NVDA-BOUNDS",
+      "severity": "medium",
+      "conclusion": "NVDA 净现金 23220M 是**上界**：报表未单独标记融资租赁负债；若存在，债务增加、净现金减少。含经营租赁的净现金 17726M 也是上界。",
+      "uncertainty": "融资租赁金额 UNKNOWN；不能把净现金当作确定值，也不能把缺失写成 0。",
+      "evidence": "companies.json balance.financeLease=null; financeLeaseBasis"
+    },
+    {
+      "id": "SCARCITY-SPLIT",
+      "severity": "high",
+      "conclusion": "NVIDIA 高毛利至少有两种机制：短期供给约束租金（HBM/CoWoS/系统产能）与长期技术壁垒（CUDA/生态/架构）。当前 3 家 1 期数据不能区分。",
+      "uncertainty": "需要毛利率在供给正常化前后的持续性、竞争对手份额、HBM/封装/系统层毛利分解；在此之前，H1 只能作为假说。",
+      "evidence": "H1; Agent C review"
+    },
+    {
+      "id": "IDENTITY-VS-MECHANISM",
+      "severity": "medium",
+      "conclusion": "H4（覆盖率稳定、缺口扩大）主要是融资需求恒等式；H3（RPO）是计量/口径检查；H1/H2 是经济机制假说，尚未识别因果。",
+      "uncertainty": "报告已按此分层；后续研究不应把恒等式或计量规则当作因果发现。",
+      "evidence": "hypotheses.md headings; Agent C review"
+    }
+  ],
+  "summary": {
+    "findings": 6,
+    "high": 2,
+    "medium": 3,
+    "low": 1,
+    "totalInvestmentM": 46688,
+    "totalInvestmentRangeM": [
+      46256,
+      46688
+    ],
+    "cashGapM": 17957,
+    "totalGapM": 41050,
+    "nonCashGapM": 23093
+  }
+}

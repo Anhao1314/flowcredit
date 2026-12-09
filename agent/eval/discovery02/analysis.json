@@ -1,0 +1,195 @@
+{
+  "generatedAt": "2026-12-09T04:47:49.784Z",
+  "evidence": "DERIVED",
+  "nvdaSegments": {
+    "dataCenterGrowthPct": 116.6220556745182,
+    "hyperscaleGrowthPct": 101.54750082754056,
+    "aiCloudGrowthPct": 138.1439035916824,
+    "hyperscaleSharePct": 54.71619693786999,
+    "aiCloudSharePct": 45.28380306213001
+  },
+  "msftSegments": {
+    "agentsInfraSharePct": 83.22045102352648,
+    "agentsInfraGrossMarginPct": 68.89511035874732,
+    "agentsInfraOpMarginPct": 52.81333420144541,
+    "cloudSharePct": 69.24652412791643,
+    "commercialRpoWithin12mM": 203100
+  },
+  "crwv": {
+    "totalInvestmentToRevenueX": 5.6155881645417365
+  },
+  "cross": {
+    "crwv": {
+      "ttmRevenue": 9886,
+      "grossMarginPct": 66.7509609548857,
+      "opMarginPct": -0.768763908557556,
+      "capexIntensityPct": 279.3647582439814,
+      "fcfMarginPct": -206.56483916649807,
+      "leaseAdjustedNetDebtM": 62035,
+      "leaseAdjustedNetDebtToEquityX": 15.412422360248447,
+      "rpoToRevenueX": 13.382561197653247
+    },
+    "nvda": {
+      "ttmRevenue": 302970,
+      "grossMarginPct": 74.67439020365053,
+      "opMarginPct": 65.2140475954715,
+      "capexIntensityPct": 2.427303033303627,
+      "fcfMarginPct": 41.92032214410668,
+      "netDebtM": -23220,
+      "leaseAdjustedNetDebtToEquityX": -0.07741152220242463,
+      "rpoToRevenueX": 0.010562101858269796
+    },
+    "msft": {
+      "ttmRevenue": 346445,
+      "grossMarginPct": 67.65691523907114,
+      "opMarginPct": 47.10444659325434,
+      "capexIntensityPct": 39.23306729783948,
+      "fcfMarginPct": 17.306354544011317,
+      "netDebtM": 41945,
+      "leaseAdjustedNetDebtToEquityX": 0.14754659315762292,
+      "rpoToRevenueX": 1.9714529001717445
+    }
+  },
+  "scenarios": {
+    "breakEvenLifeYears": 12.970925993437843,
+    "baseFcfAt6Years": -4249.166666666667,
+    "baseFcfAt12Years": -295.91666666666697,
+    "breakEvenAt50PctUplift": 5.892653074744531,
+    "breakEvenAfter100bp": 14.908017103937219,
+    "rpoStress10PctLostM": 4762.8,
+    "rpoStress25PctLostM": 11907
+  },
+  "calculations": [
+    {
+      "id": "nvda_data_center_growth_pct",
+      "formula": "(dc / prior - 1) * 100",
+      "inputs": {
+        "dc": 89023,
+        "prior": 41096
+      },
+      "value": 116.6220556745182,
+      "unit": "%",
+      "note": "latest quarter YoY",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "nvda_hyperscale_growth_pct",
+      "formula": "(v / prior - 1) * 100",
+      "inputs": {
+        "v": 48710,
+        "prior": 24168
+      },
+      "value": 101.54750082754056,
+      "unit": "%",
+      "note": "latest quarter YoY",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "nvda_ai_cloud_growth_pct",
+      "formula": "(v / prior - 1) * 100",
+      "inputs": {
+        "v": 40313,
+        "prior": 16928
+      },
+      "value": 138.1439035916824,
+      "unit": "%",
+      "note": "latest quarter YoY",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "nvda_hyperscale_share_of_dc_pct",
+      "formula": "v / dc * 100",
+      "inputs": {
+        "v": 48710,
+        "dc": 89023
+      },
+      "value": 54.71619693786999,
+      "unit": "%",
+      "note": "share of Data Center revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "nvda_ai_cloud_share_of_dc_pct",
+      "formula": "v / dc * 100",
+      "inputs": {
+        "v": 40313,
+        "dc": 89023
+      },
+      "value": 45.28380306213001,
+      "unit": "%",
+      "note": "share of Data Center revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "msft_agents_infra_share_pct",
+      "formula": "seg / total * 100",
+      "inputs": {
+        "seg": 76795,
+        "total": 92279
+      },
+      "value": 83.22045102352648,
+      "unit": "%",
+      "note": "segment revenue / total revenue, Q1 FY2027",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "msft_agents_infra_gross_margin_pct",
+      "formula": "(seg - cost) / seg * 100",
+      "inputs": {
+        "seg": 76795,
+        "cost": 23887
+      },
+      "value": 68.89511035874732,
+      "unit": "%",
+      "note": "segment gross margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "msft_agents_infra_op_margin_pct",
+      "formula": "op / seg * 100",
+      "inputs": {
+        "op": 40558,
+        "seg": 76795
+      },
+      "value": 52.81333420144541,
+      "unit": "%",
+      "note": "segment operating margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "msft_cloud_share_pct",
+      "formula": "cloud / total * 100",
+      "inputs": {
+        "cloud": 63900,
+        "total": 92279
+      },
+      "value": 69.24652412791643,
+      "unit": "%",
+      "note": "Microsoft Cloud / total revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "msft_commercial_rpo_within_12m_m",
+      "formula": "rpo * 0.30",
+      "inputs": {
+        "rpo": 677000
+      },
+      "value": 203100,
+      "unit": "USD million",
+      "note": "30% of commercial RPO; 30% applies to both total and commercial RPO per 10-Q",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "crwv_total_investment_to_revenue_x",
+      "formula": "inv / rev",
+      "inputs": {
+        "inv": 46688,
+        "rev": 8314
+      },
+      "value": 5.6155881645417365,
+      "unit": "x",
+      "note": "9M 2026 total capacity investment / 9M revenue",
+      "evidence": "DERIVED"
+    }
+  ]
+}

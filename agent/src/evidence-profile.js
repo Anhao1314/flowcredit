@@ -90,7 +90,7 @@ function evidenceTokens(value) {
   const text = String(typeof value === "string" ? value : JSON.stringify(value ?? ""))
     .replace(/10-[QK]/gi, " ")
     .replace(/\b\d{4}-\d{2}(?:-\d{2})?\b/g, " ")
-    .replace(/\b\d{12,}\b/g, " ");
+    .replace(/(?<![\d.])\d{12,}(?![\d.])/g, " ");
   return numericTokens(text).filter(token => !/^(?:19|20)\d{2}$/.test(token));
 }
 
@@ -123,6 +123,7 @@ function substantive(call) {
   if (call.name === "validate_draft") return false;
   return Boolean(
     result.authoritative || result.assessed === true ||
+    (call.name === "calculate" && typeof result.expression === "string" && Number.isFinite(Number(result.value))) ||
     (Array.isArray(result.facts) && result.facts.length) ||
     (result.facts && typeof result.facts === "object" && Object.keys(result.facts).length) ||
     (Array.isArray(result.evidence) && result.evidence.length) ||
@@ -482,7 +483,7 @@ function claimTokens(value) {
   const text = String(value || "")
     .replace(/10-[QK]/gi, " ")
     .replace(/\b\d{4}-\d{2}(?:-\d{2})?\b/g, " ")
-    .replace(/\b\d{12,}\b/g, " ")
+    .replace(/(?<![\d.])\d{12,}(?![\d.])/g, " ")
     .replace(/\b(?:19|20)\d{2}\b/g, " ");
   return numericTokens(text);
 }

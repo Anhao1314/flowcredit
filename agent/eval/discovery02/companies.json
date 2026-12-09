@@ -1,0 +1,2864 @@
+{
+  "generatedAt": "2026-12-09T04:47:44.767Z",
+  "evidence": "PUBLIC_DOCUMENTED + DERIVED",
+  "sources": {
+    "CRWV": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json",
+    "NVDA": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
+    "MSFT": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+  },
+  "alignment": {
+    "CRWV": {
+      "latestQuarter": "2026-07-01..2026-09-30",
+      "fiscalLabel": "Q3 2026",
+      "offsetVsCalendarQ3": 0
+    },
+    "MSFT": {
+      "latestQuarter": "2026-07-01..2026-09-30",
+      "fiscalLabel": "Q1 FY2027",
+      "offsetVsCalendarQ3": 0
+    },
+    "NVDA": {
+      "latestQuarter": "2026-04-27..2026-07-26",
+      "fiscalLabel": "Q2 FY2027",
+      "offsetVsCalendarQ3": -2
+    },
+    "note": "CRWV and MSFT cover calendar Q3 2026. NVIDIA's latest filed 10-Q ends 2026-07-26, roughly two months earlier; SEC submissions checked 2026-12-09 show no Q3 FY2027 10-Q (the 2026-11-22 8-K is a management change). TTM windows are also shifted for NVIDIA. Do not rank companies as if periods were identical."
+  },
+  "companies": {
+    "CRWV": {
+      "name": "CoreWeave",
+      "model": "GPU neocloud / asset-heavy infrastructure",
+      "income": {
+        "latest": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 3661000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 1183000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 207000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "netIncome": {
+            "concept": "NetIncomeLoss",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": -709000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          }
+        },
+        "prior": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 1365000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 369000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 52000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "netIncome": {
+            "concept": "NetIncomeLoss",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": -110000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          }
+        },
+        "ytd": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2026-01-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 8314000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2026-01-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 2778000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2026-01-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 5638000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+            "start": "2026-01-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 23558000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "da": {
+            "concept": "DepreciationDepletionAndAmortization",
+            "start": "2026-01-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 4429000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2026-01-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 14000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          }
+        },
+        "ytdPrior": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2025-01-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 3559000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2025-01-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 944000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2025-01-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 1499000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+            "start": "2025-01-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 6249000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "da": {
+            "concept": "DepreciationDepletionAndAmortization",
+            "start": "2025-01-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 1633000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-01-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 44000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          }
+        },
+        "fy": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-03-02",
+            "val": 5131000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-03-02",
+            "val": 1453000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-03-02",
+            "val": 3058000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-03-02",
+            "val": 10309000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "da": {
+            "concept": "DepreciationDepletionAndAmortization",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-03-02",
+            "val": 2454000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-03-02",
+            "val": -46000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          }
+        }
+      },
+      "cash": {
+        "ytd": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2026-01-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 8314000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2026-01-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 2778000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2026-01-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 5638000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+            "start": "2026-01-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 23558000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "da": {
+            "concept": "DepreciationDepletionAndAmortization",
+            "start": "2026-01-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 4429000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2026-01-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 14000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          }
+        },
+        "ytdPrior": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2025-01-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 3559000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2025-01-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 944000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2025-01-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 1499000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+            "start": "2025-01-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 6249000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "da": {
+            "concept": "DepreciationDepletionAndAmortization",
+            "start": "2025-01-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 1633000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-01-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-11-12",
+            "val": 44000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          }
+        },
+        "fy": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-03-02",
+            "val": 5131000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-03-02",
+            "val": 1453000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-03-02",
+            "val": 3058000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-03-02",
+            "val": 10309000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "da": {
+            "concept": "DepreciationDepletionAndAmortization",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-03-02",
+            "val": 2454000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-01-01",
+            "end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-03-02",
+            "val": -46000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+          }
+        },
+        "daOverride": {
+          "fy": 2454,
+          "ytd": 4429,
+          "ytdPrior": 1633,
+          "note": "cash-flow D&A (9M 2026 / 9M 2025 / FY2025)"
+        }
+      },
+      "balance": {
+        "cash": {
+          "concept": "CashAndCashEquivalentsAtCarryingValue",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-11-12",
+          "val": 4122000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+        },
+        "equity": {
+          "concept": "StockholdersEquity",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-11-12",
+          "val": 4025000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+        },
+        "assets": {
+          "concept": "Assets",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-11-12",
+          "val": 91481000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+        },
+        "ppeNet": {
+          "concept": "PropertyPlantAndEquipmentNet",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-11-12",
+          "val": 56778000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+        },
+        "operatingLease": {
+          "concept": "OperatingLeaseLiability",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-11-12",
+          "val": 18697000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+        },
+        "financeLease": {
+          "concept": "FinanceLeaseLiability",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-11-12",
+          "val": 649000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+        },
+        "inventory": null,
+        "rpo": {
+          "concept": "RevenueRemainingPerformanceObligation",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-11-12",
+          "val": 132300000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+        },
+        "restrictedCurrent": {
+          "concept": "RestrictedCashAndCashEquivalentsAtCarryingValue",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-11-12",
+          "val": 1405000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+        },
+        "restrictedNoncurrent": {
+          "concept": "RestrictedCashAndCashEquivalentsNoncurrent",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-11-12",
+          "val": 877000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+        },
+        "shortTermInvestments": {
+          "concept": "MarketableSecuritiesCurrent",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-11-12",
+          "val": 62000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+        },
+        "debt": {
+          "concept": "balance-sheet debt lines",
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-11-12",
+          "val": 46873000000,
+          "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm"
+        },
+        "debtFace": {
+          "concept": "DebtInstrumentCarryingAmount",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-11-12",
+          "val": 47505000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+        }
+      },
+      "ratio": {},
+      "derived": {
+        "quarter": {
+          "revenueGrowthPct": 168.2051282051282,
+          "grossMarginPct": 67.68642447418738,
+          "opMarginPct": 5.6541928434853865,
+          "netMarginPct": -19.36629336246927,
+          "capexIntensityPct": null,
+          "fcfMarginPct": null
+        },
+        "ttm": {
+          "revenue": 9886,
+          "cost": 3287,
+          "ocf": 7197,
+          "capex": 27618,
+          "da": 5250,
+          "windowStart": "2025-10-01",
+          "windowEnd": "2026-09-30",
+          "periodNote": "TTM window aligned with CRWV/MSFT",
+          "grossProfit": 6599,
+          "fcf": -20421,
+          "grossMarginPct": 66.7509609548857,
+          "op": -76,
+          "opMarginPct": -0.768763908557556,
+          "fcfMarginPct": -206.56483916649807,
+          "capexIntensityPct": 279.3647582439814,
+          "ocfCoveragePct": 26.05909189658918,
+          "daToRevenuePct": 53.10540157798908,
+          "revenuePerPpeX": 0.17411673535524322
+        },
+        "balanceMetrics": {
+          "financialDebt": 46873,
+          "financeLease": 649,
+          "financeLeaseForCalc": 649,
+          "financeLeaseBasis": "reported",
+          "operatingLease": 18697,
+          "cash": 4122,
+          "shortTermInvestments": 62,
+          "liquidity": 4184,
+          "liquidityBasis": "cash + short-term investments/marketable debt securities; excludes equity securities",
+          "debtFace": 47505,
+          "debtBasis": "balance-sheet debt lines",
+          "equity": 4025,
+          "netDebt": 43338,
+          "netCash": false,
+          "leaseAdjustedNetDebt": 62035,
+          "leaseAdjustedNetDebtToEquity": 15.412422360248447,
+          "grossDebtToEquity": 16.45192546583851,
+          "rpo": 132300,
+          "rpoToRevenue": 13.382561197653247
+        }
+      }
+    },
+    "NVDA": {
+      "name": "NVIDIA",
+      "model": "Fabless compute designer / supplier",
+      "income": {
+        "latest": {
+          "revenue": {
+            "concept": "Revenues",
+            "start": "2026-04-27",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 96221000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "cost": {
+            "concept": "CostOfRevenue",
+            "start": "2026-04-27",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 24079000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2026-04-27",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 63734000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "netIncome": {
+            "concept": "NetIncomeLoss",
+            "start": "2026-04-27",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 59688000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          }
+        },
+        "prior": {
+          "revenue": {
+            "concept": "Revenues",
+            "start": "2025-04-28",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 46743000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "cost": {
+            "concept": "CostOfRevenue",
+            "start": "2025-04-28",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 12890000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-04-28",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 28440000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "netIncome": {
+            "concept": "NetIncomeLoss",
+            "start": "2025-04-28",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 26422000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          }
+        },
+        "ytd": {
+          "revenue": {
+            "concept": "Revenues",
+            "start": "2026-01-26",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 177837000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "cost": {
+            "concept": "CostOfRevenue",
+            "start": "2026-01-26",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 44538000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2026-01-26",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 74421000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquireProductiveAssets",
+            "start": "2026-01-26",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 4434000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "da": {
+            "concept": "DepreciationDepletionAndAmortization",
+            "start": "2026-01-26",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 2124000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2026-01-26",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 117270000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          }
+        },
+        "ytdPrior": {
+          "revenue": {
+            "concept": "Revenues",
+            "start": "2025-01-27",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 90805000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "cost": {
+            "concept": "CostOfRevenue",
+            "start": "2025-01-27",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 30284000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2025-01-27",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 42779000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquireProductiveAssets",
+            "start": "2025-01-27",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 3122000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "da": {
+            "concept": "DepreciationDepletionAndAmortization",
+            "start": "2025-01-27",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 1280000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-01-27",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 50078000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          }
+        },
+        "fy": {
+          "revenue": {
+            "concept": "Revenues",
+            "start": "2025-01-27",
+            "end": "2026-01-25",
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "val": 215938000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "cost": {
+            "concept": "CostOfRevenue",
+            "start": "2025-01-27",
+            "end": "2026-01-25",
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "val": 62475000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2025-01-27",
+            "end": "2026-01-25",
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "val": 102718000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquireProductiveAssets",
+            "start": "2025-01-27",
+            "end": "2026-01-25",
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "val": 6042000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "da": {
+            "concept": "DepreciationDepletionAndAmortization",
+            "start": "2025-01-27",
+            "end": "2026-01-25",
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "val": 2843000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-01-27",
+            "end": "2026-01-25",
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "val": 130387000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          }
+        }
+      },
+      "cash": {
+        "ytd": {
+          "revenue": {
+            "concept": "Revenues",
+            "start": "2026-01-26",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 177837000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "cost": {
+            "concept": "CostOfRevenue",
+            "start": "2026-01-26",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 44538000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2026-01-26",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 74421000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquireProductiveAssets",
+            "start": "2026-01-26",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 4434000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "da": {
+            "concept": "DepreciationDepletionAndAmortization",
+            "start": "2026-01-26",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 2124000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2026-01-26",
+            "end": "2026-07-26",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 117270000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          }
+        },
+        "ytdPrior": {
+          "revenue": {
+            "concept": "Revenues",
+            "start": "2025-01-27",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 90805000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "cost": {
+            "concept": "CostOfRevenue",
+            "start": "2025-01-27",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 30284000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2025-01-27",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 42779000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquireProductiveAssets",
+            "start": "2025-01-27",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 3122000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "da": {
+            "concept": "DepreciationDepletionAndAmortization",
+            "start": "2025-01-27",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 1280000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-01-27",
+            "end": "2025-07-27",
+            "form": "10-Q",
+            "filed": "2026-08-26",
+            "val": 50078000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          }
+        },
+        "fy": {
+          "revenue": {
+            "concept": "Revenues",
+            "start": "2025-01-27",
+            "end": "2026-01-25",
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "val": 215938000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "cost": {
+            "concept": "CostOfRevenue",
+            "start": "2025-01-27",
+            "end": "2026-01-25",
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "val": 62475000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2025-01-27",
+            "end": "2026-01-25",
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "val": 102718000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquireProductiveAssets",
+            "start": "2025-01-27",
+            "end": "2026-01-25",
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "val": 6042000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "da": {
+            "concept": "DepreciationDepletionAndAmortization",
+            "start": "2025-01-27",
+            "end": "2026-01-25",
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "val": 2843000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-01-27",
+            "end": "2026-01-25",
+            "form": "10-K",
+            "filed": "2026-02-25",
+            "val": 130387000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+          }
+        },
+        "daOverride": {
+          "fy": 2843,
+          "ytd": 2124,
+          "ytdPrior": 1280,
+          "note": "cash-flow D&A (6M FY2027 / 6M FY2026 / FY2026)"
+        }
+      },
+      "balance": {
+        "cash": {
+          "concept": "CashAndCashEquivalentsAtCarryingValue",
+          "start": null,
+          "end": "2026-07-26",
+          "form": "10-Q",
+          "filed": "2026-08-26",
+          "val": 22443000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+        },
+        "equity": {
+          "concept": "StockholdersEquity",
+          "start": null,
+          "end": "2026-07-26",
+          "form": "10-Q",
+          "filed": "2026-08-26",
+          "val": 228984000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+        },
+        "assets": {
+          "concept": "Assets",
+          "start": null,
+          "end": "2026-07-26",
+          "form": "10-Q",
+          "filed": "2026-08-26",
+          "val": 320272000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+        },
+        "ppeNet": {
+          "concept": "PropertyPlantAndEquipmentNet",
+          "start": null,
+          "end": "2026-07-26",
+          "form": "10-Q",
+          "filed": "2026-08-26",
+          "val": 14285000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+        },
+        "operatingLease": {
+          "concept": "OperatingLeaseLiability",
+          "start": null,
+          "end": "2026-07-26",
+          "form": "10-Q",
+          "filed": "2026-08-26",
+          "val": 5494000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+        },
+        "financeLease": null,
+        "inventory": {
+          "concept": "InventoryNet",
+          "start": null,
+          "end": "2026-07-26",
+          "form": "10-Q",
+          "filed": "2026-08-26",
+          "val": 31575000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+        },
+        "rpo": {
+          "concept": "RevenueRemainingPerformanceObligation",
+          "start": null,
+          "end": "2026-07-26",
+          "form": "10-Q",
+          "filed": "2026-08-26",
+          "val": 3200000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+        },
+        "restrictedCurrent": null,
+        "restrictedNoncurrent": null,
+        "shortTermInvestments": {
+          "concept": "DebtSecuritiesCurrent",
+          "start": null,
+          "end": "2026-07-26",
+          "form": "10-Q",
+          "filed": "2026-08-26",
+          "val": 34143000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+        },
+        "debt": {
+          "concept": "LongTermDebt",
+          "start": null,
+          "end": "2026-07-26",
+          "form": "10-Q",
+          "filed": "2026-08-26",
+          "val": 33366000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+        },
+        "debtFace": {
+          "concept": "LongTermDebt",
+          "start": null,
+          "end": "2026-07-26",
+          "form": "10-Q",
+          "filed": "2026-08-26",
+          "val": 33366000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json"
+        }
+      },
+      "ratio": {},
+      "derived": {
+        "quarter": {
+          "revenueGrowthPct": 105.85114348672529,
+          "grossMarginPct": 74.97531723844068,
+          "opMarginPct": 66.23710000935347,
+          "netMarginPct": 62.03219671381507,
+          "capexIntensityPct": null,
+          "fcfMarginPct": null
+        },
+        "ttm": {
+          "revenue": 302970,
+          "cost": 76729,
+          "ocf": 134360,
+          "capex": 7354,
+          "da": 3687,
+          "windowStart": "2025-07-28",
+          "windowEnd": "2026-07-26",
+          "periodNote": "TTM window shifted ~2 months earlier than CRWV/MSFT",
+          "grossProfit": 226241,
+          "fcf": 127006,
+          "grossMarginPct": 74.67439020365053,
+          "op": 197579,
+          "opMarginPct": 65.2140475954715,
+          "fcfMarginPct": 41.92032214410668,
+          "capexIntensityPct": 2.427303033303627,
+          "ocfCoveragePct": 1827.0329072613542,
+          "daToRevenuePct": 1.216952173482523,
+          "revenuePerPpeX": 21.208960448022403
+        },
+        "balanceMetrics": {
+          "financialDebt": 33366,
+          "financeLease": null,
+          "financeLeaseForCalc": 0,
+          "financeLeaseBasis": "not_tagged; 0 used only in arithmetic => net debt is a lower bound",
+          "operatingLease": 5494,
+          "cash": 22443,
+          "shortTermInvestments": 34143,
+          "liquidity": 56586,
+          "liquidityBasis": "cash + short-term investments/marketable debt securities; excludes equity securities",
+          "debtFace": 33366,
+          "debtBasis": "LongTermDebt",
+          "equity": 228984,
+          "netDebt": -23220,
+          "netCash": true,
+          "leaseAdjustedNetDebt": -17726,
+          "leaseAdjustedNetDebtToEquity": -0.07741152220242463,
+          "grossDebtToEquity": 0.1697061803444782,
+          "rpo": 3200,
+          "rpoToRevenue": 0.010562101858269796
+        }
+      }
+    },
+    "MSFT": {
+      "name": "Microsoft",
+      "model": "Hyperscaler / diversified software + cloud",
+      "income": {
+        "latest": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 92279000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 29720000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 45915000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "netIncome": {
+            "concept": "NetIncomeLoss",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 36629000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          }
+        },
+        "prior": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 77673000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 24043000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 37961000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "netIncome": {
+            "concept": "NetIncomeLoss",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 27747000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          }
+        },
+        "ytd": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 92279000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 29720000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 58000000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 39367000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "da": {
+            "concept": "Depreciation",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 11100000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 45915000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          }
+        },
+        "ytdPrior": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 77673000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 24043000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 45057000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 19394000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "da": {
+            "concept": "Depreciation",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 7100000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 37961000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          }
+        },
+        "fy": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "val": 331839000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "val": 106374000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "val": 182935000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "val": 115948000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "da": {
+            "concept": "Depreciation",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "val": 34300000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "val": 155237000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          }
+        }
+      },
+      "cash": {
+        "ytd": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 92279000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 29720000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 58000000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 39367000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "da": {
+            "concept": "Depreciation",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 11100000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2026-07-01",
+            "end": "2026-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 45915000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          }
+        },
+        "ytdPrior": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 77673000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 24043000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 45057000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 19394000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "da": {
+            "concept": "Depreciation",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 7100000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-07-01",
+            "end": "2025-09-30",
+            "form": "10-Q",
+            "filed": "2026-10-28",
+            "val": 37961000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          }
+        },
+        "fy": {
+          "revenue": {
+            "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "val": 331839000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "cost": {
+            "concept": "CostOfGoodsAndServicesSold",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "val": 106374000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "ocf": {
+            "concept": "NetCashProvidedByUsedInOperatingActivities",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "val": 182935000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "capex": {
+            "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "val": 115948000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "da": {
+            "concept": "Depreciation",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "val": 34300000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          },
+          "operatingIncome": {
+            "concept": "OperatingIncomeLoss",
+            "start": "2025-07-01",
+            "end": "2026-06-30",
+            "form": "10-K",
+            "filed": "2026-07-29",
+            "val": 155237000000,
+            "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+          }
+        },
+        "daOverride": {
+          "fy": 38534,
+          "ytd": 11744,
+          "ytdPrior": 8147,
+          "note": "cash-flow 'Depreciation, amortization, and other' (Q1 FY2027 / Q1 FY2026 / FY2026)"
+        }
+      },
+      "balance": {
+        "cash": {
+          "concept": "CashAndCashEquivalentsAtCarryingValue",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "val": 20281000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+        },
+        "equity": {
+          "concept": "StockholdersEquity",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "val": 470509000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+        },
+        "assets": {
+          "concept": "Assets",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "val": 779403000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+        },
+        "ppeNet": {
+          "concept": "PropertyPlantAndEquipmentNet",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "val": 346844000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+        },
+        "operatingLease": {
+          "concept": "OperatingLeaseLiability",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "val": 27477000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+        },
+        "financeLease": {
+          "concept": "FinanceLeaseLiability",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "val": 70973000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+        },
+        "inventory": {
+          "concept": "InventoryNet",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "val": 1835000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+        },
+        "rpo": {
+          "concept": "RevenueRemainingPerformanceObligation",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "val": 683000000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+        },
+        "restrictedCurrent": null,
+        "restrictedNoncurrent": null,
+        "shortTermInvestments": {
+          "concept": "ShortTermInvestments",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "val": 44228000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+        },
+        "debt": {
+          "concept": "LongTermDebtCurrent + LongTermDebtNoncurrent",
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10",
+          "val": 35481000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+          "components": [
+            {
+              "concept": "LongTermDebtCurrent",
+              "start": null,
+              "end": "2026-09-30",
+              "form": "10-Q",
+              "filed": "2026-10-28",
+              "val": 4391000000,
+              "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+            },
+            {
+              "concept": "LongTermDebtNoncurrent",
+              "start": null,
+              "end": "2026-09-30",
+              "form": "10-Q",
+              "filed": "2026-10-28",
+              "val": 31090000000,
+              "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+            }
+          ]
+        },
+        "debtFace": {
+          "concept": "DebtInstrumentCarryingAmount",
+          "start": null,
+          "end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "val": 41269000000,
+          "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json"
+        }
+      },
+      "ratio": {},
+      "derived": {
+        "quarter": {
+          "revenueGrowthPct": 18.804475171552536,
+          "grossMarginPct": 67.79332242438691,
+          "opMarginPct": 49.75671604590427,
+          "netMarginPct": 39.693754808786395,
+          "capexIntensityPct": 42.66084374559759,
+          "fcfMarginPct": 20.192026354858637,
+          "ocf": 58000,
+          "capex": 39367,
+          "fcf": 18633
+        },
+        "ttm": {
+          "revenue": 346445,
+          "cost": 112051,
+          "ocf": 195878,
+          "capex": 135921,
+          "da": 42131,
+          "windowStart": "2025-10-01",
+          "windowEnd": "2026-09-30",
+          "periodNote": "TTM window aligned with CRWV/MSFT",
+          "grossProfit": 234394,
+          "fcf": 59957,
+          "grossMarginPct": 67.65691523907114,
+          "op": 163191,
+          "opMarginPct": 47.10444659325434,
+          "fcfMarginPct": 17.306354544011317,
+          "capexIntensityPct": 39.23306729783948,
+          "ocfCoveragePct": 144.11165309260528,
+          "daToRevenuePct": 12.160949068394695,
+          "revenuePerPpeX": 0.9988496269216132
+        },
+        "balanceMetrics": {
+          "financialDebt": 35481,
+          "financeLease": 70973,
+          "financeLeaseForCalc": 70973,
+          "financeLeaseBasis": "reported",
+          "operatingLease": 27477,
+          "cash": 20281,
+          "shortTermInvestments": 44228,
+          "liquidity": 64509,
+          "liquidityBasis": "cash + short-term investments/marketable debt securities; excludes equity securities",
+          "debtFace": 41269,
+          "debtBasis": "LongTermDebtCurrent + LongTermDebtNoncurrent",
+          "equity": 470509,
+          "netDebt": 41945,
+          "netCash": false,
+          "leaseAdjustedNetDebt": 69422,
+          "leaseAdjustedNetDebtToEquity": 0.14754659315762292,
+          "grossDebtToEquity": 0.2846513031631701,
+          "rpo": 683000,
+          "rpoToRevenue": 1.9714529001717445
+        }
+      }
+    }
+  },
+  "qualitative": {
+    "CRWV": {
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm",
+      "purePlay": true,
+      "takeOrPayPct": 98,
+      "customerConcentrationPct": [
+        30,
+        24
+      ],
+      "customerConcentrationPriorTopOnePct": 67,
+      "rpoSchedulePct": {
+        "within24m": 36,
+        "months25to48": 38,
+        "remainder": 26
+      },
+      "rpoWeightedDurationYears": 5,
+      "technologyEquipmentLifeYears": 6,
+      "dataCenterEquipmentLifeYearsMax": 12,
+      "constructionInProgressUsdM": 9339,
+      "nonCashPpeAdditions9mUsdM": 11833,
+      "operatingLeaseRouAdditions9mUsdM": 10865,
+      "financeLeaseRouAdditions9mUsdM": 432,
+      "financeLeasePrincipalPaid9mUsdM": 37,
+      "capitalizedInterest9mUsdM": 230
+    },
+    "NVDA": {
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm",
+      "dataCenterRevenueUsdM": 89023,
+      "dataCenterPriorUsdM": 41096,
+      "dataCenterSharePct": 92.51930451772482,
+      "hyperscaleRevenueUsdM": 48710,
+      "hyperscalePriorUsdM": 24168,
+      "aiCloudsIndustrialEnterpriseUsdM": 40313,
+      "aiCloudsPriorUsdM": 16928,
+      "edgeComputingUsdM": 7198,
+      "edgePriorUsdM": 5647,
+      "note": "Data Center is 92.5% of total revenue; within it, hyperscale and AI clouds/industrial/enterprise are separately disclosed. This is the closest available split between buyers of compute."
+    },
+    "MSFT": {
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+      "segmentRecast": "September 2026: new segments Agents and Infra / Devices and Consumer; prior periods recast.",
+      "agentsAndInfraRevenueUsdM": 76795,
+      "agentsAndInfraCostUsdM": 23887,
+      "agentsAndInfraOpexUsdM": 12350,
+      "agentsAndInfraOperatingIncomeUsdM": 40558,
+      "devicesRevenueUsdM": 15484,
+      "devicesOperatingIncomeUsdM": 5357,
+      "microsoftCloudRevenueUsdM": 63900,
+      "microsoftCloudPriorUsdM": 49100,
+      "commercialRpoUsdM": 677000,
+      "totalRpoUsdM": 683000,
+      "rpoWeightedDurationYears": 2.3,
+      "rpoWithin12mPct": 30,
+      "financeLeaseRouAdditionsQ1UsdM": 5192,
+      "operatingLeaseRouAdditionsQ1UsdM": 6523,
+      "note": "Agents and Infra bundles Azure (GPU and non-GPU), Microsoft 365 cloud, and agents. It is not a pure AI segment; group and segment financials must not be treated as AI-only economics."
+    }
+  },
+  "calculations": [
+    {
+      "id": "CRWV_ttm_revenue_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 5131,
+        "ytd": 8314,
+        "ytdprior": 3559
+      },
+      "value": 9886,
+      "unit": "USD million",
+      "note": "TTM = FY + YTD - prior YTD",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_cost_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 1453,
+        "ytd": 2778,
+        "ytdprior": 944
+      },
+      "value": 3287,
+      "unit": "USD million",
+      "note": "TTM cost",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_ocf_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 3058,
+        "ytd": 5638,
+        "ytdprior": 1499
+      },
+      "value": 7197,
+      "unit": "USD million",
+      "note": "TTM operating cash flow",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_capex_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 10309,
+        "ytd": 23558,
+        "ytdprior": 6249
+      },
+      "value": 27618,
+      "unit": "USD million",
+      "note": "TTM capex (cash)",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_da_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 2454,
+        "ytd": 4429,
+        "ytdprior": 1633
+      },
+      "value": 5250,
+      "unit": "USD million",
+      "note": "TTM D&A; basis: cash-flow D&A (9M 2026 / 9M 2025 / FY2025)",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_gross_profit_m",
+      "formula": "rev - cost",
+      "inputs": {
+        "rev": 9886,
+        "cost": 3287
+      },
+      "value": 6599,
+      "unit": "USD million",
+      "note": "TTM gross profit proxy",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_fcf_m",
+      "formula": "ocf - capex",
+      "inputs": {
+        "ocf": 7197,
+        "capex": 27618
+      },
+      "value": -20421,
+      "unit": "USD million",
+      "note": "TTM FCF = OCF - cash capex; not FCFF",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_gross_margin_pct",
+      "formula": "gp / rev * 100",
+      "inputs": {
+        "gp": 6599,
+        "rev": 9886
+      },
+      "value": 66.7509609548857,
+      "unit": "%",
+      "note": "TTM gross margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_operating_income_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": -46,
+        "ytd": 14,
+        "ytdprior": 44
+      },
+      "value": -76,
+      "unit": "USD million",
+      "note": "TTM operating income",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_op_margin_pct_final",
+      "formula": "op / rev * 100",
+      "inputs": {
+        "op": -76,
+        "rev": 9886
+      },
+      "value": -0.768763908557556,
+      "unit": "%",
+      "note": "TTM operating margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_fcf_margin_pct",
+      "formula": "fcf / rev * 100",
+      "inputs": {
+        "fcf": -20421,
+        "rev": 9886
+      },
+      "value": -206.56483916649807,
+      "unit": "%",
+      "note": "TTM FCF margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_capex_intensity_pct",
+      "formula": "capex / rev * 100",
+      "inputs": {
+        "capex": 27618,
+        "rev": 9886
+      },
+      "value": 279.3647582439814,
+      "unit": "%",
+      "note": "TTM cash capex / revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_ocf_coverage_pct",
+      "formula": "ocf / capex * 100",
+      "inputs": {
+        "ocf": 7197,
+        "capex": 27618
+      },
+      "value": 26.05909189658918,
+      "unit": "%",
+      "note": "TTM OCF / cash capex",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_da_to_revenue_pct",
+      "formula": "da / rev * 100",
+      "inputs": {
+        "da": 5250,
+        "rev": 9886
+      },
+      "value": 53.10540157798908,
+      "unit": "%",
+      "note": "TTM D&A / revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_ttm_revenue_per_net_ppe_x",
+      "formula": "rev / ppe",
+      "inputs": {
+        "rev": 9886,
+        "ppe": 56778
+      },
+      "value": 0.17411673535524322,
+      "unit": "x",
+      "note": "TTM revenue / period-end net PP&E",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_q_revenue_growth_pct",
+      "formula": "(r - rp) / rp * 100",
+      "inputs": {
+        "r": 3661,
+        "rp": 1365
+      },
+      "value": 168.2051282051282,
+      "unit": "%",
+      "note": "latest quarter vs prior-year quarter",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_q_gross_margin_pct",
+      "formula": "(r - c) / r * 100",
+      "inputs": {
+        "r": 3661,
+        "c": 1183
+      },
+      "value": 67.68642447418738,
+      "unit": "%",
+      "note": "latest quarter gross margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_q_op_margin_pct",
+      "formula": "op / r * 100",
+      "inputs": {
+        "op": 207,
+        "r": 3661
+      },
+      "value": 5.6541928434853865,
+      "unit": "%",
+      "note": "latest quarter operating margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_q_net_margin_pct",
+      "formula": "ni / r * 100",
+      "inputs": {
+        "ni": -709,
+        "r": 3661
+      },
+      "value": -19.36629336246927,
+      "unit": "%",
+      "note": "latest quarter net margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_liquidity_m",
+      "formula": "cash + sti",
+      "inputs": {
+        "cash": 4122,
+        "sti": 62
+      },
+      "value": 4184,
+      "unit": "USD million",
+      "note": "cash + short-term investments/marketable debt securities; excludes equity securities",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_net_financial_debt_m",
+      "formula": "debt + fin - liq",
+      "inputs": {
+        "debt": 46873,
+        "fin": 649,
+        "liq": 4184
+      },
+      "value": 43338,
+      "unit": "USD million",
+      "note": "financial debt + finance lease - liquidity; negative = net cash",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_lease_adjusted_net_debt_m",
+      "formula": "debt + fin + op - liq",
+      "inputs": {
+        "debt": 46873,
+        "fin": 649,
+        "op": 18697,
+        "liq": 4184
+      },
+      "value": 62035,
+      "unit": "USD million",
+      "note": "all leases - liquidity; negative = net cash",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_lease_adjusted_net_debt_to_equity_x",
+      "formula": "nd / eq",
+      "inputs": {
+        "nd": 62035,
+        "eq": 4025
+      },
+      "value": 15.412422360248447,
+      "unit": "x",
+      "note": "lease-adjusted net debt / equity; negative = net cash",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_gross_debt_to_equity_x",
+      "formula": "gd / eq",
+      "inputs": {
+        "gd": 66219,
+        "eq": 4025
+      },
+      "value": 16.45192546583851,
+      "unit": "x",
+      "note": "gross debt + all leases / equity; not net of cash",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_rpo_to_ttm_revenue_x",
+      "formula": "rpo / rev",
+      "inputs": {
+        "rpo": 132300,
+        "rev": 9886
+      },
+      "value": 13.382561197653247,
+      "unit": "x",
+      "note": "period-end RPO / TTM revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "CRWV_period_alignment",
+      "formula": null,
+      "inputs": null,
+      "value": null,
+      "unit": "date",
+      "note": "latest quarter 2026-07-01..2026-09-30; balance 2026-09-30",
+      "evidence": "PUBLIC_DOCUMENTED"
+    },
+    {
+      "id": "NVDA_ttm_revenue_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 215938,
+        "ytd": 177837,
+        "ytdprior": 90805
+      },
+      "value": 302970,
+      "unit": "USD million",
+      "note": "TTM = FY + YTD - prior YTD",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_cost_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 62475,
+        "ytd": 44538,
+        "ytdprior": 30284
+      },
+      "value": 76729,
+      "unit": "USD million",
+      "note": "TTM cost",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_ocf_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 102718,
+        "ytd": 74421,
+        "ytdprior": 42779
+      },
+      "value": 134360,
+      "unit": "USD million",
+      "note": "TTM operating cash flow",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_capex_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 6042,
+        "ytd": 4434,
+        "ytdprior": 3122
+      },
+      "value": 7354,
+      "unit": "USD million",
+      "note": "TTM capex (cash)",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_da_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 2843,
+        "ytd": 2124,
+        "ytdprior": 1280
+      },
+      "value": 3687,
+      "unit": "USD million",
+      "note": "TTM D&A; basis: cash-flow D&A (6M FY2027 / 6M FY2026 / FY2026)",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_gross_profit_m",
+      "formula": "rev - cost",
+      "inputs": {
+        "rev": 302970,
+        "cost": 76729
+      },
+      "value": 226241,
+      "unit": "USD million",
+      "note": "TTM gross profit proxy",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_fcf_m",
+      "formula": "ocf - capex",
+      "inputs": {
+        "ocf": 134360,
+        "capex": 7354
+      },
+      "value": 127006,
+      "unit": "USD million",
+      "note": "TTM FCF = OCF - cash capex; not FCFF",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_gross_margin_pct",
+      "formula": "gp / rev * 100",
+      "inputs": {
+        "gp": 226241,
+        "rev": 302970
+      },
+      "value": 74.67439020365053,
+      "unit": "%",
+      "note": "TTM gross margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_operating_income_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 130387,
+        "ytd": 117270,
+        "ytdprior": 50078
+      },
+      "value": 197579,
+      "unit": "USD million",
+      "note": "TTM operating income",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_op_margin_pct_final",
+      "formula": "op / rev * 100",
+      "inputs": {
+        "op": 197579,
+        "rev": 302970
+      },
+      "value": 65.2140475954715,
+      "unit": "%",
+      "note": "TTM operating margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_fcf_margin_pct",
+      "formula": "fcf / rev * 100",
+      "inputs": {
+        "fcf": 127006,
+        "rev": 302970
+      },
+      "value": 41.92032214410668,
+      "unit": "%",
+      "note": "TTM FCF margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_capex_intensity_pct",
+      "formula": "capex / rev * 100",
+      "inputs": {
+        "capex": 7354,
+        "rev": 302970
+      },
+      "value": 2.427303033303627,
+      "unit": "%",
+      "note": "TTM cash capex / revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_ocf_coverage_pct",
+      "formula": "ocf / capex * 100",
+      "inputs": {
+        "ocf": 134360,
+        "capex": 7354
+      },
+      "value": 1827.0329072613542,
+      "unit": "%",
+      "note": "TTM OCF / cash capex",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_da_to_revenue_pct",
+      "formula": "da / rev * 100",
+      "inputs": {
+        "da": 3687,
+        "rev": 302970
+      },
+      "value": 1.216952173482523,
+      "unit": "%",
+      "note": "TTM D&A / revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_ttm_revenue_per_net_ppe_x",
+      "formula": "rev / ppe",
+      "inputs": {
+        "rev": 302970,
+        "ppe": 14285
+      },
+      "value": 21.208960448022403,
+      "unit": "x",
+      "note": "TTM revenue / period-end net PP&E",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_q_revenue_growth_pct",
+      "formula": "(r - rp) / rp * 100",
+      "inputs": {
+        "r": 96221,
+        "rp": 46743
+      },
+      "value": 105.85114348672529,
+      "unit": "%",
+      "note": "latest quarter vs prior-year quarter",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_q_gross_margin_pct",
+      "formula": "(r - c) / r * 100",
+      "inputs": {
+        "r": 96221,
+        "c": 24079
+      },
+      "value": 74.97531723844068,
+      "unit": "%",
+      "note": "latest quarter gross margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_q_op_margin_pct",
+      "formula": "op / r * 100",
+      "inputs": {
+        "op": 63734,
+        "r": 96221
+      },
+      "value": 66.23710000935347,
+      "unit": "%",
+      "note": "latest quarter operating margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_q_net_margin_pct",
+      "formula": "ni / r * 100",
+      "inputs": {
+        "ni": 59688,
+        "r": 96221
+      },
+      "value": 62.03219671381507,
+      "unit": "%",
+      "note": "latest quarter net margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_liquidity_m",
+      "formula": "cash + sti",
+      "inputs": {
+        "cash": 22443,
+        "sti": 34143
+      },
+      "value": 56586,
+      "unit": "USD million",
+      "note": "cash + short-term investments/marketable debt securities; excludes equity securities",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_net_financial_debt_m",
+      "formula": "debt + fin - liq",
+      "inputs": {
+        "debt": 33366,
+        "fin": 0,
+        "liq": 56586
+      },
+      "value": -23220,
+      "unit": "USD million",
+      "note": "financial debt + finance lease - liquidity; negative = net cash",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_lease_adjusted_net_debt_m",
+      "formula": "debt + fin + op - liq",
+      "inputs": {
+        "debt": 33366,
+        "fin": 0,
+        "op": 5494,
+        "liq": 56586
+      },
+      "value": -17726,
+      "unit": "USD million",
+      "note": "all leases - liquidity; negative = net cash",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_lease_adjusted_net_debt_to_equity_x",
+      "formula": "nd / eq",
+      "inputs": {
+        "nd": -17726,
+        "eq": 228984
+      },
+      "value": -0.07741152220242463,
+      "unit": "x",
+      "note": "lease-adjusted net debt / equity; negative = net cash",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_gross_debt_to_equity_x",
+      "formula": "gd / eq",
+      "inputs": {
+        "gd": 38860,
+        "eq": 228984
+      },
+      "value": 0.1697061803444782,
+      "unit": "x",
+      "note": "gross debt + all leases / equity; not net of cash",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_rpo_to_ttm_revenue_x",
+      "formula": "rpo / rev",
+      "inputs": {
+        "rpo": 3200,
+        "rev": 302970
+      },
+      "value": 0.010562101858269796,
+      "unit": "x",
+      "note": "period-end RPO / TTM revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "NVDA_period_alignment",
+      "formula": null,
+      "inputs": null,
+      "value": null,
+      "unit": "date",
+      "note": "latest quarter 2026-04-27..2026-07-26; balance 2026-07-26",
+      "evidence": "PUBLIC_DOCUMENTED"
+    },
+    {
+      "id": "MSFT_ttm_revenue_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 331839,
+        "ytd": 92279,
+        "ytdprior": 77673
+      },
+      "value": 346445,
+      "unit": "USD million",
+      "note": "TTM = FY + YTD - prior YTD",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_cost_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 106374,
+        "ytd": 29720,
+        "ytdprior": 24043
+      },
+      "value": 112051,
+      "unit": "USD million",
+      "note": "TTM cost",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_ocf_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 182935,
+        "ytd": 58000,
+        "ytdprior": 45057
+      },
+      "value": 195878,
+      "unit": "USD million",
+      "note": "TTM operating cash flow",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_capex_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 115948,
+        "ytd": 39367,
+        "ytdprior": 19394
+      },
+      "value": 135921,
+      "unit": "USD million",
+      "note": "TTM capex (cash)",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_da_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 38534,
+        "ytd": 11744,
+        "ytdprior": 8147
+      },
+      "value": 42131,
+      "unit": "USD million",
+      "note": "TTM D&A; basis: cash-flow 'Depreciation, amortization, and other' (Q1 FY2027 / Q1 FY2026 / FY2026)",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_gross_profit_m",
+      "formula": "rev - cost",
+      "inputs": {
+        "rev": 346445,
+        "cost": 112051
+      },
+      "value": 234394,
+      "unit": "USD million",
+      "note": "TTM gross profit proxy",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_fcf_m",
+      "formula": "ocf - capex",
+      "inputs": {
+        "ocf": 195878,
+        "capex": 135921
+      },
+      "value": 59957,
+      "unit": "USD million",
+      "note": "TTM FCF = OCF - cash capex; not FCFF",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_gross_margin_pct",
+      "formula": "gp / rev * 100",
+      "inputs": {
+        "gp": 234394,
+        "rev": 346445
+      },
+      "value": 67.65691523907114,
+      "unit": "%",
+      "note": "TTM gross margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_operating_income_m",
+      "formula": "fy + ytd - ytdprior",
+      "inputs": {
+        "fy": 155237,
+        "ytd": 45915,
+        "ytdprior": 37961
+      },
+      "value": 163191,
+      "unit": "USD million",
+      "note": "TTM operating income",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_op_margin_pct_final",
+      "formula": "op / rev * 100",
+      "inputs": {
+        "op": 163191,
+        "rev": 346445
+      },
+      "value": 47.10444659325434,
+      "unit": "%",
+      "note": "TTM operating margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_fcf_margin_pct",
+      "formula": "fcf / rev * 100",
+      "inputs": {
+        "fcf": 59957,
+        "rev": 346445
+      },
+      "value": 17.306354544011317,
+      "unit": "%",
+      "note": "TTM FCF margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_capex_intensity_pct",
+      "formula": "capex / rev * 100",
+      "inputs": {
+        "capex": 135921,
+        "rev": 346445
+      },
+      "value": 39.23306729783948,
+      "unit": "%",
+      "note": "TTM cash capex / revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_ocf_coverage_pct",
+      "formula": "ocf / capex * 100",
+      "inputs": {
+        "ocf": 195878,
+        "capex": 135921
+      },
+      "value": 144.11165309260528,
+      "unit": "%",
+      "note": "TTM OCF / cash capex",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_da_to_revenue_pct",
+      "formula": "da / rev * 100",
+      "inputs": {
+        "da": 42131,
+        "rev": 346445
+      },
+      "value": 12.160949068394695,
+      "unit": "%",
+      "note": "TTM D&A / revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_ttm_revenue_per_net_ppe_x",
+      "formula": "rev / ppe",
+      "inputs": {
+        "rev": 346445,
+        "ppe": 346844
+      },
+      "value": 0.9988496269216132,
+      "unit": "x",
+      "note": "TTM revenue / period-end net PP&E",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_q_revenue_growth_pct",
+      "formula": "(r - rp) / rp * 100",
+      "inputs": {
+        "r": 92279,
+        "rp": 77673
+      },
+      "value": 18.804475171552536,
+      "unit": "%",
+      "note": "latest quarter vs prior-year quarter",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_q_gross_margin_pct",
+      "formula": "(r - c) / r * 100",
+      "inputs": {
+        "r": 92279,
+        "c": 29720
+      },
+      "value": 67.79332242438691,
+      "unit": "%",
+      "note": "latest quarter gross margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_q_op_margin_pct",
+      "formula": "op / r * 100",
+      "inputs": {
+        "op": 45915,
+        "r": 92279
+      },
+      "value": 49.75671604590427,
+      "unit": "%",
+      "note": "latest quarter operating margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_q_net_margin_pct",
+      "formula": "ni / r * 100",
+      "inputs": {
+        "ni": 36629,
+        "r": 92279
+      },
+      "value": 39.693754808786395,
+      "unit": "%",
+      "note": "latest quarter net margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_q_fcf_m",
+      "formula": "ocf - capex",
+      "inputs": {
+        "ocf": 58000,
+        "capex": 39367
+      },
+      "value": 18633,
+      "unit": "USD million",
+      "note": "latest quarter FCF",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_q_capex_intensity_pct",
+      "formula": "capex / rev * 100",
+      "inputs": {
+        "capex": 39367,
+        "rev": 92279
+      },
+      "value": 42.66084374559759,
+      "unit": "%",
+      "note": "latest quarter cash capex / revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_q_fcf_margin_pct",
+      "formula": "fcf / rev * 100",
+      "inputs": {
+        "fcf": 18633,
+        "rev": 92279
+      },
+      "value": 20.192026354858637,
+      "unit": "%",
+      "note": "latest quarter FCF margin",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_liquidity_m",
+      "formula": "cash + sti",
+      "inputs": {
+        "cash": 20281,
+        "sti": 44228
+      },
+      "value": 64509,
+      "unit": "USD million",
+      "note": "cash + short-term investments/marketable debt securities; excludes equity securities",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_net_financial_debt_m",
+      "formula": "debt + fin - liq",
+      "inputs": {
+        "debt": 35481,
+        "fin": 70973,
+        "liq": 64509
+      },
+      "value": 41945,
+      "unit": "USD million",
+      "note": "financial debt + finance lease - liquidity; negative = net cash",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_lease_adjusted_net_debt_m",
+      "formula": "debt + fin + op - liq",
+      "inputs": {
+        "debt": 35481,
+        "fin": 70973,
+        "op": 27477,
+        "liq": 64509
+      },
+      "value": 69422,
+      "unit": "USD million",
+      "note": "all leases - liquidity; negative = net cash",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_lease_adjusted_net_debt_to_equity_x",
+      "formula": "nd / eq",
+      "inputs": {
+        "nd": 69422,
+        "eq": 470509
+      },
+      "value": 0.14754659315762292,
+      "unit": "x",
+      "note": "lease-adjusted net debt / equity; negative = net cash",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_gross_debt_to_equity_x",
+      "formula": "gd / eq",
+      "inputs": {
+        "gd": 133931,
+        "eq": 470509
+      },
+      "value": 0.2846513031631701,
+      "unit": "x",
+      "note": "gross debt + all leases / equity; not net of cash",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_rpo_to_ttm_revenue_x",
+      "formula": "rpo / rev",
+      "inputs": {
+        "rpo": 683000,
+        "rev": 346445
+      },
+      "value": 1.9714529001717445,
+      "unit": "x",
+      "note": "period-end RPO / TTM revenue",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "MSFT_period_alignment",
+      "formula": null,
+      "inputs": null,
+      "value": null,
+      "unit": "date",
+      "note": "latest quarter 2026-07-01..2026-09-30; balance 2026-09-30",
+      "evidence": "PUBLIC_DOCUMENTED"
+    }
+  ],
+  "dataGaps": [
+    "GPU utilization: none of the three discloses fleet-level utilization.",
+    "Effective compute / GPU-hours: none discloses sellable or sold GPU-hours in XBRL or MD&A.",
+    "Token revenue and token cost: none discloses token-level pricing or cost.",
+    "Contract-level margin: CRWV discloses RPO and take-or-pay share, not contract gross margin.",
+    "Cost of capital / WACC: not disclosed; interest rates on individual facilities are disclosed, equity cost is not.",
+    "Asset economic life: CRWV discloses accounting lives (technology equipment 6 years), not realized secondary-market or redeployment value.",
+    "Microsoft AI-only revenue: not separable; Agents and Infra includes non-AI cloud and software.",
+    "NVIDIA AI-only margin: Data Center revenue is disclosed, but Data Center gross margin is not."
+  ],
+  "limitations": [
+    "XBRL tags differ by filer; revenue/capex concepts are matched by economic meaning, not by identical tag names.",
+    "CRWV debt uses reconciled balance-sheet lines (46,873), not DebtInstrumentCarryingAmount (47,505).",
+    "MSFT debt uses carrying value 35,481 (current 4,391 + non-current 31,090); DebtInstrumentCarryingAmount 41,269 is face value and is recorded separately as debtFace. Finance lease liabilities 70,973 are separate and added.",
+    "NVDA has no separately tagged finance lease liability at 2026-07-26; it is not asserted as zero. Net debt is a lower bound (net cash is understated if finance leases exist).",
+    "Liquidity = cash + short-term investments/marketable debt securities; NVDA includes 34,143 of marketable debt securities; NVDA's 42,783 marketable equity securities are excluded.",
+    "MSFT D&A uses the cash-flow line 'Depreciation, amortization, and other' (cash.daOverride: 38,534 / 11,744 / 8,147 => 42,131 TTM), not the Depreciation tag in income.*.da (38,300). Downstream must use daOverride.",
+    "CRWV liquidity includes 62 of marketable securities; the D01 audit uses cash only (62,097 vs 62,035 here).",
+    "TTM is a rolling 12-month window, not a forecast; NVIDIA's window ends two months earlier.",
+    "No unit-level AI variables (GPU utilization, GPU-hour price, token economics) are available; all cross-company statements are accounting-structure statements."
+  ]
+}

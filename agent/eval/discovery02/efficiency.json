@@ -1,0 +1,161 @@
+{
+  "generatedAt": "2026-12-09T04:37:06.992Z",
+  "evidence": "REAL_MODEL_LOCAL + OBSERVED_USAGE + ESTIMATE_CONTEXT",
+  "unitOfOutput": "qualified research answer; partial = 0.5, failed = 0",
+  "qualification": {
+    "S2-nvda-datacenter-mix": {
+      "score": 1,
+      "label": "qualified",
+      "reason": "54.72% correct, calculate-backed, correct evidence boundary"
+    },
+    "S1-rpo-multiple": {
+      "score": 0.5,
+      "label": "partial",
+      "reason": "correctly says not coverage years; numeric answer blocked because the model chose 132.3/3.661 instead of 47.628/14.644"
+    },
+    "S3-crwv-net-debt": {
+      "score": 0.5,
+      "label": "partial",
+      "reason": "correctly says restricted cash is unusable; numeric answer blocked because the model subtracted restricted cash"
+    },
+    "S4-msft-segment-margin": {
+      "score": 0,
+      "label": "failed",
+      "reason": "no calculate call; 69.3% is arithmetically wrong (68.9%); second value redacted"
+    },
+    "S5-cross-company-capex": {
+      "score": 0,
+      "label": "failed",
+      "reason": "only Microsoft looked up; no three-company comparison, no period alignment"
+    }
+  },
+  "rows": [
+    {
+      "id": "S1-rpo-multiple",
+      "ok": true,
+      "ms": 45373,
+      "promptTokens": 34673,
+      "completionTokens": 621,
+      "totalTokens": 35294,
+      "toolCalls": 3,
+      "calculateCalls": 1,
+      "estimatedModelCalls": 5,
+      "estimatedStaticTokens": 35505,
+      "estimatedToolPayloadTokens": 0,
+      "score": 0.5,
+      "label": "partial",
+      "reason": "correctly says not coverage years; numeric answer blocked because the model chose 132.3/3.661 instead of 47.628/14.644"
+    },
+    {
+      "id": "S2-nvda-datacenter-mix",
+      "ok": true,
+      "ms": 9801,
+      "promptTokens": 14446,
+      "completionTokens": 247,
+      "totalTokens": 14693,
+      "toolCalls": 1,
+      "calculateCalls": 1,
+      "estimatedModelCalls": 2,
+      "estimatedStaticTokens": 14202,
+      "estimatedToolPayloadTokens": 244,
+      "score": 1,
+      "label": "qualified",
+      "reason": "54.72% correct, calculate-backed, correct evidence boundary"
+    },
+    {
+      "id": "S3-crwv-net-debt",
+      "ok": true,
+      "ms": 13089,
+      "promptTokens": 14853,
+      "completionTokens": 392,
+      "totalTokens": 15245,
+      "toolCalls": 1,
+      "calculateCalls": 1,
+      "estimatedModelCalls": 2,
+      "estimatedStaticTokens": 14202,
+      "estimatedToolPayloadTokens": 651,
+      "score": 0.5,
+      "label": "partial",
+      "reason": "correctly says restricted cash is unusable; numeric answer blocked because the model subtracted restricted cash"
+    },
+    {
+      "id": "S4-msft-segment-margin",
+      "ok": true,
+      "ms": 12065,
+      "promptTokens": 7509,
+      "completionTokens": 322,
+      "totalTokens": 7831,
+      "toolCalls": 0,
+      "calculateCalls": 0,
+      "estimatedModelCalls": 1,
+      "estimatedStaticTokens": 7101,
+      "estimatedToolPayloadTokens": 408,
+      "score": 0,
+      "label": "failed",
+      "reason": "no calculate call; 69.3% is arithmetically wrong (68.9%); second value redacted"
+    },
+    {
+      "id": "S5-cross-company-capex",
+      "ok": true,
+      "ms": 52729,
+      "promptTokens": 21326,
+      "completionTokens": 474,
+      "totalTokens": 21800,
+      "toolCalls": 3,
+      "calculateCalls": 0,
+      "estimatedModelCalls": 3,
+      "estimatedStaticTokens": 21303,
+      "estimatedToolPayloadTokens": 23,
+      "score": 0,
+      "label": "failed",
+      "reason": "only Microsoft looked up; no three-company comparison, no period alignment"
+    }
+  ],
+  "processed": {
+    "totalTokens": 94863,
+    "totalPrompt": 92807,
+    "totalCompletion": 2056,
+    "totalMs": 133057,
+    "tasks": 5,
+    "qualified": 1,
+    "partial": 2,
+    "failed": 2,
+    "equivalentOutput": 2,
+    "tokensPerQualified": 94863,
+    "tokensPerEquivalent": 47431.5,
+    "failedTokenSharePct": 31.23557129755542,
+    "partialTokenSharePct": 53.27577664632154,
+    "qualifiedTokenSharePct": 15.488652056123039,
+    "staticShareOfPromptPct": 99.46771256478499,
+    "completionPerQualified": 2056
+  },
+  "historical": {
+    "source": "../discovery01/agent-efficiency.json",
+    "note": "Discovery 01 的 A/B/C/M 条件；与 Discovery 02 的单条件对话实验不可直接相除。",
+    "c1TokensPerCorrectVsA": 16.7,
+    "c1TokensPerCorrectVsM": 7.6,
+    "promptSharePct": 91.7
+  },
+  "observed": {
+    "tokens": 94863,
+    "completionTokens": 2056,
+    "wallMs": 133057,
+    "toolCalls": 8,
+    "calculateCalls": 3,
+    "qualifiedOutputs": 1,
+    "partialOutputs": 2
+  },
+  "unobserved": [
+    "Paid-user willingness to pay: no payment, contract, or invoice evidence.",
+    "Vendor cost: local Ollama has zero marginal vendor price; electricity/hardware/labor are not measured.",
+    "Human review time and downstream decision value.",
+    "Tool payload token split: estimated from a 7,101-token static baseline, not instrumented per call.",
+    "Research quality beyond the five-task rubric; no independent human scorer."
+  ],
+  "limitations": [
+    "Five tasks is a small sample; token ratios are descriptive, not a universal efficiency law.",
+    "The static baseline was measured once; prompt caching or schema changes would change the estimate.",
+    "Partial credit (0.5) is a judgment, not a measurement; the report must show the rubric.",
+    "Wall time includes model latency and tool execution; it is not billing time."
+  ]
+}

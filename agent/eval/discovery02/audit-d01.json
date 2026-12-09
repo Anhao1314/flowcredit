@@ -1,0 +1,541 @@
+{
+  "generatedAt": "2026-12-09T04:42:13.628Z",
+  "evidence": "PUBLIC_DOCUMENTED + OFFLINE_DETERMINISTIC",
+  "sources": {
+    "q3_2026": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm",
+    "k_2025": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm",
+    "facts": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001769628.json"
+  },
+  "transcribed": {
+    "debtLines": {
+      "recourseCurrent": 9183,
+      "nonRecourseCurrent": 1389,
+      "recourseNonCurrent": 32417,
+      "nonRecourseNonCurrent": 3884,
+      "financeLease": 649,
+      "operatingLease": 18697,
+      "cashUnrestricted": 4122,
+      "restrictedCurrent": 1405,
+      "restrictedNonCurrent": 877,
+      "equity": 4025
+    },
+    "investment": {
+      "cashCapex": 23558,
+      "nonCashPpeAdditions": 11833,
+      "operatingLeaseRouAdditions": 10865,
+      "financeLeaseRouAdditions": 432,
+      "financeLeasePrincipalPaid": 37,
+      "capitalizedInterest": 230,
+      "ocf": 5638
+    },
+    "prior": {
+      "cashCapex": 6249,
+      "nonCashPpeAdditions": 4837,
+      "operatingLeaseRouAdditions": 2323,
+      "financeLeaseRouAdditions": 0,
+      "ocf": 1499
+    },
+    "rpo": {
+      "total": 132300,
+      "near24mPct": 36,
+      "months25to48Pct": 38,
+      "maxMonths": 86,
+      "q3Revenue": 3661
+    },
+    "maturities": {
+      "remainder2026": 2433,
+      "year2027": 10974
+    }
+  },
+  "calculations": [
+    {
+      "id": "debt_balance_sheet_total_m",
+      "formula": "rc + nrc + rnc + nnc",
+      "inputs": {
+        "rc": 9183,
+        "nrc": 1389,
+        "rnc": 32417,
+        "nnc": 3884
+      },
+      "value": 46873,
+      "unit": "USD million",
+      "note": "10-Q balance sheet debt lines; reconciles to debt note (46,873)"
+    },
+    {
+      "id": "debt_plus_finance_lease_m",
+      "formula": "debt + fin",
+      "inputs": {
+        "debt": 46873,
+        "fin": 649
+      },
+      "value": 47522,
+      "unit": "USD million",
+      "note": "financial debt + finance lease; operating lease excluded"
+    },
+    {
+      "id": "debt_plus_all_leases_m",
+      "formula": "debt + fin + op",
+      "inputs": {
+        "debt": 46873,
+        "fin": 649,
+        "op": 18697
+      },
+      "value": 66219,
+      "unit": "USD million",
+      "note": "financial debt + finance lease + operating lease"
+    },
+    {
+      "id": "xbrl_debt_over_balance_sheet_m",
+      "formula": "tagged - bs",
+      "inputs": {
+        "tagged": 47505,
+        "bs": 46873
+      },
+      "value": 632,
+      "unit": "USD million",
+      "note": "DebtInstrumentCarryingAmount (47,505) minus balance-sheet debt (46,873)"
+    },
+    {
+      "id": "d01_double_counted_debt_m",
+      "formula": "tagged + fin - (bs + fin)",
+      "inputs": {
+        "tagged": 47505,
+        "fin": 649,
+        "bs": 46873
+      },
+      "value": 632,
+      "unit": "USD million",
+      "note": "D01 added finance lease to the tagged debt; the tagged figure already overlaps it by ~632"
+    },
+    {
+      "id": "net_debt_corrected_m",
+      "formula": "dbf + op - cash",
+      "inputs": {
+        "dbf": 47522,
+        "op": 18697,
+        "cash": 4122
+      },
+      "value": 62097,
+      "unit": "USD million",
+      "note": "lease-adjusted net debt using unrestricted cash only"
+    },
+    {
+      "id": "net_debt_d01_m",
+      "formula": "d01",
+      "inputs": {
+        "d01": 60447
+      },
+      "value": 60447,
+      "unit": "USD million",
+      "note": "Discovery 01 net debt"
+    },
+    {
+      "id": "net_debt_understatement_m",
+      "formula": "corrected - d01",
+      "inputs": {
+        "corrected": 62097,
+        "d01": 60447
+      },
+      "value": 1650,
+      "unit": "USD million",
+      "note": "positive means D01 understated net debt"
+    },
+    {
+      "id": "debt_to_equity_corrected_x",
+      "formula": "dall / eq",
+      "inputs": {
+        "dall": 66219,
+        "eq": 4025
+      },
+      "value": 16.45192546583851,
+      "unit": "x",
+      "note": "all leases / equity"
+    },
+    {
+      "id": "financial_debt_to_equity_x",
+      "formula": "dbf / eq",
+      "inputs": {
+        "dbf": 47522,
+        "eq": 4025
+      },
+      "value": 11.806708074534162,
+      "unit": "x",
+      "note": "financial debt + finance lease / equity"
+    },
+    {
+      "id": "annualized_q3_revenue_m",
+      "formula": "q3 * 4",
+      "inputs": {
+        "q3": 3661
+      },
+      "value": 14644,
+      "unit": "USD million",
+      "note": "Q3 2026 revenue x 4; not a forecast"
+    },
+    {
+      "id": "rpo_total_to_annualized_revenue_x",
+      "formula": "rpo / annual",
+      "inputs": {
+        "rpo": 132300,
+        "annual": 14644
+      },
+      "value": 9.034416826003824,
+      "unit": "x",
+      "note": "total RPO / current annual run-rate revenue"
+    },
+    {
+      "id": "rpo_near_24m_m",
+      "formula": "rpo * pct / 100",
+      "inputs": {
+        "rpo": 132300,
+        "pct": 36
+      },
+      "value": 47628,
+      "unit": "USD million",
+      "note": "36% of RPO expected within 24 months"
+    },
+    {
+      "id": "rpo_near_24m_to_annualized_revenue_x",
+      "formula": "near / annual",
+      "inputs": {
+        "near": 47628,
+        "annual": 14644
+      },
+      "value": 3.2523900573613767,
+      "unit": "x",
+      "note": "this is a multiple of one year's revenue, NOT a number of years"
+    },
+    {
+      "id": "rpo_near_24m_coverage_of_two_year_revenue_x",
+      "formula": "near / (annual * 2)",
+      "inputs": {
+        "near": 47628,
+        "annual": 14644
+      },
+      "value": 1.6261950286806883,
+      "unit": "x",
+      "note": "near-24m RPO divided by two years of current run-rate revenue"
+    },
+    {
+      "id": "implied_average_revenue_next_24m_m",
+      "formula": "near / 2",
+      "inputs": {
+        "near": 47628
+      },
+      "value": 23814,
+      "unit": "USD million/year",
+      "note": "average revenue implied by recognizing near-24m RPO evenly over 24 months"
+    },
+    {
+      "id": "implied_average_revenue_growth_vs_run_rate_pct",
+      "formula": "(avg / annual - 1) * 100",
+      "inputs": {
+        "avg": 23814,
+        "annual": 14644
+      },
+      "value": 62.619502868068835,
+      "unit": "%",
+      "note": "growth implied by RPO schedule if recognized evenly"
+    },
+    {
+      "id": "rpo_near_24m_at_current_run_rate_months",
+      "formula": "near / annual * 12",
+      "inputs": {
+        "near": 47628,
+        "annual": 14644
+      },
+      "value": 39.02868068833652,
+      "unit": "months",
+      "note": "hypothetical duration if revenue stayed at current run-rate; contradicts the 24-month schedule"
+    },
+    {
+      "id": "next_12m_principal_estimate_m",
+      "formula": "rem + year * 9 / 12",
+      "inputs": {
+        "rem": 2433,
+        "year": 10974
+      },
+      "value": 10663.5,
+      "unit": "USD million",
+      "note": "same uniform-distribution assumption as Discovery 01"
+    },
+    {
+      "id": "next_12m_principal_low_m",
+      "formula": "rem",
+      "inputs": {
+        "rem": 2433
+      },
+      "value": 2433,
+      "unit": "USD million",
+      "note": "2027 payments all after month 12"
+    },
+    {
+      "id": "next_12m_principal_high_m",
+      "formula": "rem + year",
+      "inputs": {
+        "rem": 2433,
+        "year": 10974
+      },
+      "value": 13407,
+      "unit": "USD million",
+      "note": "2027 payments all within month 12"
+    },
+    {
+      "id": "due_12m_to_unrestricted_cash_x",
+      "formula": "due / cash",
+      "inputs": {
+        "due": 10663.5,
+        "cash": 4122
+      },
+      "value": 2.586972343522562,
+      "unit": "x",
+      "note": "uses unrestricted cash only"
+    },
+    {
+      "id": "due_12m_to_total_cash_x",
+      "formula": "due / total",
+      "inputs": {
+        "due": 10663.5,
+        "total": 6404
+      },
+      "value": 1.6651311680199876,
+      "unit": "x",
+      "note": "D01 denominator included restricted cash"
+    },
+    {
+      "id": "total_capacity_investment_9m_m",
+      "formula": "capex + noncash + oprou + finrou",
+      "inputs": {
+        "capex": 23558,
+        "noncash": 11833,
+        "oprou": 10865,
+        "finrou": 432
+      },
+      "value": 46688,
+      "unit": "USD million",
+      "note": "cash capex + non-cash PP&E additions + lease ROU additions"
+    },
+    {
+      "id": "ocf_coverage_cash_capex_pct",
+      "formula": "ocf / capex * 100",
+      "inputs": {
+        "ocf": 5638,
+        "capex": 23558
+      },
+      "value": 23.932422107139825,
+      "unit": "%",
+      "note": "Discovery 01 basis"
+    },
+    {
+      "id": "ocf_coverage_total_investment_pct",
+      "formula": "ocf / total * 100",
+      "inputs": {
+        "ocf": 5638,
+        "total": 46688
+      },
+      "value": 12.075908156271419,
+      "unit": "%",
+      "note": "total capacity investment basis"
+    },
+    {
+      "id": "funding_gap_total_investment_9m_m",
+      "formula": "ocf - total",
+      "inputs": {
+        "ocf": 5638,
+        "total": 46688
+      },
+      "value": -41050,
+      "unit": "USD million",
+      "note": "negative = external financing need before working capital"
+    },
+    {
+      "id": "prior_total_capacity_investment_9m_m",
+      "formula": "capex + noncash + oprou + finrou",
+      "inputs": {
+        "capex": 6249,
+        "noncash": 4837,
+        "oprou": 2323,
+        "finrou": 0
+      },
+      "value": 13409,
+      "unit": "USD million",
+      "note": "9M 2025 on the same basis"
+    },
+    {
+      "id": "prior_ocf_coverage_total_investment_pct",
+      "formula": "ocf / total * 100",
+      "inputs": {
+        "ocf": 1499,
+        "total": 13409
+      },
+      "value": 11.17905884107689,
+      "unit": "%",
+      "note": "9M 2025"
+    },
+    {
+      "id": "prior_funding_gap_total_investment_9m_m",
+      "formula": "ocf - total",
+      "inputs": {
+        "ocf": 1499,
+        "total": 13409
+      },
+      "value": -11910,
+      "unit": "USD million",
+      "note": "9M 2025"
+    },
+    {
+      "id": "fcf_after_finance_lease_principal_m",
+      "formula": "ocf - capex - finpay",
+      "inputs": {
+        "ocf": 5638,
+        "capex": 23558,
+        "finpay": 37
+      },
+      "value": -17957,
+      "unit": "USD million",
+      "note": "cash FCF after finance-lease principal; still excludes non-cash investment"
+    },
+    {
+      "id": "annualized_da_to_gross_ppe_pct",
+      "formula": "da * 4 / 3 / ppe * 100",
+      "inputs": {
+        "da": 4429,
+        "ppe": 64554
+      },
+      "value": 9.147896851215002,
+      "unit": "%",
+      "note": "9M D&A annualized / gross PP&E; blended accounting rate"
+    },
+    {
+      "id": "q3_ebit_to_interest_x",
+      "formula": "ebit / interest",
+      "inputs": {
+        "ebit": 207,
+        "interest": 769
+      },
+      "value": 0.26918075422626786,
+      "unit": "x",
+      "note": "Q3 2026 operating income / interest expense on debt"
+    },
+    {
+      "id": "net_interest_expense_minus_cash_interest_m",
+      "formula": "net - paid",
+      "inputs": {
+        "net": 2022,
+        "paid": 1339
+      },
+      "value": 683,
+      "unit": "USD million",
+      "note": "9M 2026; gap includes capitalized and non-cash interest"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RPO-1",
+      "severity": "high",
+      "kind": "interpretation",
+      "claim": "D01: “RPO 覆盖约 3.25 年收入”；表内把“近 24 个月 RPO / 年化 Q3 收入 = 3.25x”写成覆盖年限。",
+      "correction": "3.25x 是“近 24 个月 RPO 相当于当前一年收入的倍数”，不是 3.25 年覆盖。该 47.63B 按披露的 36% 在 24 个月内确认，折算平均 23.81B/年，是当前年化收入 14.64B 的 1.63x。/ 若收入不增长，47.63B 才相当于 39 个月；这与“24 个月内确认”的披露相矛盾，说明 RPO 时间表隐含收入增长，而不是“覆盖 3.25 年”。",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm（RPO 表：36% / 38% / 其余；Q3 收入 3,661）",
+      "implication": "把“合同额倍数”改称“近 24 个月确认额 / 当前年化收入”；不得再写“覆盖 3.25 年”。总 RPO 9.03x 也只能称合同久期，不是现金覆盖。"
+    },
+    {
+      "id": "RPO-2",
+      "severity": "medium",
+      "kind": "definition",
+      "claim": "D01: “RPO 覆盖约 3.25 年收入”被用于支持“需求可见度强”。",
+      "correction": "需求可见度结论仍可成立，但证据应改为：98% take-or-pay、近 24 个月确认 47.63B、客户集中度 30%+24%、合同加权久期约 5 年（FY2025 10-K）。RPO 本身不是现金，也不证明合同毛利。",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm（加权合同久期约五年）；https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm（98% take-or-pay；前两大客户 30%/24%）",
+      "implication": "保留“需求可见”，删除“覆盖 3.25 年”；把合同质量与客户信用列为未验证。"
+    },
+    {
+      "id": "CASH-1",
+      "severity": "high",
+      "kind": "calculation",
+      "claim": "D01: net debt 60.447B，用“现金（含受限）6.404B”扣减；12 个月到期本金/现金 = 1.67x。",
+      "correction": "受限现金 2.282B（1.405 流动 + 0.877 非流动）不能用于一般偿债；按不受限现金 4.122B，调整后净债务 62.097B（含经营租赁），12 个月到期本金/不受限现金 = 2.59x。",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm（受限现金附注；现金 4,122；受限 1,405 + 877）",
+      "implication": "D01 的 1.67x 应改为 2.59x（若仅用现金）；这是流动性表述，不是违约预测。"
+    },
+    {
+      "id": "DEBT-1",
+      "severity": "medium",
+      "kind": "calculation",
+      "claim": "D01: total debt + leases 66.851B；把 XBRL DebtInstrumentCarryingAmount 47.505B 与融资租赁 0.649B 相加。",
+      "correction": "资产负债表债务合计 46.873B；加融资租赁 0.649B = 47.522B；再加经营租赁 18.697B = 66.219B。D01 高估 0.632B，原因是 47.505B 标签值与资产负债表债务已存在重叠。",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm（资产负债表债务行；债务附注合计 41,600 + 5,273 = 46,873）",
+      "implication": "debt/equity 由 16.61x 改为 16.45x（含全部租赁）；财务债务/权益 11.81x。差异不大，但口径必须可复算。"
+    },
+    {
+      "id": "DEBT-2",
+      "severity": "high",
+      "kind": "assumption",
+      "claim": "D01: 未来 12 个月到期本金 10.6635B，按 2027 年到期额 9/12 均匀分布估算。",
+      "correction": "这是假设，不是披露事实。若 2027 年还款全部落在第 13 个月之后，12 个月到期仅 2.433B；若全部落在 12 个月内，为 13.407B。区间 2.433–13.407B，点估计 10.6635B 不得当作确定值。",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm（债务到期表：2026 剩余 2,433；2027 10,974）",
+      "implication": "所有“到期/现金”倍数必须同时给区间或标注 ASSUMPTION；不能用于精确的再融资判断。"
+    },
+    {
+      "id": "INV-1",
+      "severity": "high",
+      "kind": "calculation",
+      "claim": "D01: FCF = OCF − Capex = −17.92B；OCF/Capex = 23.9%。",
+      "correction": "Capex 23.558B 只是现金口径，未含 11.833B 非现金 PPE 增加、10.865B 经营租赁 ROU、0.432B 融资租赁 ROU。总产能投资 46.688B；OCF 覆盖率 12.1%，资金缺口 -41.05B。2025 同期总覆盖率 11.2%，缺口 -11.91B。",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm（现金流量表补充：非现金 PPE 增加 11,833；租赁 ROU 10,865 / 432；资本化利息 230）",
+      "implication": "“OCF 覆盖 Capex 23.9%”应改为“覆盖现金 Capex 23.9%、覆盖总产能投资 12.1%”；两种口径都保留。"
+    },
+    {
+      "id": "INV-2",
+      "severity": "medium",
+      "kind": "interpretation",
+      "claim": "D01: “OCF/Capex 覆盖率稳定，但资金缺口扩大”被写成结构性特征。",
+      "correction": "现金口径覆盖率 23.9% vs 24.0%，几乎不变；总产能投资口径 12.1% vs 11.2%，也稳定。真正的变化是规模：现金缺口 −4.75B → −17.92B；总口径缺口 −11.91B → −41.05B。应表述为“覆盖率稳定、绝对缺口随资产扩张而放大”，而不是“覆盖率恶化”。",
+      "evidence": "同上；9M 2025 与 9M 2026 同口径",
+      "implication": "纠正因果措辞：不是效率突然恶化，而是同一融资结构被更大资产基数放大。"
+    },
+    {
+      "id": "FCF-1",
+      "severity": "medium",
+      "kind": "definition",
+      "claim": "D01: FCF = OCF − Capex，已标注“不是 FCFF”，但未量化租赁本金与资本化利息。",
+      "correction": "加回融资租赁本金 37M 后现金 FCF = -17.957B；资本化利息 230M 已进入 PPE、不在现金 Capex 中。FCF 仍不是 FCFF，也未扣营运资本波动。",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm（融资租赁本金 37；资本化利息 230）",
+      "implication": "保留 FCF 定义，但报告必须并列“现金 FCF / 总产能投资缺口 / 租赁调整后 FCF”三个口径。"
+    },
+    {
+      "id": "ASSET-1",
+      "severity": "medium",
+      "kind": "definition",
+      "claim": "D01: D&A/收入 53.3%，用来说明会计利润被压缩。",
+      "correction": "该比率成立，但不能直接推出“资产寿命短”。10-K 披露技术设备 6 年、数据中心设备最长 12 年、软件 3–6 年； blended D&A/ gross PP&E 年化约 9.1%，与混合寿命一致。GPU 经济寿命是否短于 6 年，未披露。",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm（估计可用寿命）；https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm（PP&E 64,554；9M D&A 4,429）",
+      "implication": "把“D&A 高”与“资产寿命短”分开；资产寿命是政策参数，不是观测事实。"
+    },
+    {
+      "id": "VALUE-1",
+      "severity": "high",
+      "kind": "epistemic",
+      "claim": "D01: “可测的经济价值为零”（本地模型无账单、无付费证据）。",
+      "correction": "未观测到付费证据 ≠ 经济价值为零。正确表述是：商业回报为 UNKNOWN；没有付费用户、价格、合同或账单数据，不能把“未测量”写成“零”。",
+      "evidence": "Discovery 01 §7 / 第 263 行",
+      "implication": "所有“零价值/无价值”措辞改为“未验证/未观测”；这是证据边界，不是修辞。"
+    },
+    {
+      "id": "PERIOD-1",
+      "severity": "low",
+      "kind": "definition",
+      "claim": "D01: 2025 比较列统一取 2026 filing，并记录与原始 10-Q 的 24K–83K 舍入差。",
+      "correction": "做法可复算；但 2026 filing 的比较列是重述后的四舍五入值，不等同于原始申报。保留差值记录，禁止把两者混用。",
+      "evidence": "Discovery 01 §5.2",
+      "implication": "跨期比较只用同一 filing 内的列；原始申报只用于核对，不拼接。"
+    }
+  ],
+  "summary": {
+    "findings": 11,
+    "high": 5,
+    "medium": 5,
+    "low": 1,
+    "calculations": 34,
+    "d01RecordedCalculations": 46
+  }
+}

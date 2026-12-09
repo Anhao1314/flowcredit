@@ -123,6 +123,30 @@ test("verifier accepts a reproducible equation and rejects a wrong one", () => {
   assert.ok(wrong.errors.some(finding => finding.code === "CALCULATION_MISMATCH"));
 });
 
+test("verifier grounds calculate results, including percent conversion", () => {
+  const review = verifyClaims({
+    answer: "超大规模客户占比为 54.7%；含全部租赁的净债务为 620.97 亿美元。",
+    prompt: "数据中心收入 890.23 亿美元，超大规模客户 487.10 亿美元；现金 41.22 亿美元、债务 468.73 亿美元、融资租赁 6.49 亿美元、经营租赁 186.97 亿美元。",
+    toolCalls: [
+      { name: "calculate", ok: true, result: { ok: true, expression: "487.10 / 890.23", value: 0.5471619693786999 } },
+      { name: "calculate", ok: true, result: { ok: true, expression: "468.73 + 6.49 + 186.97 - 41.22", value: 620.97 } }
+    ]
+  });
+  assert.equal(review.errors.some(finding => finding.code === "UNSUPPORTED_NUMBER"), false);
+  assert.ok(review.evidenceProfile.types.includes(EVIDENCE_TYPES.COMPUTED));
+});
+
+test("verifier still redacts a computed number absent from calculate results", () => {
+  const review = verifyClaims({
+    answer: "含全部租赁的净债务为 620.97 亿美元。",
+    prompt: "现金 41.22 亿美元、债务 468.73 亿美元、融资租赁 6.49 亿美元、经营租赁 186.97 亿美元。",
+    toolCalls: [
+      { name: "calculate", ok: true, result: { ok: true, expression: "(468.73 + 6.49 + 186.97) - (41.22 + 22.82)", value: 598.15 } }
+    ]
+  });
+  assert.ok(review.errors.some(finding => finding.code === "UNSUPPORTED_NUMBER" && finding.token === "620.97"));
+});
+
 test("verifier warns rather than redacts a derived operand in a self-contained calculation", () => {
   const review = verifyClaims({
     answer: "80 × 1.30 = 104。",

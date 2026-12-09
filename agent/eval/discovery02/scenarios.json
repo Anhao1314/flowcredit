@@ -1,0 +1,982 @@
+{
+  "generatedAt": "2026-12-09T04:44:33.497Z",
+  "evidence": "PUBLIC_DOCUMENTED + DERIVED + SCENARIO",
+  "inputs": {
+    "crwv": {
+      "revenueRunRate": 14644,
+      "operatingIncomeRunRate": 828,
+      "daRunRate": 5905.333333333333,
+      "cashOpexRunRate": 7910.666666666667,
+      "interestRunRate": 3076,
+      "netPpe": 56778,
+      "cip": 9339,
+      "productiveNetPpe": 47439,
+      "cashAfterInterestBeforeCapex": 3657.333333333333,
+      "financialDebt": 47522
+    },
+    "assumptions": [
+      "Revenue, operating income and interest are Q3 2026 x 4; D&A is 9M 2026 x 4/3. These are run-rates, not forecasts.",
+      "Maintenance capex = productive net PP&E (net PP&E minus CIP) / replacement life. The version using total net PP&E including CIP is shown as an upper bound. Replacement cost is assumed equal to book value.",
+      "Incremental revenue carries 60% contribution margin. This is an assumption; CoreWeave has not disclosed contract-level margin.",
+      "No price decline, no utilization change, no growth capex, no working-capital change, no taxes.",
+      "Interest +100bp applies to financial debt + finance lease only; operating lease payments are inside cash opex."
+    ]
+  },
+  "crwvSteadyState": {
+    "productivePpe": 47439,
+    "cip": 9339,
+    "baseScenarios": [
+      {
+        "life": 6,
+        "maintenance": 7906.5,
+        "fcf": -4249.166666666667,
+        "margin": -29.016434489665848
+      },
+      {
+        "life": 8,
+        "maintenance": 5929.875,
+        "fcf": -2272.541666666667,
+        "margin": -15.518585541291088
+      },
+      {
+        "life": 10,
+        "maintenance": 4743.9,
+        "fcf": -1086.5666666666666,
+        "margin": -7.419876172266229
+      },
+      {
+        "life": 12,
+        "maintenance": 3953.25,
+        "fcf": -295.91666666666697,
+        "margin": -2.020736592916327
+      }
+    ],
+    "baseScenariosIncludingCip": [
+      {
+        "life": 6,
+        "maintenance": 9463,
+        "fcf": -5805.666666666667,
+        "margin": -39.64536101247382
+      },
+      {
+        "life": 8,
+        "maintenance": 7097.25,
+        "fcf": -3439.916666666667,
+        "margin": -23.49028043339707
+      },
+      {
+        "life": 10,
+        "maintenance": 5677.8,
+        "fcf": -2020.4666666666672,
+        "margin": -13.79723208595102
+      },
+      {
+        "life": 12,
+        "maintenance": 4731.5,
+        "fcf": -1074.166666666667,
+        "margin": -7.335199854320315
+      }
+    ],
+    "breakEvenLife": 12.970925993437843,
+    "breakEvenLifeIncludingCip": 15.52442581115567,
+    "revenueUpliftSameAssetBase": [
+      {
+        "upliftPct": 0,
+        "incremental": 0,
+        "incrementalContrib": 0,
+        "available": 3657.333333333333,
+        "breakEven": 12.970925993437843,
+        "rows": [
+          {
+            "life": 6,
+            "maintenance": 7906.5,
+            "fcf": -4249.166666666667,
+            "margin": -29.016434489665848
+          },
+          {
+            "life": 8,
+            "maintenance": 5929.875,
+            "fcf": -2272.541666666667,
+            "margin": -15.518585541291088
+          },
+          {
+            "life": 10,
+            "maintenance": 4743.9,
+            "fcf": -1086.5666666666666,
+            "margin": -7.419876172266229
+          },
+          {
+            "life": 12,
+            "maintenance": 3953.25,
+            "fcf": -295.91666666666697,
+            "margin": -2.020736592916327
+          }
+        ]
+      },
+      {
+        "upliftPct": 25,
+        "incremental": 3661,
+        "incrementalContrib": 2196.6,
+        "available": 5853.9333333333325,
+        "breakEven": 8.103782072452711,
+        "rows": [
+          {
+            "life": 6,
+            "maintenance": 7906.5,
+            "fcf": -2052.5666666666675,
+            "margin": -11.213147591732682
+          },
+          {
+            "life": 8,
+            "maintenance": 5929.875,
+            "fcf": -75.94166666666752,
+            "margin": -0.41486843303287363
+          },
+          {
+            "life": 10,
+            "maintenance": 4743.9,
+            "fcf": 1110.0333333333328,
+            "margin": 6.0640990621870134
+          },
+          {
+            "life": 12,
+            "maintenance": 3953.25,
+            "fcf": 1900.6833333333325,
+            "margin": 10.383410725666934
+          }
+        ]
+      },
+      {
+        "upliftPct": 50,
+        "incremental": 7322,
+        "incrementalContrib": 4393.2,
+        "available": 8050.533333333333,
+        "breakEven": 5.892653074744531,
+        "rows": [
+          {
+            "life": 6,
+            "maintenance": 7906.5,
+            "fcf": 144.03333333333285,
+            "margin": 0.6557103402227663
+          },
+          {
+            "life": 8,
+            "maintenance": 5929.875,
+            "fcf": 2120.658333333333,
+            "margin": 9.65427630580594
+          },
+          {
+            "life": 10,
+            "maintenance": 4743.9,
+            "fcf": 3306.633333333333,
+            "margin": 15.053415885155847
+          },
+          {
+            "life": 12,
+            "maintenance": 3953.25,
+            "fcf": 4097.283333333333,
+            "margin": 18.652842271389115
+          }
+        ]
+      }
+    ],
+    "rateShock": {
+      "rateShock": 475.22,
+      "contributionAfterShock": 3182.113333333333,
+      "breakEvenAfterShock": 14.908017103937219
+    }
+  },
+  "valueCapturePer100": {
+    "crwv": {
+      "grossProfit": 67.68642447418738,
+      "da": 51.898388418464904,
+      "operatingIncome": 5.6541928434853865,
+      "interest": 21.005189838841847,
+      "netIncome": -19.36629336246927
+    },
+    "nvda": {
+      "grossProfit": 74.97531723844068,
+      "operatingIncome": 66.23710000935347,
+      "netIncome": 62.03219671381507
+    },
+    "msftAgentsAndInfra": {
+      "grossProfit": 68.89511035874732,
+      "opex": 16.08177615730191,
+      "operatingIncome": 52.81333420144541
+    }
+  },
+  "valueCaptureScope": {
+    "CRWV": {
+      "scope": "company",
+      "period": "2026-07-01..2026-09-30"
+    },
+    "NVDA": {
+      "scope": "company (includes Edge; not Data Center only)",
+      "period": "2026-04-27..2026-07-26"
+    },
+    "MSFT": {
+      "scope": "segment Agents and Infra (83.2% of company revenue)",
+      "period": "2026-07-01..2026-09-30"
+    },
+    "note": "Not a like-for-like comparison: two company-level rows and one segment row, two periods. Use only to explain accounting layers, not to rank."
+  },
+  "rpoStress": {
+    "near24m": 47628,
+    "scenarios": [
+      {
+        "pct": 0.1,
+        "lost": 4762.8,
+        "share": 32.523900573613766
+      },
+      {
+        "pct": 0.25,
+        "lost": 11907,
+        "share": 81.30975143403441
+      }
+    ]
+  },
+  "calculations": [
+    {
+      "id": "crwv_run_rate_revenue_m",
+      "formula": "q3 * 4",
+      "inputs": {
+        "q3": 3661
+      },
+      "value": 14644,
+      "unit": "USD million/year",
+      "note": "Q3 2026 x 4",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_run_rate_operating_income_m",
+      "formula": "q3 * 4",
+      "inputs": {
+        "q3": 207
+      },
+      "value": 828,
+      "unit": "USD million/year",
+      "note": "Q3 2026 x 4",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_run_rate_da_m",
+      "formula": "da9m * 4 / 3",
+      "inputs": {
+        "da9m": 4429
+      },
+      "value": 5905.333333333333,
+      "unit": "USD million/year",
+      "note": "9M 2026 D&A x 4/3",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_run_rate_cash_opex_m",
+      "formula": "rev - op - da",
+      "inputs": {
+        "rev": 14644,
+        "op": 828,
+        "da": 5905.333333333333
+      },
+      "value": 7910.666666666667,
+      "unit": "USD million/year",
+      "note": "revenue - operating income - D&A; includes operating lease cost",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_run_rate_interest_m",
+      "formula": "q3 * 4",
+      "inputs": {
+        "q3": 769
+      },
+      "value": 3076,
+      "unit": "USD million/year",
+      "note": "Q3 2026 interest expense on debt x 4; 9M x 4/3 would be 2,696 (14% lower) because debt rose in Q3",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_net_ppe_m",
+      "formula": "ppe",
+      "inputs": {
+        "ppe": 56778
+      },
+      "value": 56778,
+      "unit": "USD million",
+      "note": "2026-09-30 net PP&E",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_construction_in_progress_m",
+      "formula": "cip",
+      "inputs": {
+        "cip": 9339
+      },
+      "value": 9339,
+      "unit": "USD million",
+      "note": "construction in progress, not yet producing revenue",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_productive_net_ppe_m",
+      "formula": "ppe - cip",
+      "inputs": {
+        "ppe": 56778,
+        "cip": 9339
+      },
+      "value": 47439,
+      "unit": "USD million",
+      "note": "net PP&E excluding CIP; used for maintenance capex",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_cash_after_interest_before_capex_m",
+      "formula": "rev - opex - interest",
+      "inputs": {
+        "rev": 14644,
+        "opex": 7910.666666666667,
+        "interest": 3076
+      },
+      "value": 3657.333333333333,
+      "unit": "USD million/year",
+      "note": "cash after cash opex and interest, before maintenance/replacement capex",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_maintenance_capex_life_6_m",
+      "formula": "ppe / life",
+      "inputs": {
+        "ppe": 47439,
+        "life": 6
+      },
+      "value": 7906.5,
+      "unit": "USD million/year",
+      "note": "productive PP&E / 6 years (ASSUMPTION)",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_steady_state_fcf_life_6_m",
+      "formula": "contrib - maint",
+      "inputs": {
+        "contrib": 3657.333333333333,
+        "maint": 7906.5
+      },
+      "value": -4249.166666666667,
+      "unit": "USD million/year",
+      "note": "steady-state FCF at 6-year replacement life",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_steady_state_fcf_margin_life_6_pct",
+      "formula": "fcf / rev * 100",
+      "inputs": {
+        "fcf": -4249.166666666667,
+        "rev": 14644
+      },
+      "value": -29.016434489665848,
+      "unit": "%",
+      "note": "FCF margin at 6-year life",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_maintenance_capex_life_8_m",
+      "formula": "ppe / life",
+      "inputs": {
+        "ppe": 47439,
+        "life": 8
+      },
+      "value": 5929.875,
+      "unit": "USD million/year",
+      "note": "productive PP&E / 8 years (ASSUMPTION)",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_steady_state_fcf_life_8_m",
+      "formula": "contrib - maint",
+      "inputs": {
+        "contrib": 3657.333333333333,
+        "maint": 5929.875
+      },
+      "value": -2272.541666666667,
+      "unit": "USD million/year",
+      "note": "steady-state FCF at 8-year replacement life",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_steady_state_fcf_margin_life_8_pct",
+      "formula": "fcf / rev * 100",
+      "inputs": {
+        "fcf": -2272.541666666667,
+        "rev": 14644
+      },
+      "value": -15.518585541291088,
+      "unit": "%",
+      "note": "FCF margin at 8-year life",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_maintenance_capex_life_10_m",
+      "formula": "ppe / life",
+      "inputs": {
+        "ppe": 47439,
+        "life": 10
+      },
+      "value": 4743.9,
+      "unit": "USD million/year",
+      "note": "productive PP&E / 10 years (ASSUMPTION)",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_steady_state_fcf_life_10_m",
+      "formula": "contrib - maint",
+      "inputs": {
+        "contrib": 3657.333333333333,
+        "maint": 4743.9
+      },
+      "value": -1086.5666666666666,
+      "unit": "USD million/year",
+      "note": "steady-state FCF at 10-year replacement life",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_steady_state_fcf_margin_life_10_pct",
+      "formula": "fcf / rev * 100",
+      "inputs": {
+        "fcf": -1086.5666666666666,
+        "rev": 14644
+      },
+      "value": -7.419876172266229,
+      "unit": "%",
+      "note": "FCF margin at 10-year life",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_maintenance_capex_life_12_m",
+      "formula": "ppe / life",
+      "inputs": {
+        "ppe": 47439,
+        "life": 12
+      },
+      "value": 3953.25,
+      "unit": "USD million/year",
+      "note": "productive PP&E / 12 years (ASSUMPTION)",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_steady_state_fcf_life_12_m",
+      "formula": "contrib - maint",
+      "inputs": {
+        "contrib": 3657.333333333333,
+        "maint": 3953.25
+      },
+      "value": -295.91666666666697,
+      "unit": "USD million/year",
+      "note": "steady-state FCF at 12-year replacement life",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_steady_state_fcf_margin_life_12_pct",
+      "formula": "fcf / rev * 100",
+      "inputs": {
+        "fcf": -295.91666666666697,
+        "rev": 14644
+      },
+      "value": -2.020736592916327,
+      "unit": "%",
+      "note": "FCF margin at 12-year life",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_break_even_replacement_life_years",
+      "formula": "ppe / contrib",
+      "inputs": {
+        "ppe": 47439,
+        "contrib": 3657.333333333333
+      },
+      "value": 12.970925993437843,
+      "unit": "years",
+      "note": "replacement life at which steady-state FCF = 0, current run-rate, productive PP&E",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_break_even_replacement_life_including_cip_years",
+      "formula": "ppe / contrib",
+      "inputs": {
+        "ppe": 56778,
+        "contrib": 3657.333333333333
+      },
+      "value": 15.52442581115567,
+      "unit": "years",
+      "note": "upper-bound version using total net PP&E including CIP",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_maintenance_capex_including_cip_life_6_m",
+      "formula": "ppe / life",
+      "inputs": {
+        "ppe": 56778,
+        "life": 6
+      },
+      "value": 9463,
+      "unit": "USD million/year",
+      "note": "total net PP&E including CIP / 6 years (upper bound)",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_steady_state_fcf_including_cip_life_6_m",
+      "formula": "contrib - maint",
+      "inputs": {
+        "contrib": 3657.333333333333,
+        "maint": 9463
+      },
+      "value": -5805.666666666667,
+      "unit": "USD million/year",
+      "note": "steady-state FCF including CIP at 6-year life",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_maintenance_capex_including_cip_life_8_m",
+      "formula": "ppe / life",
+      "inputs": {
+        "ppe": 56778,
+        "life": 8
+      },
+      "value": 7097.25,
+      "unit": "USD million/year",
+      "note": "total net PP&E including CIP / 8 years (upper bound)",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_steady_state_fcf_including_cip_life_8_m",
+      "formula": "contrib - maint",
+      "inputs": {
+        "contrib": 3657.333333333333,
+        "maint": 7097.25
+      },
+      "value": -3439.916666666667,
+      "unit": "USD million/year",
+      "note": "steady-state FCF including CIP at 8-year life",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_maintenance_capex_including_cip_life_10_m",
+      "formula": "ppe / life",
+      "inputs": {
+        "ppe": 56778,
+        "life": 10
+      },
+      "value": 5677.8,
+      "unit": "USD million/year",
+      "note": "total net PP&E including CIP / 10 years (upper bound)",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_steady_state_fcf_including_cip_life_10_m",
+      "formula": "contrib - maint",
+      "inputs": {
+        "contrib": 3657.333333333333,
+        "maint": 5677.8
+      },
+      "value": -2020.4666666666672,
+      "unit": "USD million/year",
+      "note": "steady-state FCF including CIP at 10-year life",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_maintenance_capex_including_cip_life_12_m",
+      "formula": "ppe / life",
+      "inputs": {
+        "ppe": 56778,
+        "life": 12
+      },
+      "value": 4731.5,
+      "unit": "USD million/year",
+      "note": "total net PP&E including CIP / 12 years (upper bound)",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_steady_state_fcf_including_cip_life_12_m",
+      "formula": "contrib - maint",
+      "inputs": {
+        "contrib": 3657.333333333333,
+        "maint": 4731.5
+      },
+      "value": -1074.166666666667,
+      "unit": "USD million/year",
+      "note": "steady-state FCF including CIP at 12-year life",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_incremental_revenue_0_m",
+      "formula": "rev * pct / 100",
+      "inputs": {
+        "rev": 14644,
+        "pct": 0
+      },
+      "value": 0,
+      "unit": "USD million/year",
+      "note": "revenue +0%",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_incremental_contribution_0_m",
+      "formula": "inc * 0.60",
+      "inputs": {
+        "inc": 0
+      },
+      "value": 0,
+      "unit": "USD million/year",
+      "note": "60% incremental contribution (ASSUMPTION)",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_available_for_capex_0_m",
+      "formula": "contrib + inc_contrib",
+      "inputs": {
+        "contrib": 3657.333333333333,
+        "inc_contrib": 0
+      },
+      "value": 3657.333333333333,
+      "unit": "USD million/year",
+      "note": "cash available for replacement capex",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_break_even_life_uplift_0_years",
+      "formula": "ppe / avail",
+      "inputs": {
+        "ppe": 47439,
+        "avail": 3657.333333333333
+      },
+      "value": 12.970925993437843,
+      "unit": "years",
+      "note": "break-even replacement life at +0% revenue, same asset base",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_incremental_revenue_25_m",
+      "formula": "rev * pct / 100",
+      "inputs": {
+        "rev": 14644,
+        "pct": 25
+      },
+      "value": 3661,
+      "unit": "USD million/year",
+      "note": "revenue +25%",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_incremental_contribution_25_m",
+      "formula": "inc * 0.60",
+      "inputs": {
+        "inc": 3661
+      },
+      "value": 2196.6,
+      "unit": "USD million/year",
+      "note": "60% incremental contribution (ASSUMPTION)",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_available_for_capex_25_m",
+      "formula": "contrib + inc_contrib",
+      "inputs": {
+        "contrib": 3657.333333333333,
+        "inc_contrib": 2196.6
+      },
+      "value": 5853.9333333333325,
+      "unit": "USD million/year",
+      "note": "cash available for replacement capex",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_break_even_life_uplift_25_years",
+      "formula": "ppe / avail",
+      "inputs": {
+        "ppe": 47439,
+        "avail": 5853.9333333333325
+      },
+      "value": 8.103782072452711,
+      "unit": "years",
+      "note": "break-even replacement life at +25% revenue, same asset base",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_incremental_revenue_50_m",
+      "formula": "rev * pct / 100",
+      "inputs": {
+        "rev": 14644,
+        "pct": 50
+      },
+      "value": 7322,
+      "unit": "USD million/year",
+      "note": "revenue +50%",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_incremental_contribution_50_m",
+      "formula": "inc * 0.60",
+      "inputs": {
+        "inc": 7322
+      },
+      "value": 4393.2,
+      "unit": "USD million/year",
+      "note": "60% incremental contribution (ASSUMPTION)",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_available_for_capex_50_m",
+      "formula": "contrib + inc_contrib",
+      "inputs": {
+        "contrib": 3657.333333333333,
+        "inc_contrib": 4393.2
+      },
+      "value": 8050.533333333333,
+      "unit": "USD million/year",
+      "note": "cash available for replacement capex",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_break_even_life_uplift_50_years",
+      "formula": "ppe / avail",
+      "inputs": {
+        "ppe": 47439,
+        "avail": 8050.533333333333
+      },
+      "value": 5.892653074744531,
+      "unit": "years",
+      "note": "break-even replacement life at +50% revenue, same asset base",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_interest_rate_shock_100bp_m",
+      "formula": "debt * 0.01",
+      "inputs": {
+        "debt": 47522
+      },
+      "value": 475.22,
+      "unit": "USD million/year",
+      "note": "+100bp on financial debt + finance lease; ASSUMPTION that all reprices (finance leases may be fixed)",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_contribution_after_100bp_m",
+      "formula": "contrib - shock",
+      "inputs": {
+        "contrib": 3657.333333333333,
+        "shock": 475.22
+      },
+      "value": 3182.113333333333,
+      "unit": "USD million/year",
+      "note": "same revenue/capex, higher interest",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_break_even_life_after_100bp_years",
+      "formula": "ppe / contrib",
+      "inputs": {
+        "ppe": 47439,
+        "contrib": 3182.113333333333
+      },
+      "value": 14.908017103937219,
+      "unit": "years",
+      "note": "break-even replacement life after +100bp, productive PP&E",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_grossProfit_per_100",
+      "formula": "value / rev * 100",
+      "inputs": {
+        "value": 2478,
+        "rev": 3661
+      },
+      "value": 67.68642447418738,
+      "unit": "USD per $100 revenue",
+      "note": "grossProfit per $100 revenue",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_da_per_100",
+      "formula": "value / rev * 100",
+      "inputs": {
+        "value": 1900,
+        "rev": 3661
+      },
+      "value": 51.898388418464904,
+      "unit": "USD per $100 revenue",
+      "note": "da per $100 revenue",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_operatingIncome_per_100",
+      "formula": "value / rev * 100",
+      "inputs": {
+        "value": 207,
+        "rev": 3661
+      },
+      "value": 5.6541928434853865,
+      "unit": "USD per $100 revenue",
+      "note": "operatingIncome per $100 revenue",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_interest_per_100",
+      "formula": "value / rev * 100",
+      "inputs": {
+        "value": 769,
+        "rev": 3661
+      },
+      "value": 21.005189838841847,
+      "unit": "USD per $100 revenue",
+      "note": "interest per $100 revenue",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_netIncome_per_100",
+      "formula": "value / rev * 100",
+      "inputs": {
+        "value": -709,
+        "rev": 3661
+      },
+      "value": -19.36629336246927,
+      "unit": "USD per $100 revenue",
+      "note": "netIncome per $100 revenue",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "nvda_grossProfit_per_100",
+      "formula": "value / rev * 100",
+      "inputs": {
+        "value": 72142,
+        "rev": 96221
+      },
+      "value": 74.97531723844068,
+      "unit": "USD per $100 revenue",
+      "note": "grossProfit per $100 revenue",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "nvda_operatingIncome_per_100",
+      "formula": "value / rev * 100",
+      "inputs": {
+        "value": 63734,
+        "rev": 96221
+      },
+      "value": 66.23710000935347,
+      "unit": "USD per $100 revenue",
+      "note": "operatingIncome per $100 revenue",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "nvda_netIncome_per_100",
+      "formula": "value / rev * 100",
+      "inputs": {
+        "value": 59688,
+        "rev": 96221
+      },
+      "value": 62.03219671381507,
+      "unit": "USD per $100 revenue",
+      "note": "netIncome per $100 revenue",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "msft_agents_infra_grossProfit_per_100",
+      "formula": "value / rev * 100",
+      "inputs": {
+        "value": 52908,
+        "rev": 76795
+      },
+      "value": 68.89511035874732,
+      "unit": "USD per $100 revenue",
+      "note": "grossProfit per $100 revenue",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "msft_agents_infra_opex_per_100",
+      "formula": "value / rev * 100",
+      "inputs": {
+        "value": 12350,
+        "rev": 76795
+      },
+      "value": 16.08177615730191,
+      "unit": "USD per $100 revenue",
+      "note": "opex per $100 revenue",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "msft_agents_infra_operatingIncome_per_100",
+      "formula": "value / rev * 100",
+      "inputs": {
+        "value": 40558,
+        "rev": 76795
+      },
+      "value": 52.81333420144541,
+      "unit": "USD per $100 revenue",
+      "note": "operatingIncome per $100 revenue",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_rpo_near_24m_m",
+      "formula": "rpo * 0.36",
+      "inputs": {
+        "rpo": 132300
+      },
+      "value": 47628,
+      "unit": "USD million",
+      "note": "36% of RPO within 24 months",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_rpo_stress_lost_10_m",
+      "formula": "near * pct",
+      "inputs": {
+        "near": 47628,
+        "pct": 0.1
+      },
+      "value": 4762.8,
+      "unit": "USD million",
+      "note": "10% of near-24m RPO not recognized; cumulative 24-month loss",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_rpo_stress_lost_10_to_revenue_pct",
+      "formula": "lost / rev * 100",
+      "inputs": {
+        "lost": 4762.8,
+        "rev": 14644
+      },
+      "value": 32.523900573613766,
+      "unit": "%",
+      "note": "lost revenue as % of current annual run-rate",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_rpo_stress_lost_25_m",
+      "formula": "near * pct",
+      "inputs": {
+        "near": 47628,
+        "pct": 0.25
+      },
+      "value": 11907,
+      "unit": "USD million",
+      "note": "25% of near-24m RPO not recognized; cumulative 24-month loss",
+      "evidence": "SCENARIO"
+    },
+    {
+      "id": "crwv_rpo_stress_lost_25_to_revenue_pct",
+      "formula": "lost / rev * 100",
+      "inputs": {
+        "lost": 11907,
+        "rev": 14644
+      },
+      "value": 81.30975143403441,
+      "unit": "%",
+      "note": "lost revenue as % of current annual run-rate",
+      "evidence": "SCENARIO"
+    }
+  ],
+  "limitations": [
+    "The scenario is a sensitivity tool, not a valuation. A 6-year life is CoreWeave's disclosed accounting life for technology equipment; actual GPU economic life may differ.",
+    "The base case excludes 9,339M construction in progress from the maintenance base; including CIP raises the break-even life to the upper-bound value reported.",
+    "Revenue uplift scenarios hold the asset base constant; they represent higher utilization/price/mix, not volume growth from new capex. A volume-growth case would require additional assets and capex.",
+    "Cash opex includes operating lease cost (1,592M 9M 2026), so leased capacity is not in the PP&E denominator; the break-even life applies to owned assets only.",
+    "Microsoft Agents and Infra is not an AI-only segment; the Microsoft row is a segment (83.2% of company revenue), while the NVIDIA and CoreWeave rows are company-level. NVIDIA's row includes Edge; it is not Data Center only."
+  ]
+}

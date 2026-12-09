@@ -1,0 +1,159 @@
+{
+  "generatedAt": "2026-12-09T05:03:06.913Z",
+  "evidence": "OFFLINE_TEXT_CHECK",
+  "checked": 30,
+  "passed": 30,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "companies-record-count",
+      "ok": true,
+      "detail": "calculations=81"
+    },
+    {
+      "id": "scenarios-count",
+      "ok": true,
+      "detail": "calculations=62"
+    },
+    {
+      "id": "closeout-findings",
+      "ok": true,
+      "detail": "findings=6"
+    },
+    {
+      "id": "crwv-net-debt",
+      "ok": true,
+      "detail": "value=62035"
+    },
+    {
+      "id": "crwv-net-debt-in-report",
+      "ok": true,
+      "detail": "report 62.035B"
+    },
+    {
+      "id": "msft-net-debt",
+      "ok": true,
+      "detail": "value=41945"
+    },
+    {
+      "id": "msft-net-debt-in-report",
+      "ok": true,
+      "detail": "report 41.945B"
+    },
+    {
+      "id": "nvda-net-cash",
+      "ok": true,
+      "detail": "value=-23220"
+    },
+    {
+      "id": "nvda-net-cash-in-report",
+      "ok": true,
+      "detail": "report −23.220B"
+    },
+    {
+      "id": "msft-da",
+      "ok": true,
+      "detail": "value=42131"
+    },
+    {
+      "id": "msft-da-in-report",
+      "ok": true,
+      "detail": "report 12.16%"
+    },
+    {
+      "id": "break-even",
+      "ok": true,
+      "detail": "value=12.970925993437843"
+    },
+    {
+      "id": "break-even-in-report",
+      "ok": true,
+      "detail": "report 12.97 年"
+    },
+    {
+      "id": "base-fcf-6y",
+      "ok": true,
+      "detail": "value=-4249.166666666667"
+    },
+    {
+      "id": "base-fcf-in-report",
+      "ok": true,
+      "detail": "report −4,249M"
+    },
+    {
+      "id": "cash-gap",
+      "ok": true,
+      "detail": "value=17957"
+    },
+    {
+      "id": "cash-gap-in-report",
+      "ok": true,
+      "detail": "report 17.957B"
+    },
+    {
+      "id": "noncash-gap",
+      "ok": true,
+      "detail": "value=23093"
+    },
+    {
+      "id": "noncash-gap-in-report",
+      "ok": true,
+      "detail": "report 23.093B"
+    },
+    {
+      "id": "total-investment-range",
+      "ok": true,
+      "detail": "range=46256,46688"
+    },
+    {
+      "id": "h1a-h1b",
+      "ok": true,
+      "detail": "hypotheses H1a/H1b"
+    },
+    {
+      "id": "da-after-margin",
+      "ok": true,
+      "detail": "D&A-after margin"
+    },
+    {
+      "id": "nvda-upper-bound",
+      "ok": true,
+      "detail": "NVDA upper bound"
+    },
+    {
+      "id": "assets-count",
+      "ok": true,
+      "detail": "assets counts"
+    },
+    {
+      "id": "assets-msft-debt",
+      "ok": true,
+      "detail": "assets MSFT carrying debt"
+    },
+    {
+      "id": "stale-gross-margin-close",
+      "ok": true,
+      "detail": "absent: 毛利率接近（66.8%"
+    },
+    {
+      "id": "stale-old-msft-net-debt",
+      "ok": true,
+      "detail": "absent: 119.438B"
+    },
+    {
+      "id": "stale-old-nvda-net-debt",
+      "ok": true,
+      "detail": "absent: 16.417B"
+    },
+    {
+      "id": "stale-old-break-even",
+      "ok": true,
+      "detail": "absent: 15.5 年；收入 +50%"
+    },
+    {
+      "id": "stale-old-capex-gap-only",
+      "ok": true,
+      "detail": "absent: 资金缺口 **−41.05B**；2025 同期 11.2% / −11.91B"
+    }
+  ]
+}

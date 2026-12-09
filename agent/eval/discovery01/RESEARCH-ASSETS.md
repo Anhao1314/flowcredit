@@ -71,3 +71,10 @@
 3. 如需新期间，追加 SEC accession，不改旧 facts；
 4. 如需新公司，复制脚本并保留同样的 facts/calculations 结构；
 5. 不把本次解释当作已验证结论，只当作待检验假设。
+
+## 9. 后续（Discovery 02）
+
+- 口径纠偏：`../discovery02/audit-d01.json`（11 条 findings；RPO 年限、受限现金、债务/租赁重复、非现金资本投入）。
+- 三家扩展：`../discovery02/companies.json`、`../discovery02/scenarios.json`。
+- 假设与反例：`../discovery02/research/hypotheses.md`。
+- 本索引的 CoreWeave facts 与 46 条计算保持不变；Discovery 02 只追加更正视图，不改写旧记录。
