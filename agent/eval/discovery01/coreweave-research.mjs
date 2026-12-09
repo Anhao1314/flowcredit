@@ -144,6 +144,7 @@ calc("rpo_near_24m_bn", "backlog * 36 / 100 / 1000000000", { backlog: balance.ba
 calc("rpo_24m_to_annualized_q3_revenue_x", "(backlog * 36 / 100) / (q3r * 4)", { backlog: balance.backlog.val, q3r: q3_26.revenue.val }, "x", "Near-term RPO / annualized Q3 revenue; not cash");
 calc("q3_da_to_revenue_pct", "(da26 / r26) * 100", { da26: cashFlowDa.nineMonths2026Usd / 3, r26: q3_26.revenue.val }, "%", "Cash-flow D&A / 3 used as a Q3 proxy; disclosed only for 9M");
 calc("ytd_da_to_revenue_pct", "(da26 / r26) * 100", { da26: cashFlowDa.nineMonths2026Usd, r26: ytd_26.revenue.val }, "%", "9M 2026 cash-flow D&A / revenue");
+calc("ytd_da_to_revenue_prior_pct", "(da25 / r25) * 100", { da25: cashFlowDa.nineMonths2025Usd, r25: ytd_25.revenue.val }, "%", "9M 2025");
 calc("ytd_ebitda_proxy_m", "(oi26 + da26) / 1000000", { oi26: 14_000_000, da26: cashFlowDa.nineMonths2026Usd }, "USD million", "Operating income + D&A; a proxy, not a covenant EBITDA");
 calc("ytd_interest_to_ocf_pct", "(netInt26 / ocf26) * 100", { netInt26: netInterestExpense.nineMonths2026Usd, ocf26: ytd_26.ocf.val }, "%", "Net interest expense / operating cash flow");
 calc("ytd_capex_to_ocf_x", "capex26 / ocf26", { capex26: ytd_26.capex.val, ocf26: ytd_26.ocf.val }, "x", "Capex / OCF; >1 means capex exceeds operating cash generation");

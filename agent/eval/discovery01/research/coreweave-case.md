@@ -100,7 +100,7 @@
 | 未来 12 个月到期本金（估计）/ 现金（含受限） | **1.67x** | 2026 剩余 2,433 + 2027 的 9/12 = 10,663.5；估计值，非 filed fact；未含循环授信 |
 | 未来 12 个月到期本金（估计）/ 9M OCF | **1.89x** | 同上 |
 
-**复算方式**：`node agent/eval/discovery01/coreweave-research.mjs`；所有输入、公式、单位、来源均在 JSON 中。`node agent/eval/discovery01/calc-regression.mjs` 会把 45 条记录的 formula+inputs 重新代入引擎，本轮 45/45 通过。引擎只做四则运算，不解释。
+**复算方式**：`node agent/eval/discovery01/coreweave-research.mjs`；所有输入、公式、单位、来源均在 JSON 中。`node agent/eval/discovery01/calc-regression.mjs` 会把 46 条记录的 formula+inputs 重新代入引擎，本轮 46/46 通过。引擎只做四则运算，不解释。
 
 ---
 

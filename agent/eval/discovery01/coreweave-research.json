@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T20:15:59.641Z",
+  "generatedAt": "2026-12-09T04:16:54.000Z",
   "evidence": "PUBLIC_DOCUMENTED",
   "entity": {
     "name": "CoreWeave, Inc.",
@@ -734,6 +734,17 @@
       "value": 53.271590089006494,
       "unit": "%",
       "note": "9M 2026 cash-flow D&A / revenue"
+    },
+    {
+      "id": "ytd_da_to_revenue_prior_pct",
+      "formula": "(da25 / r25) * 100",
+      "inputs": {
+        "da25": 1633000000,
+        "r25": 3559000000
+      },
+      "value": 45.88367518966002,
+      "unit": "%",
+      "note": "9M 2025"
     },
     {
       "id": "ytd_ebitda_proxy_m",

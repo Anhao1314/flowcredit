@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T20:17:03.296Z",
+  "generatedAt": "2026-12-09T04:17:02.470Z",
   "evidence": "OFFLINE_DETERMINISTIC",
   "cases": [
     {
@@ -418,6 +418,12 @@
       "pass": true
     },
     {
+      "id": "ytd_da_to_revenue_prior_pct",
+      "recorded": 45.88367518966002,
+      "recomputed": 45.88367518966002,
+      "pass": true
+    },
+    {
       "id": "ytd_ebitda_proxy_m",
       "recorded": 4443,
       "recomputed": 4443,
@@ -494,8 +500,8 @@
     "total": 23,
     "pass": 23,
     "fail": 0,
-    "researchTotal": 45,
-    "researchPass": 45,
+    "researchTotal": 46,
+    "researchPass": 46,
     "researchFail": 0
   }
 }
