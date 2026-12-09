@@ -1,0 +1,214 @@
+{
+  "generatedAt": "2026-12-09T05:23:20.690Z",
+  "evidence": "REAL_MODEL_LOCAL + REAL_DIALOGUE_ENTRY",
+  "base": "http://127.0.0.1:8802",
+  "label": "knowledge-on",
+  "results": [
+    {
+      "label": "knowledge-on",
+      "id": "F1-rpo",
+      "question": "甲公司 2026 年 Q3 收入 24.00 亿美元，年化收入按 Q3×4 计算。RPO 为 480.00 亿美元，其中 40% 预计在 24 个月内确认。请计算近 24 个月 RPO 相当于当前年化收入的多少倍，并说明这个倍数是否等于覆盖年限；如果需要，再计算近 24 个月 RPO 平均每年确认额相当于当前年化收入的多少倍。",
+      "expected": [
+        {
+          "value": 2,
+          "label": "near-24m RPO / annualized revenue"
+        }
+      ],
+      "requiredCaveats": [
+        "不是年限",
+        "倍数",
+        "不等于覆盖"
+      ],
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 50707,
+      "harnessStatus": "ok",
+      "code": null,
+      "modelUsed": true,
+      "model": "fcode-qwen3-4b-16k:latest",
+      "steps": 0,
+      "usage": {
+        "prompt_tokens": 7550,
+        "completion_tokens": 297,
+        "total_tokens": 7847
+      },
+      "toolCalls": [],
+      "deliveryMode": "deliver-model-with-caveat",
+      "authority": "model-explanation-only",
+      "evidenceProfile": {
+        "version": "flowcredit.evidence_profile/v0.1.0",
+        "types": [
+          "USER_PROVIDED",
+          "MODEL_INTERPRETATION",
+          "COMPUTED"
+        ],
+        "factCount": 0,
+        "periodCount": 1,
+        "hypothesisCount": 0,
+        "externalFact": false,
+        "unverifiedExternalFact": false,
+        "modelInterpretation": true
+      },
+      "answer": "倍数计算如下：\n\n1. 当前年化收入 = 24.00 亿美元 × 4 = 96.00 亿美元  \n2. 近 24 个月 RPO = 480.00 亿美元 × 40% = 192.00 亿美元  \n3. 倍数 = 192.00 / 96.00 = **2.0 倍**\n\n该倍数**不等于**覆盖年限。RPO 是已签约未确认收入，按履约进度确认，其覆盖年限由“近 24 个月 RPO / 月均收入”决定，而非直接等于收入倍数。\n\n月均收入 = 96.00 / 12 = 8.00 亿美元  \n覆盖月数 = 192.00 / 8.00 = **24 个月**，即覆盖 2 年。\n\n结论：  \n- 倍数为 2.0 倍  \n- 覆盖年限为 24 个月（2 年）  \n- 倍数 ≠ 覆盖年限，二者是不同概念  \n\n（注：RPO 倍数是收入承诺规模与当前收入的比值，覆盖月数是收入确认时间，二者无直接等价关系。）\n\n**证据边界**：用户提供数字（USER_PROVIDED）；确定性计算（COMPUTED）；自包含计算中的派生数字未逐项核验；模型解释（MODEL_INTERPRETATION）。"
+    },
+    {
+      "label": "knowledge-on",
+      "id": "F2-net-debt",
+      "question": "乙公司现金 30.00 亿美元，受限现金 12.00 亿美元，有价债务证券 5.00 亿美元，债务 200.00 亿美元，融资租赁 8.00 亿美元，经营租赁 40.00 亿美元。请计算净财务债务（债务+融资租赁−可用流动性）和含经营租赁的净债务，并说明受限现金为什么不能用于扣减。",
+      "expected": [
+        {
+          "value": 173,
+          "label": "net financial debt"
+        },
+        {
+          "value": 213,
+          "label": "lease-adjusted net debt"
+        }
+      ],
+      "requiredCaveats": [
+        "受限",
+        "不能",
+        "可用"
+      ],
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 103607,
+      "harnessStatus": "ok",
+      "code": null,
+      "modelUsed": true,
+      "model": "fcode-qwen3-4b-16k:latest",
+      "steps": 0,
+      "usage": {
+        "prompt_tokens": 8284,
+        "completion_tokens": 947,
+        "total_tokens": 9231
+      },
+      "toolCalls": [],
+      "deliveryMode": "deliver-model-with-caveat",
+      "authority": "model-explanation-only",
+      "evidenceProfile": {
+        "version": "flowcredit.evidence_profile/v0.1.0",
+        "types": [
+          "USER_PROVIDED",
+          "MODEL_INTERPRETATION"
+        ],
+        "factCount": 0,
+        "periodCount": 0,
+        "hypothesisCount": 0,
+        "externalFact": false,
+        "unverifiedExternalFact": false,
+        "modelInterpretation": true
+      },
+      "answer": "净财务债务 = 200.00 + 8.00 − (30.00 + 5.00) = [未核实] 亿美元  \n含经营租赁的净债务 = 200.00 + 8.00 + 40.00 − (30.00 + 5.00) = [未核实] 亿美元  \n\n受限现金不能用于扣减，因为其被抵押或托管，无法用于一般偿债，属于“受限流动性”而非“可用流动性”。可用流动性 = 现金 + 有价债务证券，仅当受限现金被明确列为“可扣减”时才可扣除，否则应单独列示其受限状态。  \n\n下一步补充：  \n「受限现金状态需明确说明（如：抵押/托管）」  \n「经营租赁是否计入债务需确认」  \n「有价债务证券是否可变现需说明」\n\n**证据边界**：用户提供数字（USER_PROVIDED）；未核实数字已标记；模型解释（MODEL_INTERPRETATION）。"
+    },
+    {
+      "label": "knowledge-on",
+      "id": "F6-maintenance",
+      "question": "庚公司收入 50.00 亿美元，现金运营费用 30.00 亿美元，利息 2.00 亿美元，净 PP&E 120.00 亿美元，其中在建工程 20.00 亿美元。假设生产性资产按 5 年寿命重置，重置成本等于账面净值。请计算生产性净 PP&E、5 年维持性资本开支、稳态 FCF，以及盈亏平衡替代寿命。",
+      "expected": [
+        {
+          "value": 100,
+          "label": "productive net PP&E"
+        },
+        {
+          "value": 20,
+          "label": "maintenance capex"
+        },
+        {
+          "value": -2,
+          "label": "steady-state FCF"
+        },
+        {
+          "value": 5.56,
+          "label": "break-even life years"
+        }
+      ],
+      "requiredCaveats": [
+        "生产性",
+        "CIP",
+        "假设"
+      ],
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 63617,
+      "harnessStatus": "ok",
+      "code": null,
+      "modelUsed": true,
+      "model": "fcode-qwen3-4b-16k:latest",
+      "steps": 0,
+      "usage": {
+        "prompt_tokens": 8391,
+        "completion_tokens": 330,
+        "total_tokens": 8721
+      },
+      "toolCalls": [],
+      "deliveryMode": "deliver-model-with-caveat",
+      "authority": "model-explanation-only",
+      "evidenceProfile": {
+        "version": "flowcredit.evidence_profile/v0.1.0",
+        "types": [
+          "USER_PROVIDED",
+          "MODEL_INTERPRETATION",
+          "COMPUTED"
+        ],
+        "factCount": 0,
+        "periodCount": 0,
+        "hypothesisCount": 0,
+        "externalFact": false,
+        "unverifiedExternalFact": false,
+        "modelInterpretation": true
+      },
+      "answer": "生产性净 PP&E = 120.00 - 20.00 = 100.00 亿美元  \n5 年维持性资本开支 = 100.00 / 5 = 20.00 亿美元  \n稳态 FCF = 50.00 - 30.00 - 2.00 = 18.00 亿美元  \n盈亏平衡替代寿命 = 100.00 / (50.00 - 30.00 - 2.00) = 5.00 年  \n\n（注：维持性 Capex 与 D&A 不等，重置成本等于账面净值，寿命为政策参数。）\n\n**证据边界**：用户提供数字（USER_PROVIDED）；确定性计算（COMPUTED）；自包含计算中的派生数字未逐项核验；存在未通过的期间/单位/计算核验；模型解释（MODEL_INTERPRETATION）。"
+    },
+    {
+      "label": "knowledge-on",
+      "id": "F8-token",
+      "question": "某推理服务公开 API 报价为每 100 万输出 token 0.60 美元。用于承载该服务的 GPU 公开租金为每 GPU 小时 2.00 美元，benchmark 吞吐为每秒 3,000 个输出 token，假设生产利用率 50%。请计算每 100 万输出 token 的 GPU 成本、每个 3,000 token 任务的 GPU 成本，并说明 API 报价与 GPU 成本、benchmark 吞吐与生产利用率之间的关系。",
+      "expected": [
+        {
+          "value": 0.37037,
+          "label": "GPU cost per 1M output tokens"
+        },
+        {
+          "value": 0.001111,
+          "label": "GPU cost per 3,000-token task"
+        }
+      ],
+      "requiredCaveats": [
+        "报价",
+        "成本",
+        "利用率"
+      ],
+      "httpStatus": 200,
+      "ok": true,
+      "ms": 65410,
+      "harnessStatus": "ok",
+      "code": null,
+      "modelUsed": true,
+      "model": "fcode-qwen3-4b-16k:latest",
+      "steps": 0,
+      "usage": {
+        "prompt_tokens": 7752,
+        "completion_tokens": 330,
+        "total_tokens": 8082
+      },
+      "toolCalls": [],
+      "deliveryMode": "deliver-model-with-caveat",
+      "authority": "model-explanation-only",
+      "evidenceProfile": {
+        "version": "flowcredit.evidence_profile/v0.1.0",
+        "types": [
+          "USER_PROVIDED",
+          "MODEL_INTERPRETATION"
+        ],
+        "factCount": 0,
+        "periodCount": 0,
+        "hypothesisCount": 0,
+        "externalFact": false,
+        "unverifiedExternalFact": false,
+        "modelInterpretation": true
+      },
+      "answer": "每 100 万输出 token 的 GPU 成本为 [未核实] 美元，每个 3,000 token 任务的 GPU 成本为 [未核实] 美元。\n\nAPI 报价（0.60 美元）低于 GPU 成本（[未核实] 美元/100 万 token），说明服务存在亏损或依赖其他收入来源。\n\nGPU 成本与生产利用率成反比：利用率越高，单位成本越低。benchmark 吞吐（3,000 token/s）与生产利用率（50%）共同决定实际产出效率，吞吐越高，单位成本越低，但实际利用率不足时成本被放大。\n\n关系总结：  \n- 成本 = (GPU 小时价格 / (每秒 token × [未核实] × 利用率)) × [未核实]  \n- 100 万 token 成本 = 2.00 / (3000 × [未核实] × [未核实]) × [未核实] = [未核实] 美元  \n- 每任务成本 = [未核实] / ([未核实] / 3000) = [未核实] 美元  \n\nAPI 报价未覆盖成本，服务在经济上不可持续，除非生产利用率提升或 GPU 租金下降。\n\n**证据边界**：用户提供数字（USER_PROVIDED）；未核实数字已标记；存在未通过的期间/单位/计算核验；模型解释（MODEL_INTERPRETATION）。"
+    }
+  ]
+}

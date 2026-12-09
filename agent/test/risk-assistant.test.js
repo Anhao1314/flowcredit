@@ -65,7 +65,7 @@ function createMemoryAudit() {
   return { events, nowMs: () => Date.now(), write(event) { events.push(event); return true; } };
 }
 
-function buildAssistant(scenarios, { configured = true, secEdgar = null, cases = createAssessmentCases() } = {}) {
+function buildAssistant(scenarios, { configured = true, secEdgar = null, cases = createAssessmentCases(), knowledgePack = null } = {}) {
   const { sessions, pipeline } = buildPipeline(cases);
   const audit = createMemoryAudit();
   const client = createScriptedClient(scenarios, { configured });
@@ -74,7 +74,8 @@ function buildAssistant(scenarios, { configured = true, secEdgar = null, cases =
     registry: createRiskToolRegistry({ connectors, secEdgar }),
     audit,
     deterministicChat: ({ prompt, sessionId, requestId, signal }) =>
-      pipeline.buildChatPayload({ prompt, ...(sessionId ? { sessionId } : {}) }, requestId, { signal })
+      pipeline.buildChatPayload({ prompt, ...(sessionId ? { sessionId } : {}) }, requestId, { signal }),
+    ...(knowledgePack ? { knowledgePack } : {})
   });
   return { assistant, client, audit, sessions, pipeline };
 }
@@ -588,3 +589,13 @@ test("reform02d rejects a repair that denies the supplied figures", async () => 
 
 
 
+
+test("knowledgePack is injected into the harness system message", async () => {
+  const { assistant, client } = buildAssistant([
+    { message: { role: "assistant", content: "4" } }
+  ], { knowledgePack: () => "KNOWLEDGE_PACK_SENTINEL" });
+  const result = await assistant.askRisk({ prompt: "2+2 等于多少？", modelConsent: true });
+  assert.equal(result.ok, true);
+  assert.ok(client.calls.length >= 1);
+  assert.ok(String(client.calls[0].messages[0].content).includes("KNOWLEDGE_PACK_SENTINEL"));
+});

@@ -142,13 +142,16 @@ const PROMPT_MAX_CHARS = INTAKE_SCHEMA_V03.maxTextLength;
  *   deterministicChat ({ prompt, sessionId, requestId }) => { status, body }
  *                     chat-pipeline 的确定性回答（consent 拒答/降级路径共用）
  */
-export function createRiskAssistant({ client, registry, audit, deterministicChat, deterministicRouter = null, cases = createAssessmentCases(), sessionTtlMs = SESSION_TTL_MS_RISK } = {}) {
+export function createRiskAssistant({ client, registry, audit, deterministicChat, deterministicRouter = null, cases = createAssessmentCases(), sessionTtlMs = SESSION_TTL_MS_RISK, knowledgePack = null } = {}) {
   if (!client || typeof client.chat !== "function") throw new TypeError("client required");
   const model = createRiskModel(client);
   if (!registry || typeof registry.get !== "function") throw new TypeError("registry required");
   if (typeof deterministicChat !== "function") throw new TypeError("deterministicChat required");
   const auditLogger = audit || (() => { throw new TypeError("audit required when no default is provided"); })();
   const sessions = new TtlSessionStore({ ttlMs: sessionTtlMs, maxEntries: MAX_SESSIONS_RISK, now: auditLogger.nowMs, refreshOnRead: true });
+  const knowledgeFor = typeof knowledgePack === "function"
+    ? prompt => knowledgePack(prompt) || ""
+    : () => knowledgePack || "";
   let runSequence = 0;
 
   function beginRun(kind, startedAt) {
@@ -614,7 +617,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     }
 
     const messages = [
-      { role: "system", content: buildSystemMessage(intentInfo.intent) },
+      { role: "system", content: buildSystemMessage(intentInfo.intent, knowledgeFor(prompt)) },
       ...sessionTurns(sessionId),
       { role: "user", content: prompt }
     ];
@@ -821,7 +824,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     }
 
     const messages = [
-      { role: "system", content: buildSystemMessage(intentInfo.intent) },
+      { role: "system", content: buildSystemMessage(intentInfo.intent, knowledgeFor(prompt)) },
       ...sessionTurns(sessionId),
       { role: "user", content: prompt }
     ];

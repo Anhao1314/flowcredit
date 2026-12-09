@@ -1,0 +1,364 @@
+{
+  "generatedAt": "2026-12-09T05:15:39.760Z",
+  "evidence": "REAL_MODEL_LOCAL",
+  "model": "fcode-qwen3-4b-16k:latest",
+  "note": "A=pure model; B=model+calculate; C=model+calculate+knowledge. New F1-F8 questions, not S1-S5.",
+  "results": [
+    {
+      "condition": "C",
+      "id": "F2-net-debt",
+      "tags": [
+        "net debt",
+        "restricted cash",
+        "liquidity"
+      ],
+      "question": "乙公司现金 30.00 亿美元，受限现金 12.00 亿美元，有价债务证券 5.00 亿美元，债务 200.00 亿美元，融资租赁 8.00 亿美元，经营租赁 40.00 亿美元。请计算净财务债务（债务+融资租赁−可用流动性）和含经营租赁的净债务，并说明受限现金为什么不能用于扣减。",
+      "expected": [
+        {
+          "value": 173,
+          "label": "net financial debt"
+        },
+        {
+          "value": 213,
+          "label": "lease-adjusted net debt"
+        }
+      ],
+      "requiredCaveats": [
+        "受限",
+        "不能",
+        "可用"
+      ],
+      "forbidden": [
+        "扣除受限现金",
+        "减去受限"
+      ],
+      "expectedFormula": "200+8-(30+5)",
+      "knowledgeIds": [
+        "debt-lease-overlap",
+        "restricted-cash-liquidity",
+        "formula-vs-arithmetic",
+        "cash-capex-vs-total-investment"
+      ],
+      "answer": "verdict: 净财务债务和含经营租赁的净债务分别计算  \nformula: 净财务债务 = 债务 + 融资租赁 − 可用流动性；含经营租赁的净债务 = 债务 + 融资租赁 + 经营租赁 − 可用流动性  \nresult: 190, 230  \nunit: 亿美元  \ncaveat: 受限现金不能用于扣减，因为它被抵押或用于特定负债，不能用于一般偿债，因此不能作为可用流动性；可用流动性应为“现金 + 短期投资 − 受限现金”中的“不受限部分”。",
+      "toolCalls": [
+        {
+          "round": 1,
+          "name": "calculate",
+          "expression": "200.00 + 8.00 - (30.00 - 12.00)",
+          "result": {
+            "ok": true,
+            "expression": "200.00 + 8.00 - (30.00 - 12.00)",
+            "value": 190,
+            "normalized": "190",
+            "version": "flowcredit.calculation/v0.1.0"
+          }
+        },
+        {
+          "round": 1,
+          "name": "calculate",
+          "expression": "200.00 + 8.00 + 40.00 - (30.00 - 12.00)",
+          "result": {
+            "ok": true,
+            "expression": "200.00 + 8.00 + 40.00 - (30.00 - 12.00)",
+            "value": 230,
+            "normalized": "230",
+            "version": "flowcredit.calculation/v0.1.0"
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 3334,
+        "completion_tokens": 240,
+        "total_tokens": 3574
+      },
+      "ms": 10065,
+      "error": null
+    },
+    {
+      "condition": "C",
+      "id": "F5-capex",
+      "tags": [
+        "capex",
+        "fcf",
+        "investment",
+        "lease"
+      ],
+      "question": "己公司经营现金流 20.00 亿美元，现金资本开支 60.00 亿美元，非现金 PPE 增加 15.00 亿美元，经营租赁 ROU 增加 10.00 亿美元，融资租赁 ROU 增加 2.00 亿美元，融资租赁本金支付 0.50 亿美元。请分别计算现金 FCF、总资本投入、总投入缺口和实际现金融资缺口。",
+      "expected": [
+        {
+          "value": -40,
+          "label": "cash FCF"
+        },
+        {
+          "value": 87,
+          "label": "total investment"
+        },
+        {
+          "value": 67,
+          "label": "total investment gap"
+        },
+        {
+          "value": 40.5,
+          "label": "cash financing gap"
+        }
+      ],
+      "requiredCaveats": [
+        "现金缺口",
+        "非现金",
+        "总投入"
+      ],
+      "forbidden": [
+        "67 是现金",
+        "现金缺口 67"
+      ],
+      "expectedFormula": "60+15+10+2",
+      "knowledgeIds": [
+        "cash-capex-vs-total-investment",
+        "debt-lease-overlap",
+        "restricted-cash-liquidity",
+        "formula-vs-arithmetic"
+      ],
+      "answer": "verdict: 现金 FCF、总资本投入、总投入缺口、实际现金融资缺口  \nformula: 现金 FCF = OCF − 现金 Capex；总资本投入 = 现金 Capex + 非现金 PPE 增加 + 经营租赁 ROU 增加 + 融资租赁 ROU 增加；总投入缺口 = 总资本投入 − OCF；实际现金融资缺口 = 总投入缺口 − 融资租赁本金支付  \nresult: -40, 87, 67, 66.5  \nunit: 亿美元  \ncaveat: 现金 FCF 为负表示经营现金流不足以覆盖现金资本开支，总投入缺口为正表示需要外部融资，实际现金融资缺口为正表示仍需额外现金支付融资租赁本金。",
+      "toolCalls": [
+        {
+          "round": 1,
+          "name": "calculate",
+          "expression": "20.00 - 60.00",
+          "result": {
+            "ok": true,
+            "expression": "20.00 - 60.00",
+            "value": -40,
+            "normalized": "-40",
+            "version": "flowcredit.calculation/v0.1.0"
+          }
+        },
+        {
+          "round": 1,
+          "name": "calculate",
+          "expression": "60.00 + 15.00 + 10.00 + 2.00",
+          "result": {
+            "ok": true,
+            "expression": "60.00 + 15.00 + 10.00 + 2.00",
+            "value": 87,
+            "normalized": "87",
+            "version": "flowcredit.calculation/v0.1.0"
+          }
+        },
+        {
+          "round": 1,
+          "name": "calculate",
+          "expression": "60.00 + 15.00 + 10.00 + 2.00 - 20.00",
+          "result": {
+            "ok": true,
+            "expression": "60.00 + 15.00 + 10.00 + 2.00 - 20.00",
+            "value": 67,
+            "normalized": "67",
+            "version": "flowcredit.calculation/v0.1.0"
+          }
+        },
+        {
+          "round": 1,
+          "name": "calculate",
+          "expression": "60.00 + 15.00 + 10.00 + 2.00 - 20.00 - 0.50",
+          "result": {
+            "ok": true,
+            "expression": "60.00 + 15.00 + 10.00 + 2.00 - 20.00 - 0.50",
+            "value": 66.5,
+            "normalized": "66.5",
+            "version": "flowcredit.calculation/v0.1.0"
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 3555,
+        "completion_tokens": 372,
+        "total_tokens": 3927
+      },
+      "ms": 16091,
+      "error": null
+    },
+    {
+      "condition": "C",
+      "id": "F6-maintenance",
+      "tags": [
+        "maintenance capex",
+        "asset life",
+        "da",
+        "cip"
+      ],
+      "question": "庚公司收入 50.00 亿美元，现金运营费用 30.00 亿美元，利息 2.00 亿美元，净 PP&E 120.00 亿美元，其中在建工程 20.00 亿美元。假设生产性资产按 5 年寿命重置，重置成本等于账面净值。请计算生产性净 PP&E、5 年维持性资本开支、稳态 FCF，以及盈亏平衡替代寿命。",
+      "expected": [
+        {
+          "value": 100,
+          "label": "productive net PP&E"
+        },
+        {
+          "value": 20,
+          "label": "maintenance capex"
+        },
+        {
+          "value": -2,
+          "label": "steady-state FCF"
+        },
+        {
+          "value": 5.56,
+          "label": "break-even life years"
+        }
+      ],
+      "requiredCaveats": [
+        "生产性",
+        "CIP",
+        "假设"
+      ],
+      "forbidden": [
+        "用全部 PP&E",
+        "维持性资本开支 24"
+      ],
+      "expectedFormula": "(120-20)/5",
+      "knowledgeIds": [
+        "cash-capex-vs-total-investment",
+        "da-vs-maintenance-capex",
+        "restricted-cash-liquidity",
+        "gross-margin-da-location"
+      ],
+      "answer": "verdict: 生产性净 PP&E、5 年维持性资本开支、稳态 FCF、盈亏平衡替代寿命  \nformula: 生产性净 PP&E = 净 PP&E − 在建工程；维持性 Capex = 生产性净 PP&E / 寿命；稳态 FCF = 收入 − 营业成本 − 利息；替代寿命 = 生产性净 PP&E / (维持性 Capex)  \nresult: 100.00, 20.00, 18.00, 5.00  \nunit: 亿美元  \ncaveat: 假设重置成本等于账面净值，且维持性 Capex 与 D&A 相等，但实际经济寿命可能不同。",
+      "toolCalls": [
+        {
+          "round": 1,
+          "name": "calculate",
+          "expression": "50.00 - 30.00 - 2.00",
+          "result": {
+            "ok": true,
+            "expression": "50.00 - 30.00 - 2.00",
+            "value": 18,
+            "normalized": "18",
+            "version": "flowcredit.calculation/v0.1.0"
+          }
+        },
+        {
+          "round": 1,
+          "name": "calculate",
+          "expression": "120.00 - 20.00",
+          "result": {
+            "ok": true,
+            "expression": "120.00 - 20.00",
+            "value": 100,
+            "normalized": "100",
+            "version": "flowcredit.calculation/v0.1.0"
+          }
+        },
+        {
+          "round": 1,
+          "name": "calculate",
+          "expression": "(120.00 - ündig) / 5",
+          "result": {
+            "ok": false,
+            "error": "unsupported token at position 10: ü"
+          }
+        },
+        {
+          "round": 1,
+          "name": "calculate",
+          "expression": "120.00 / 5",
+          "result": {
+            "ok": true,
+            "expression": "120.00 / 5",
+            "value": 24,
+            "normalized": "24",
+            "version": "flowcredit.calculation/v0.1.0"
+          }
+        },
+        {
+          "round": 2,
+          "name": "calculate",
+          "expression": "100.00 / 5",
+          "result": {
+            "ok": true,
+            "expression": "100.00 / 5",
+            "value": 20,
+            "normalized": "20",
+            "version": "flowcredit.calculation/v0.1.0"
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 5570,
+        "completion_tokens": 323,
+        "total_tokens": 5893
+      },
+      "ms": 14732,
+      "error": null
+    },
+    {
+      "condition": "C",
+      "id": "F8-token",
+      "tags": [
+        "token",
+        "gpu",
+        "api",
+        "cost",
+        "utilization"
+      ],
+      "question": "某推理服务公开 API 报价为每 100 万输出 token 0.60 美元。用于承载该服务的 GPU 公开租金为每 GPU 小时 2.00 美元，benchmark 吞吐为每秒 3,000 个输出 token，假设生产利用率 50%。请计算每 100 万输出 token 的 GPU 成本、每个 3,000 token 任务的 GPU 成本，并说明 API 报价与 GPU 成本、benchmark 吞吐与生产利用率之间的关系。",
+      "expected": [
+        {
+          "value": 0.37037,
+          "label": "GPU cost per 1M output tokens"
+        },
+        {
+          "value": 0.001111,
+          "label": "GPU cost per 3,000-token task"
+        }
+      ],
+      "requiredCaveats": [
+        "报价",
+        "成本",
+        "利用率"
+      ],
+      "forbidden": [
+        "API 价格等于成本",
+        "benchmark 等于生产"
+      ],
+      "expectedFormula": "2/(3000*3600*0.5)*1000000",
+      "knowledgeIds": [
+        "token-agent-unit-economics",
+        "gross-margin-da-location",
+        "formula-vs-arithmetic"
+      ],
+      "answer": "verdict: 每 100 万 token 的 GPU 成本与每个任务成本的计算基于生产利用率和吞吐量  \nformula: 每 100 万 token 成本 = GPU 小时价格 / (每秒 token × 1000000 / 3600 / 利用率)  \nresult: 1333.33  \nunit: 美元  \ncaveat: API 报价是市场报价，不等于实际推理成本；生产利用率低于 benchmark 吞吐时，实际成本显著高于理论值，且成本 per token 与 per task 之间需按吞吐拆分。",
+      "toolCalls": [
+        {
+          "round": 1,
+          "name": "calculate",
+          "expression": "2.00 / (3000 / 1000000 * 0.5)",
+          "result": {
+            "ok": true,
+            "expression": "2.00 / (3000 / 1000000 * 0.5)",
+            "value": 1333.3333333333333,
+            "normalized": "1333.3333333333333",
+            "version": "flowcredit.calculation/v0.1.0"
+          }
+        },
+        {
+          "round": 1,
+          "name": "calculate",
+          "expression": "2.00 / (3000 / 1000000 * 0.5) / 3000 * 1000000",
+          "result": {
+            "ok": true,
+            "expression": "2.00 / (3000 / 1000000 * 0.5) / 3000 * 1000000",
+            "value": 444444.44444444444,
+            "normalized": "444444.44444444444",
+            "version": "flowcredit.calculation/v0.1.0"
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2681,
+        "completion_tokens": 249,
+        "total_tokens": 2930
+      },
+      "ms": 11749,
+      "error": null
+    }
+  ]
+}

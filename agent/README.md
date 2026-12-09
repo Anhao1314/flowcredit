@@ -151,6 +151,7 @@ OpenAI-compatible REST, configured by env:
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | Any OpenAI-compatible endpoint |
 | `FC_AGENT_MODEL` | `deepseek-chat` | Risk agent loop model (highest precedence) |
 | `DEEPSEEK_MODEL` (or `FC_MODEL`) | `deepseek-v4-flash` | Assessment annotation model; also fallback for the agent |
+| `FC_ECONOMIC_KNOWLEDGE` | `off` | `on` = append the compact economic-research knowledge pack to the risk-agent system prompt; research-only, no tool/authority change |
 
 The DSH SDK was removed in v0.4.1; do not reintroduce `@deepseek-ai/*` dependencies.
 

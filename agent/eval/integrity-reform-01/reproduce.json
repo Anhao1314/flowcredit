@@ -1,0 +1,130 @@
+{
+  "generatedAt": "2026-12-09T12:41:39.913Z",
+  "evidence": "OFFLINE_DETERMINISTIC + SCRIPTED_MODEL",
+  "results": [
+    {
+      "id": "P0-01",
+      "title": "modelConsent=false 经 router rescue 仍调用模型",
+      "chatCalls": 1,
+      "ok": true,
+      "authority": "model-explanation-only",
+      "modelUsed": false,
+      "answer": "ACME 2024 年收入为 [未核实] 亿美元。\n\n**证据边界**：用户提供数字（USER_PROVIDED）；外部事实未取得公开证据（UNKNOWN）；未核实数字已标记；模型解释（MODEL_INTERPRETATION）。",
+      "code": "UNGROUNDED_ANSWER",
+      "repair": {
+        "attempted": true,
+        "accepted": false,
+        "before": 1,
+        "after": 0
+      },
+      "reproduced": true
+    },
+    {
+      "id": "P0-02",
+      "title": "数字存在性被当作经济事实成立",
+      "errors": 0,
+      "findings": [],
+      "types": [
+        "USER_PROVIDED",
+        "MODEL_INTERPRETATION"
+      ],
+      "answer": "净利润为 200 美元。",
+      "reproduced": true
+    },
+    {
+      "id": "P0-03",
+      "title": "大额金额被 12 位以上整数过滤逃逸",
+      "errors": 0,
+      "findings": [],
+      "answer": "收入为 1234567890123 美元。",
+      "reproduced": true
+    },
+    {
+      "id": "P0-04",
+      "title": "计算洗白：无来源操作数经正确算式获得 COMPUTED",
+      "errors": 0,
+      "findings": [
+        {
+          "code": "DERIVED_UNVERIFIED",
+          "severity": "warning",
+          "token": "98764",
+          "message": "derived number 98764 is not individually reproducible from the prompt"
+        },
+        {
+          "code": "DERIVED_UNVERIFIED",
+          "severity": "warning",
+          "token": "1",
+          "message": "derived number 1 is not individually reproducible from the prompt"
+        }
+      ],
+      "types": [
+        "USER_PROVIDED",
+        "MODEL_INTERPRETATION",
+        "COMPUTED"
+      ],
+      "answer": "净利润为 98765 美元（98764+1=98765）。",
+      "reproduced": true
+    },
+    {
+      "id": "P0-05",
+      "title": "局部正确算式使无关数字降级为 warning",
+      "errors": 0,
+      "finding": {
+        "code": "DERIVED_UNVERIFIED",
+        "severity": "warning",
+        "token": "98765",
+        "message": "derived number 98765 is not individually reproducible from the prompt"
+      },
+      "answer": "100-50=50。净利润为 98765 美元。",
+      "reproduced": true
+    },
+    {
+      "id": "P0-06",
+      "title": "工具 Schema 未进入预算；40k usage 后仍返回 ok",
+      "schemaBytes": 300113,
+      "chatCalls": 1,
+      "ok": true,
+      "harnessStatus": "ok",
+      "usage": {
+        "prompt_tokens": 20000,
+        "completion_tokens": 20000,
+        "total_tokens": 40000
+      },
+      "reproduced": true
+    },
+    {
+      "id": "P1-01",
+      "title": "非 legacy principal 的保存 ID 与查询 ID 不一致",
+      "saved": "8a09d88e-97b7-4ee1-a5b3-a8be3100cca4",
+      "queried": "093e82ec-5f47-4e5a-ada8-981789e3a0d6",
+      "equal": false,
+      "reproduced": true
+    },
+    {
+      "id": "P1-02",
+      "title": "SSE delta 先交付未核验金额，final 再纠正",
+      "deltas": [
+        "净利润是 98765 美元。"
+      ],
+      "finalAnswer": "净利润是 50 美元。\n\n**证据边界**：用户提供数字（USER_PROVIDED）；模型解释（MODEL_INTERPRETATION）。",
+      "deltaContainsUnverified": true,
+      "reproduced": true
+    },
+    {
+      "id": "P1-03",
+      "title": "确定性算术的浮点/整数/逗号边界",
+      "float": 0.30000000000000004,
+      "floatText": "0.30000000000000004",
+      "largeInteger": 9007199254740992,
+      "largeIntegerExact": true,
+      "commaExpression": 15,
+      "commaParsedAs": "12+3",
+      "reproduced": true
+    }
+  ],
+  "summary": {
+    "total": 9,
+    "reproduced": 9,
+    "notReproduced": 0
+  }
+}

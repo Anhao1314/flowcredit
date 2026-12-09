@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-12-09T12:01:26.685Z",
+  "evidence": "SCRIPTED_MODEL + OFFLINE",
+  "rows": [
+    {
+      "id": "P0-01-ask-router",
+      "mode": "ask",
+      "consent": false,
+      "router": "plain",
+      "chatCalls": 1,
+      "answer": "ACME 2024 年收入为 [未核实] 亿美元。\n\n**证据边界**：用户提供数字（USER_PROVIDED）；外部事实未取得公开证据（UNKNOWN）；未核实数字已标记；模型解释（MODEL_INTERPRETATION）。",
+      "authority": "model-explanation-only",
+      "modelUsed": false,
+      "repair": {
+        "attempted": true,
+        "accepted": false,
+        "before": 1,
+        "after": 0
+      }
+    },
+    {
+      "id": "P0-01-stream-router",
+      "mode": "stream",
+      "consent": false,
+      "router": "plain",
+      "chatCalls": 1,
+      "answer": "ACME 2024 年收入为 [未核实] 亿美元。\n\n**证据边界**：用户提供数字（USER_PROVIDED）；外部事实未取得公开证据（UNKNOWN）；未核实数字已标记；模型解释（MODEL_INTERPRETATION）。",
+      "authority": "model-explanation-only",
+      "modelUsed": false,
+      "repair": {
+        "attempted": true,
+        "accepted": false,
+        "before": 1,
+        "after": 0
+      }
+    },
+    {
+      "id": "P0-01-ask-grounded-control",
+      "mode": "ask",
+      "consent": false,
+      "router": "grounded",
+      "chatCalls": 0,
+      "answer": "ACME 2024 年收入为 100 亿美元。",
+      "authority": "deterministic-tools",
+      "modelUsed": false,
+      "repair": null
+    },
+    {
+      "id": "P0-01-stream-grounded-control",
+      "mode": "stream",
+      "consent": false,
+      "router": "grounded",
+      "chatCalls": 0,
+      "answer": "ACME 2024 年收入为 100 亿美元。",
+      "authority": "deterministic-tools",
+      "modelUsed": false,
+      "repair": null
+    }
+  ],
+  "summary": {
+    "reproduced": 2,
+    "controlsClean": 2
+  }
+}

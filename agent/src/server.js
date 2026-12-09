@@ -49,6 +49,7 @@ import { loadComputeGraphFile, DEFAULT_COMPUTE_GRAPH_FILE } from "./knowledge/co
 import { createAssessmentCases, mergeCaseDraft } from "./assessment-cases.js";
 import { createFinchContext } from "./finch-context.js";
 import { createRiskAssistant } from "./risk-assistant.js";
+import { formatEconomicKnowledge } from "./economic-knowledge.js";
 import { createRiskClient } from "./llm/risk-client.js";
 import { createRiskAuditLogger } from "./audit-risk.js";
 import { WORKFLOW_VERSION, listWorkflows, runWorkflow } from "./workflows/index.js";
@@ -1017,8 +1018,10 @@ export function createFlowCreditServer(options = {}) {
       }
     }
   ]);
+  const economicKnowledgeEnabled = /^(1|true|yes|on)$/i.test(String((options.env || process.env).FC_ECONOMIC_KNOWLEDGE || ""));
   const riskAgent = options.riskAssistant || createRiskAssistant({
     cases,
+    ...(economicKnowledgeEnabled ? { knowledgePack: prompt => formatEconomicKnowledge(prompt) } : {}),
     client: riskClient,
     registry: riskTools,
     audit: options.riskAudit || createRiskAuditLogger(),

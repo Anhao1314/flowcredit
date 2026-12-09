@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-09T12:36:54.590Z",
+  "evidence": "OFFLINE_DETERMINISTIC + SCRIPTED_MODEL",
+  "rows": [
+    {
+      "id": "P0-02b-payload-time",
+      "title": "工具 payload 的时间数字支撑无关净利润",
+      "errors": 0,
+      "findings": [],
+      "answer": "净利润为 11 亿美元。",
+      "reproduced": true
+    },
+    {
+      "id": "P0-02c-tolerance",
+      "title": "±2% fact tolerance 允许 2,000 万美元差异",
+      "errors": 0,
+      "findings": [],
+      "reproduced": true
+    },
+    {
+      "id": "P1-04-stream-fallback-principal",
+      "title": "askRiskStream 非流式降级丢失 principal",
+      "routedPrincipal": "legacy-single-tenant",
+      "answer": "deterministic router answer\n\n**证据边界**：用户提供数字（USER_PROVIDED）；外部事实未取得公开证据（UNKNOWN）；模型解释（MODEL_INTERPRETATION）。",
+      "authority": "deterministic-router",
+      "reproduced": true
+    }
+  ]
+}

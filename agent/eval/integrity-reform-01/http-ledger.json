@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-12-09T12:33:37.187Z",
+  "evidence": "REAL_HTTP_SERVER + SCRIPTED_MODEL + REAL_TOOL + REAL_VALIDATOR",
+  "first": {
+    "status": 200,
+    "ok": true,
+    "answer": "研究完成。\n\n**证据边界**：用户提供数字（USER_PROVIDED）；外部事实未取得公开证据（UNKNOWN）；模型解释（MODEL_INTERPRETATION）。",
+    "code": null
+  },
+  "second": {
+    "status": 200,
+    "ok": true,
+    "answer": "研究完成。\n\n**证据边界**：用户提供数字（USER_PROVIDED）；外部事实未取得公开证据（UNKNOWN）；模型解释（MODEL_INTERPRETATION）。",
+    "code": null
+  },
+  "toolRequests": [
+    {
+      "company": "Company-A",
+      "period": "2026-09-30",
+      "question": "q1",
+      "capacityHours": 100
+    },
+    {
+      "company": "Company-B",
+      "period": "2026-09-30",
+      "question": "q2",
+      "capacityHours": 100
+    }
+  ],
+  "reproduced": true
+}

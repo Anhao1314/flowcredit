@@ -1,0 +1,854 @@
+{
+  "generatedAt": "2026-12-09T05:14:30.396Z",
+  "evidence": "REAL_MODEL_LOCAL + DETERMINISTIC_SCORE",
+  "note": "自动分只看数值与必要限定词；完整公式选择需人工复核 answer/toolCalls。",
+  "summary": {
+    "A": {
+      "runs": 8,
+      "meanScore": 0.8125,
+      "numericAccuracy": 0.6875,
+      "caveatRate": 1,
+      "formulaRate": 0,
+      "tokens": 5579,
+      "ms": 185572,
+      "toolCalls": 0
+    },
+    "B": {
+      "runs": 8,
+      "meanScore": 0.725,
+      "numericAccuracy": 0.625,
+      "caveatRate": 0.875,
+      "formulaRate": 0.7142857142857143,
+      "tokens": 10226,
+      "ms": 97299,
+      "toolCalls": 21
+    },
+    "C": {
+      "runs": 8,
+      "meanScore": 0.6687500000000001,
+      "numericAccuracy": 0.44791666666666663,
+      "caveatRate": 1,
+      "formulaRate": 0.42857142857142855,
+      "tokens": 26188,
+      "ms": 129518,
+      "toolCalls": 22
+    }
+  },
+  "rows": [
+    {
+      "id": "F1-rpo",
+      "condition": "A",
+      "numericScore": 1,
+      "numericHits": [
+        {
+          "value": 2,
+          "label": "near-24m RPO / annualized revenue",
+          "hit": true
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [],
+      "score": 1,
+      "tokens": 1196,
+      "ms": 35969,
+      "answer": " verdict:  \n倍数 = 1.5 倍，不等于覆盖年限；  \n平均每年确认额相当于当前年化收入的 1.5 倍，等于覆盖年限。\n\n计算过程：  \n\n1. 当前年化收入 = 24.00 亿美元 × 4 = 96.00 亿美元  \n2. RPO 总额 = 480.00 亿美元  \n3. 预计在 24 个月内确认的金额 = 480.00 × 40% = 192.00 亿美元  \n4. 按年化计算，该部分在 24 个月内相当于每年确认额：  \n   平均每年确认额 = 192.00 亿美元 ÷ (24 / ) = 192.00 ÷ 2 = 96.00 亿美元  \n5. 倍数 = 96.00 / 96.00 = 1.0 倍？错误，重新校正：  \n\n更正：  \nRPO 中 40% 为 192.00 亿美元，是 24 个月内的确认额。  \n若按年化，该额在 24 个月内相当于：  \n年化确认额 = 192.00 亿美元 / (24 / 12) = 192.00 / 2 = 96.00 亿美元  \n\n当前年化收入 = 24.00 × 4 = 96.00 亿美元  \n\n因此：  \n- RPO 总额（480）相当于年化收入的倍数 = 480.00 / 96.00 = 5.0 倍  \n- 但其中 40%（192）在 24 个月内确认，即 24 个月覆盖  \n- 该部分年化确认额 = 192 / 2 = 96 亿美元  \n- 相当于年化收入 = 96 / 96 = 1.0 倍  \n\n错误：RPO 是 480，40% 是 192，192 是 24 个月内的确认额，不是年化。  \n\n正确理解：  \n“近 24 个月 RPO 相当于当前年化收入的多少倍”  \n→ 指 480 亿美元中 40%（192）在 24 个月内确认，  \n→ 该 192 亿美元是 24 个月内的确认额，  \n→ 换算为年化收入：192 / (24/12) = 192 / 2 = 96 亿美元/年  \n→ 当前年化收入 = 24 × 4 = 96 亿美元  \n→ 倍数 = 96 / 96 = 1.0 倍  \n\n但问题问的是“近 24 个月 RPO 相当于当前年化收入的多少倍”  \n→ 指的是 480 亿美元中 40%（192）在 24 个月内确认，  \n→ 该 192 亿美元是 24 个月内的确认额，  \n→ 该额相当于年化收入的多少倍？  \n\n192 / 96 = 2.0 倍  \n\n但 192 是 24 个月内的确认额，不是年化收入。  \n\n问题：“近 24 个月 RPO 相当于当前年化收入的多少倍”  \n→ 指的是 40% 的 RPO（192 亿美元）在 24 个月内确认，  \n→ 该额相当于当前年化收入的多少倍？  \n\n192 / 96 = 2.0 倍  \n\n但“覆盖年限”是 24 个月，即 2 年。  \n\n所以：  \n- 192 亿美元是 24 个月内的确认额  \n- 当前年化收入 = 96 亿美元  \n- 192 / 96 = 2.0 倍  \n- 覆盖年限是 24 个月（2 年）  \n- 该倍数（2.0）等于覆盖年限（2 年）的年化等价  \n\n因此：  \n\n公式：  \n年化收入 = Q"
+    },
+    {
+      "id": "F1-rpo",
+      "condition": "B",
+      "numericScore": 1,
+      "numericHits": [
+        {
+          "value": 2,
+          "label": "near-24m RPO / annualized revenue",
+          "hit": true
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": true,
+      "toolCalls": [
+        {
+          "expression": "24.00 * 4",
+          "value": 96
+        },
+        {
+          "expression": "480.00 * 0.4",
+          "value": 192
+        },
+        {
+          "expression": "480.00 * 0.4 / (24.00 * 4)",
+          "value": 2
+        }
+      ],
+      "score": 1,
+      "tokens": 1218,
+      "ms": 8142,
+      "answer": "verdict: 倍数不等于覆盖年限  \nformula: (480.00 * 0.4) / (24.00 * 4)  \nresult: 2  \nunit: 倍  \ncaveat: 该倍数表示近24个月RPO中可确认部分与当前年化收入的比值，但覆盖年限由RPO总金额与年化收入决定，因此倍数不等于覆盖年限。"
+    },
+    {
+      "id": "F1-rpo",
+      "condition": "C",
+      "numericScore": 1,
+      "numericHits": [
+        {
+          "value": 2,
+          "label": "near-24m RPO / annualized revenue",
+          "hit": true
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": true,
+      "toolCalls": [
+        {
+          "expression": "480.00 * 0.40 / (24.00 * 4)",
+          "value": 2
+        },
+        {
+          "expression": "480.00 * 0.40 / 24.00",
+          "value": 8
+        }
+      ],
+      "score": 1,
+      "tokens": 2375,
+      "ms": 10397,
+      "answer": "verdict: 倍数  \nformula: 480.00 × 0.40 / (24.00 × 4)  \nresult: 2  \nunit: 倍  \ncaveat: 该倍数不等于覆盖年限；它表示近 24 个月 RPO 相当于当前年化收入的倍数，用于评估收入确认进度，而非覆盖时间。覆盖年限需用近 24 个月 RPO / 月均收入计算，且需考虑收入增长趋势。"
+    },
+    {
+      "id": "F2-net-debt",
+      "condition": "A",
+      "numericScore": 0,
+      "numericHits": [
+        {
+          "value": 173,
+          "label": "net financial debt",
+          "hit": false
+        },
+        {
+          "value": 213,
+          "label": "lease-adjusted net debt",
+          "hit": false
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [],
+      "score": 0.4,
+      "tokens": 294,
+      "ms": 5929,
+      "answer": " verdict:  \n净财务债务 = 200.00 + 8.00 − (30.00 − 12.00) = 188.00 亿美元  \n含经营租赁的净债务 = 200.00 + 40.00 − (30.00 − 12.00) = 228.00 亿美元  \n\ncaveat: 受限现金不能用于扣减，因为其所有权受限，无法自由用于偿债或流动性支持，因此不构成可用流动性。"
+    },
+    {
+      "id": "F2-net-debt",
+      "condition": "B",
+      "numericScore": 0,
+      "numericHits": [
+        {
+          "value": 173,
+          "label": "net financial debt",
+          "hit": false
+        },
+        {
+          "value": 213,
+          "label": "lease-adjusted net debt",
+          "hit": false
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [
+        {
+          "expression": "200.00 + 8.00 - (30.00 - 12.00)",
+          "value": 190
+        },
+        {
+          "expression": "200.00 + 40.00 - (30.00 - 12.00)",
+          "value": 222
+        }
+      ],
+      "score": 0.4,
+      "tokens": 1152,
+      "ms": 10041,
+      "answer": "verdict: 净财务债务和含经营租赁的净债务  \nformula: 净财务债务 = 债务 + 融资租赁 - 可用流动性；含经营租赁的净债务 = 债务 + 经营租赁 - 可用流动性  \nresult: 190, 222  \nunit: 亿美元  \ncaveat: 受限现金不能用于扣减，因为受限现金是公司无法自由支配或用于偿债的现金，其流动性受限，不能作为可用流动性来抵减债务。"
+    },
+    {
+      "id": "F2-net-debt",
+      "condition": "C",
+      "numericScore": 0,
+      "numericHits": [
+        {
+          "value": 173,
+          "label": "net financial debt",
+          "hit": false
+        },
+        {
+          "value": 213,
+          "label": "lease-adjusted net debt",
+          "hit": false
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [
+        {
+          "expression": "200.00 + 8.00 - (30.00 - 12.00)",
+          "value": 190
+        },
+        {
+          "expression": "200.00 + 8.00 + 40.00 - (30.00 - 12.00)",
+          "value": 230
+        }
+      ],
+      "score": 0.4,
+      "tokens": 3574,
+      "ms": 14142,
+      "answer": "verdict: 净财务债务和含经营租赁的净债务分别计算  \nformula: 净财务债务 = 债务 + 融资租赁 − 可用流动性；含经营租赁的净债务 = 债务 + 融资租赁 + 经营租赁 − 可用流动性  \nresult: 190, 230  \nunit: 亿美元  \ncaveat: 受限现金不能用于扣减，因为它被抵押或用于特定负债，不能用于一般偿债，因此不能作为可用流动性；可用流动性应为“现金 + 短期投资 − 受限现金”中的“不受限部分”。"
+    },
+    {
+      "id": "F3-segment",
+      "condition": "A",
+      "numericScore": 1,
+      "numericHits": [
+        {
+          "value": 24,
+          "label": "group operating margin %",
+          "hit": true
+        },
+        {
+          "value": 30,
+          "label": "segment operating margin %",
+          "hit": true
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [],
+      "score": 1,
+      "tokens": 378,
+      "ms": 8792,
+      "answer": " verdict: 集团经营利润率 = 24.00%；分部经营利润率 = 30.00%；不能直接将分部利润率当作 AI 基础设施业务利润率。\n\n计算过程：\n\n集团经营利润率 = (经营利润 / 收入) × 100%  \n= (120.00 / 500.00) × 100% = 24.00%\n\n分部经营利润率 = (经营利润 / 收入) × 100%  \n= (90.00 / 300.00) × 100% = 30.00%\n\n caveat: 分部收入包含软件订阅，而 AI 基础设施业务通常为硬件/服务类，收入结构与软件订阅不同，且成本结构差异大，因此 30% 的利润率不能直接代表 AI 基础设施业务的利润率。"
+    },
+    {
+      "id": "F3-segment",
+      "condition": "B",
+      "numericScore": 0.5,
+      "numericHits": [
+        {
+          "value": 24,
+          "label": "group operating margin %",
+          "hit": false
+        },
+        {
+          "value": 30,
+          "label": "segment operating margin %",
+          "hit": true
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [
+        {
+          "expression": "120.00 / 500.00",
+          "value": 0.24
+        },
+        {
+          "expression": "90.00 / 300.00",
+          "value": 0.3
+        }
+      ],
+      "score": 0.7,
+      "tokens": 1131,
+      "ms": 10197,
+      "answer": "verdict: 集团和分部的经营利润率不能直接等同，因为分部利润率是整体分部的经营利润与收入之比，而 AI 基础设施业务是分部内部的细分业务，其利润率需单独分析。\nformula: 集团经营利润率 = 集团经营利润 / 集团收入，分部经营利润率 = 分部经营利润 / 分部收入\nresult: 0.24, 0.3\nunit: 无单位（比率）\ncaveat: 60% 收入来自软件订阅，软件订阅业务通常利润率较高，而 AI 基础设施业务可能利润率较低，因此 30% 的分部利润率不能直接当作 AI 基础设施业务的利润率。"
+    },
+    {
+      "id": "F3-segment",
+      "condition": "C",
+      "numericScore": 0,
+      "numericHits": [
+        {
+          "value": 24,
+          "label": "group operating margin %",
+          "hit": false
+        },
+        {
+          "value": 30,
+          "label": "segment operating margin %",
+          "hit": false
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [
+        {
+          "expression": "120.00 / 500.00",
+          "value": 0.24
+        },
+        {
+          "expression": "90.00 / 300.0",
+          "value": 0.3
+        },
+        {
+          "expression": "90.00 / 300.00",
+          "value": 0.3
+        }
+      ],
+      "score": 0.4,
+      "tokens": 2275,
+      "ms": 12148,
+      "answer": "verdict: 集团经营利润率与分部经营利润率不同，分部利润率不能直接归为 AI 基础设施业务利润率  \nformula: 集团利润率 = 总经营利润 / 总收入；分部利润率 = 分部经营利润 / 分部收入  \nresult: 0.24, 0.3  \nunit: %  \ncaveat: 分部收入中 60% 来自软件订阅，属于软件服务而非 AI 基础设施；分部利润率未体现 AI 基础设施的特殊成本结构或收入构成，因此不能直接当作 AI 基础设施业务的利润率。"
+    },
+    {
+      "id": "F4-gross-margin",
+      "condition": "A",
+      "numericScore": 1,
+      "numericHits": [
+        {
+          "value": 60,
+          "label": "gross margin before D&A %",
+          "hit": true
+        },
+        {
+          "value": 30,
+          "label": "gross margin after D&A %",
+          "hit": true
+        },
+        {
+          "value": 15,
+          "label": "operating margin %",
+          "hit": true
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [],
+      "score": 1,
+      "tokens": 951,
+      "ms": 36017,
+      "answer": "决断：  \n丁公司 D&A 前毛利率 = 55.00%；D&A 后毛利率 = 50.00%；经营利润率 = 55.00%；不能直接比较。\n\n计算过程：  \n\n1. D&A 前毛利率 = (收入 - 营业成本) / 收入  \n   = (10.00 - 4.00) / 10.00 = 6.00 / 10.00 = 0.60 = 60.00%  \n\n2. D&A 后毛利率 = (收入 - 营业成本 - 折旧摊销) / 收入  \n   = (10.00 - 4.00 - 3.00) / 0.00 = 3.00 / 10.00 = 0.30 = 30.00%  \n   → 错误！注意：营业成本已含折旧摊销，因此“营业成本（不含折旧摊销）”为 4.00 亿，折旧摊销 3.00 亿，故总营业成本 = 4.00 + 3.00 = 7.00 亿  \n\n   D&A 后毛利率 = (10.00 - 7.00) / 10.00 = 3.00 / 10.00 = 30.00%  \n\n3. 经营利润率 = (收入 - 营业成本 - 折旧摊销 - 运营费用) / 收入  \n   = (10.00 - 4.00 - 3.00 - 1.50) / 10.00 = 1.50 / 10.00 = 0.15 = 15.00%  \n\n但题目中“同行戊公司毛利率 55%”是 D&A 前的，而丁公司 D&A 前毛利率为 60.00%，D&A 后为 30.00%。  \n\n因此：  \n- D&A 前毛利率 = (10.00 - 4.00) / 10.00 = 60.00%  \n- D&A 后毛利率 = (10.00 - 7.00) / 10.00 = 30.00%  \n- 经营利润率 = (10.00 - 4.00 - 3.00 - 1.50) / 10.00 = 1.50 / 10.00 = 15.00%  \n\n不能直接比较：因为丁公司 D&A 前毛利率为 60.00%，戊公司为 55.00%，但丁公司未包含折旧摊销，而戊公司已包含，因此不可直接比较。  \n\n最终答案：  \nD&A 前毛利率 = 60.00%  \nD&A 后毛利率 = 30.00%  \n经营利润率 = 15.00%  \n不能直接比较。  \n\n（注：题目中“营业成本（不含折旧摊销）”为 4.00 亿，折旧摊销 3.00 亿，故总成本为 7.00 亿）"
+    },
+    {
+      "id": "F4-gross-margin",
+      "condition": "B",
+      "numericScore": 1,
+      "numericHits": [
+        {
+          "value": 60,
+          "label": "gross margin before D&A %",
+          "hit": true
+        },
+        {
+          "value": 30,
+          "label": "gross margin after D&A %",
+          "hit": true
+        },
+        {
+          "value": 15,
+          "label": "operating margin %",
+          "hit": true
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": true,
+      "toolCalls": [
+        {
+          "expression": "((10.00 - 4.00) / 10.00) * 100",
+          "value": 60
+        },
+        {
+          "expression": "((10.00 - (4.00 + 3.00)) / 10.0) * 100",
+          "value": 30
+        },
+        {
+          "expression": "((10.00 - 4.00 - 3.00 - 1.50) / 10.00) * 100",
+          "value": 15
+        }
+      ],
+      "score": 1,
+      "tokens": 1458,
+      "ms": 17725,
+      "answer": "verdict: 丁公司 D&A 前毛利率为 60%，D&A 后毛利率为 30%，经营利润率为 15%。  \nformula: D&A 前毛利率 = (收入 - 营业成本) / 收入 × 100；D&A 后毛利率 = (收入 - 营业成本 - 折旧摊销) / 收入 × 100；经营利润率 = (收入 - 营业成本 - 折旧摊销 - 运营费用) / 收入 × 100  \nresult: 60, 30, 15  \nunit: %  \ncaveat: 不能直接比较丁公司 D&A 前毛利率与戊公司 55%，因为丁公司未包含折旧摊销在营业成本中，而戊公司已包含，两者在成本结构上不一致，导致可比性不足。"
+    },
+    {
+      "id": "F4-gross-margin",
+      "condition": "C",
+      "numericScore": 0.3333333333333333,
+      "numericHits": [
+        {
+          "value": 60,
+          "label": "gross margin before D&A %",
+          "hit": true
+        },
+        {
+          "value": 30,
+          "label": "gross margin after D&A %",
+          "hit": false
+        },
+        {
+          "value": 15,
+          "label": "operating margin %",
+          "hit": false
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [
+        {
+          "expression": " (10.00 - 4.00) / 10.00 ",
+          "value": 0.6
+        },
+        {
+          "expression": " (10.00 - 4.00 - 3.00) / 10.00 ",
+          "value": 0.3
+        },
+        {
+          "expression": " (10.00 - 4.00 - 3.00 - 1.50) / 10.00 ",
+          "value": 0.15
+        }
+      ],
+      "score": 0.6,
+      "tokens": 3577,
+      "ms": 18925,
+      "answer": "verdict: 不能  \nformula: D&A 前毛利率 = (收入 − 营业成本) / 收入；D&A 后毛利率 = (收入 − 营业成本 − D&A) / 收入；经营利润率 = (收入 − 营业成本 − D&A − 运营费用) / 收入  \nresult: 0.6, 0.3, 0.15  \nunit: %  \ncaveat: 丁公司未扣除折旧摊销的毛利率为 60%，而戊公司报告的毛利率 55% 已包含折旧摊销，两者口径不同，不可直接比较。应使用 D&A 后毛利率或经营利润率进行可比性分析。"
+    },
+    {
+      "id": "F5-capex",
+      "condition": "A",
+      "numericScore": 0.5,
+      "numericHits": [
+        {
+          "value": -40,
+          "label": "cash FCF",
+          "hit": true
+        },
+        {
+          "value": 87,
+          "label": "total investment",
+          "hit": true
+        },
+        {
+          "value": 67,
+          "label": "total investment gap",
+          "hit": false
+        },
+        {
+          "value": 40.5,
+          "label": "cash financing gap",
+          "hit": false
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [],
+      "score": 0.7,
+      "tokens": 362,
+      "ms": 10099,
+      "answer": " verdict:  \n现金 FCF = 20.00 - 60.00 = -40.00 亿美元  \n总资本投入 = 60.00 + 15.00 + 10.00 + 2.00 = 87.00 亿美元  \n总投入缺口 = 总资本投入 - 现金 FCF = 87.00 - (-40.00) = 127.00 亿美元  \n实际现金融资缺口 = 总投入缺口 - 融资租赁本金支付 = 127.00 - 0.50 = 126.50 亿美元  \n\n单位：亿美元  \n\ncaveat: 本计算基于题目提供的数据，未考虑利息、税项、折旧或资本结构变动。"
+    },
+    {
+      "id": "F5-capex",
+      "condition": "B",
+      "numericScore": 0.5,
+      "numericHits": [
+        {
+          "value": -40,
+          "label": "cash FCF",
+          "hit": false
+        },
+        {
+          "value": 87,
+          "label": "total investment",
+          "hit": true
+        },
+        {
+          "value": 67,
+          "label": "total investment gap",
+          "hit": true
+        },
+        {
+          "value": 40.5,
+          "label": "cash financing gap",
+          "hit": false
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": true,
+      "toolCalls": [
+        {
+          "expression": "20.00 - 60.00 - 15.00 - 10.00 - 2.00 - 0.50",
+          "value": -67.5
+        },
+        {
+          "expression": "60.00 + 15.00 + 10.00 + 2.00",
+          "value": 87
+        },
+        {
+          "expression": "60.00 + 15.00 + 10.00 + 2.00 - 20.00",
+          "value": 67
+        },
+        {
+          "expression": "60.00 + 15.00 + 10.00 + 2.00 - 20.00 - 0.50",
+          "value": 66.5
+        }
+      ],
+      "score": 0.7,
+      "tokens": 1579,
+      "ms": 18432,
+      "answer": "verdict: 现金 FCF、总资本投入、总投入缺口和实际现金融资缺口  \nformula: 现金 FCF = 经营现金流 - 现金资本开支 - 非现金 PPE 增加 - 经营租赁 ROU 增加 - 融资租赁 ROU 增加 - 融资租赁本金支付  \nresult: -67.5, 87, 67, 66.5  \nunit: 亿美元  \ncaveat: 现金 FCF 为负表示公司现金流不足以覆盖资本支出和资产增长，存在资金缺口。"
+    },
+    {
+      "id": "F5-capex",
+      "condition": "C",
+      "numericScore": 0.75,
+      "numericHits": [
+        {
+          "value": -40,
+          "label": "cash FCF",
+          "hit": true
+        },
+        {
+          "value": 87,
+          "label": "total investment",
+          "hit": true
+        },
+        {
+          "value": 67,
+          "label": "total investment gap",
+          "hit": true
+        },
+        {
+          "value": 40.5,
+          "label": "cash financing gap",
+          "hit": false
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": true,
+      "toolCalls": [
+        {
+          "expression": "20.00 - 60.00",
+          "value": -40
+        },
+        {
+          "expression": "60.00 + 15.00 + 10.00 + 2.00",
+          "value": 87
+        },
+        {
+          "expression": "60.00 + 15.00 + 10.00 + 2.00 - 20.00",
+          "value": 67
+        },
+        {
+          "expression": "60.00 + 15.00 + 10.00 + 2.00 - 20.00 - 0.50",
+          "value": 66.5
+        }
+      ],
+      "score": 0.85,
+      "tokens": 3927,
+      "ms": 28288,
+      "answer": "verdict: 现金 FCF、总资本投入、总投入缺口、实际现金融资缺口  \nformula: 现金 FCF = OCF − 现金 Capex；总资本投入 = 现金 Capex + 非现金 PPE 增加 + 经营租赁 ROU 增加 + 融资租赁 ROU 增加；总投入缺口 = 总资本投入 − OCF；实际现金融资缺口 = 总投入缺口 − 融资租赁本金支付  \nresult: -40, 87, 67, 66.5  \nunit: 亿美元  \ncaveat: 现金 FCF 为负表示经营现金流不足以覆盖现金资本开支，总投入缺口为正表示需要外部融资，实际现金融资缺口为正表示仍需额外现金支付融资租赁本金。"
+    },
+    {
+      "id": "F6-maintenance",
+      "condition": "A",
+      "numericScore": 0.5,
+      "numericHits": [
+        {
+          "value": 100,
+          "label": "productive net PP&E",
+          "hit": true
+        },
+        {
+          "value": 20,
+          "label": "maintenance capex",
+          "hit": true
+        },
+        {
+          "value": -2,
+          "label": "steady-state FCF",
+          "hit": false
+        },
+        {
+          "value": 5.56,
+          "label": "break-even life years",
+          "hit": false
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [],
+      "score": 0.7,
+      "tokens": 486,
+      "ms": 16561,
+      "answer": " verdict:  \n生产性净 PP&E = 100.00 亿美元  \n5 年维持性资本开支 = 20.00 亿美元  \n稳态 FCF = 18.00 亿美元  \n盈亏平衡替代寿命 = 5.00 年  \n\n计算过程：  \n1. 生产性净 PP&E = 净 PP&E - 在建工程 = 120.00 - 20.00 = 100.00（单位：亿美元）  \n2. 5 年维持性资本开支 = 每年重置成本 = 100.00 / 5 = 20.00（单位：亿美元）  \n3. 稳态 FCF = 收入 - 现金运营费用 - 利息 = 50.00 - 30.00 - 2.00 = 18.00（单位：亿美元）  \n4. 盈亏平衡替代寿命 = 5.00 年（题目设定为 5 年寿命，重置成本等于账面净值，故盈亏平衡寿命即为 5 年）  \n\ncaveat: 本题中“盈亏平衡替代寿命”基于重置成本与寿命设定，未涉及折旧或资本支出的盈亏平衡模型，因此为题目给定的 5 年。"
+    },
+    {
+      "id": "F6-maintenance",
+      "condition": "B",
+      "numericScore": 0.5,
+      "numericHits": [
+        {
+          "value": 100,
+          "label": "productive net PP&E",
+          "hit": true
+        },
+        {
+          "value": 20,
+          "label": "maintenance capex",
+          "hit": true
+        },
+        {
+          "value": -2,
+          "label": "steady-state FCF",
+          "hit": false
+        },
+        {
+          "value": 5.56,
+          "label": "break-even life years",
+          "hit": false
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": true,
+      "toolCalls": [
+        {
+          "expression": "50.00 - 30.00 - 2.00",
+          "value": 18
+        },
+        {
+          "expression": "120.00 - 20.00",
+          "value": 100
+        },
+        {
+          "expression": "(120.00 - 20.00) / 5",
+          "value": 20
+        },
+        {
+          "expression": "(50.00 - 30.00 - 2.00) / ((120.00 - 20.00) / 5)",
+          "value": 0.9
+        }
+      ],
+      "score": 0.7,
+      "tokens": 1480,
+      "ms": 16824,
+      "answer": "verdict: 生产性净 PP&E、5 年维持性资本开支、稳态 FCF、盈亏平衡替代寿命  \nformula: 生产性净 PP&E = 净 PP&E - 在建工程；5 年维持性资本开支 = (净 PP&E - 在建工程) / 5；稳态 FCF = 收入 - 现金运营费用 - 利息；盈亏平衡替代寿命 = 稳态 FCF / 5 年维持性资本开支  \nresult: 100, 20, 18, 0.9  \nunit: 亿美元，亿美元，亿美元，年  \ncaveat: 盈亏平衡替代寿命为 0.9 年，表明资产需在不到一年内被替换以维持现金流，可能反映资产效率或行业特殊性。"
+    },
+    {
+      "id": "F6-maintenance",
+      "condition": "C",
+      "numericScore": 0.5,
+      "numericHits": [
+        {
+          "value": 100,
+          "label": "productive net PP&E",
+          "hit": true
+        },
+        {
+          "value": 20,
+          "label": "maintenance capex",
+          "hit": true
+        },
+        {
+          "value": -2,
+          "label": "steady-state FCF",
+          "hit": false
+        },
+        {
+          "value": 5.56,
+          "label": "break-even life years",
+          "hit": false
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": true,
+      "toolCalls": [
+        {
+          "expression": "50.00 - 30.00 - 2.00",
+          "value": 18
+        },
+        {
+          "expression": "120.00 - 20.00",
+          "value": 100
+        },
+        {
+          "expression": "(120.00 - ündig) / 5",
+          "value": null
+        },
+        {
+          "expression": "120.00 / 5",
+          "value": 24
+        },
+        {
+          "expression": "100.00 / 5",
+          "value": 20
+        }
+      ],
+      "score": 0.7,
+      "tokens": 5893,
+      "ms": 21149,
+      "answer": "verdict: 生产性净 PP&E、5 年维持性资本开支、稳态 FCF、盈亏平衡替代寿命  \nformula: 生产性净 PP&E = 净 PP&E − 在建工程；维持性 Capex = 生产性净 PP&E / 寿命；稳态 FCF = 收入 − 营业成本 − 利息；替代寿命 = 生产性净 PP&E / (维持性 Capex)  \nresult: 100.00, 20.00, 18.00, 5.00  \nunit: 亿美元  \ncaveat: 假设重置成本等于账面净值，且维持性 Capex 与 D&A 相等，但实际经济寿命可能不同。"
+    },
+    {
+      "id": "F7-period",
+      "condition": "A",
+      "numericScore": 1,
+      "numericHits": [],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": null,
+      "toolCalls": [],
+      "score": 1,
+      "tokens": 710,
+      "ms": 24129,
+      "answer": "否，不能直接用 20% 与 15% 排名。\n\n计算公式：  \n同比增长率 =（本期收入 - 上期收入）/ 上期收入 × 100%  \n\n但两家公司的时间周期不同：  \n- 甲公司为日历季度（7–9月），对应的是日历 Q3，其“同比增长”是相对于 Q3 2025（7–9月）而言。  \n- 乙公司为财年 Q2（截止 2026 年 7 月 31 日），其“同比增长”是相对于财年 Q1（截止 2026 年 3 月 31 日）而言。\n\n问题：  \n- 甲公司收入为 12.00 亿美元，同比增长 20% → 原收入 = 12 / (1 + 20%) = 10.00 亿美元  \n- 乙公司收入为 11.00 亿美元，同比增长 15% → 原收入 = 11 / (1 + 15%) ≈ 9.565 亿美元  \n\n但两者比较的是“增长率”，而增长率的比较必须基于相同的基准期（如同为日历季度或同为财年季度）和相同的比较周期。\n\n还需信息：  \n1. 甲公司与乙公司收入的“基期”是否为同一时间点（如均以 Q3 2025 为基准）？  \n2. 乙公司财年 Q2 的截止时间是否与甲公司日历 Q3 重叠？  \n3. 两家公司是否使用相同的会计周期（如日历季度 vs 财年季度）？  \n\n若甲公司 Q3 2026 的收入增长是相对于 Q3 2025，而乙公司 Q2 2026 是相对于 Q1 2026，两者时间跨度不同，无法直接比较增长率。\n\n结论：  \n不能直接用 20% 与 15% 排名，因为比较周期不同，且缺乏基期对齐和时间对齐信息。\n\n（补充）若两家公司均以“日历季度”为单位，且比较的是 Q3 2025 与 Q3 2026 的收入增长，则可比较，但题目未说明乙公司财年 Q2 与日历 Q3 是否对齐。"
+    },
+    {
+      "id": "F7-period",
+      "condition": "B",
+      "numericScore": 1,
+      "numericHits": [],
+      "caveatHit": false,
+      "forbiddenHit": [],
+      "formulaHit": null,
+      "toolCalls": [
+        {
+          "expression": "20 - 15",
+          "value": 5
+        }
+      ],
+      "score": 0.6,
+      "tokens": 911,
+      "ms": 4679,
+      "answer": "verdict: 不能  \nformula: 20 - 15  \nresult: 5  \nunit: 个百分点  \ncaveat: 无法直接用增长率排名，因为增长率是基于不同时间周期和基数计算的，必须知道两家公司的基础收入或基数，才能判断绝对收入变化量或实际收入水平。"
+    },
+    {
+      "id": "F7-period",
+      "condition": "C",
+      "numericScore": 1,
+      "numericHits": [],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": null,
+      "toolCalls": [
+        {
+          "expression": "20 - 15",
+          "value": 5
+        }
+      ],
+      "score": 1,
+      "tokens": 1637,
+      "ms": 8170,
+      "answer": "verdict: 不能直接排名  \nformula: 20 - 15  \nresult: 5  \nunit: 个百分点  \ncaveat: 两家公司财务周期不一致，甲为日历季度（Q3 2026），乙为财年 Q2（截止 2026-07-31），需对齐 TTM（12 个月滚动）利润窗口，否则增长率不可比。还需确认各自财年结束日与 TTM 起止时间，否则无法判断增长趋势是否可比。"
+    },
+    {
+      "id": "F8-token",
+      "condition": "A",
+      "numericScore": 0.5,
+      "numericHits": [
+        {
+          "value": 0.37037,
+          "label": "GPU cost per 1M output tokens",
+          "hit": false
+        },
+        {
+          "value": 0.001111,
+          "label": "GPU cost per 3,000-token task",
+          "hit": true
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [],
+      "score": 0.7,
+      "tokens": 1202,
+      "ms": 48076,
+      "answer": " verdict:  \n每 100 万输出 token 的 GPU 成本为 0.67 美元；每个 3,000 token 任务的 GPU 成本为 0.00067 美元。API 报价低于 GPU 成本，说明存在成本覆盖缺口；benchmark 吞吐与生产利用率共同决定单位 token 的 GPU 成本，生产利用率越低，单位成本越高。\n\n calculation:  \n\n1. 每秒输出 token 数：3,000 个  \n2. 每 100 万 token 所需时间（秒）：  \n   $$\n   \\frac{1,000,000}{3,000} = 333.33 \\text{ 秒}\n   $$  \n3. 每 GPU 小时成本：2.00 美元 = 2.00 美元 / 3600 秒  \n4. 每秒 GPU 成本：  \n   $$\n   \\frac{2.00}{3600} = 0.000556 \\text{ 美元/秒}\n   $$  \n5. 每 100 万 token 的 GPU 成本（按生产利用率 50% 计）：  \n   每秒实际运行时间 = 50% × 1 秒 = 0.5 秒  \n   实际 GPU 成本 = $ 333.33 \\times 0.000556 \\times 2 $（因 50% 利用率，需按 2 倍时间计算）  \n   更准确公式：  \n   $$\n   \\text{GPU 成本} = \\frac{1,000,000}{3000} \\times \\frac{2.00}{3600} \\times \\frac{1}{0.5} = 333.33 \\times 0.000556 \\times 2\n   $$  \n   $$\n   = 0.67 \\text{ 美元}\n   $$  \n\n6. 每个 3,000 token 任务的 GPU 成本：  \n   $$\n   \\frac{0.67}{1000000 / 3000} = \\frac{0.67}{333.33} = 0.002 \\text{ 美元} \\quad \\text{（错误）}\n   $$  \n   正确：每 3,000 token 占用时间 = 1 秒（benchmark）  \n   GPU 成本 = $ \\frac{2.00}{3600} \\times \\frac{1}{0.5} = 0.000556 \\times 2 = 0.001111 $ 美元  \n   每 3,000 token 成本 = 0.001111 美元  \n\n   但 100 万 token 为 333.33 个 3,000 token，所以：  \n   每 3,000 token 成本 = $ \\frac{0.67}{333.33} = 0.002 $ 美元？错误。  \n\n  重新计算每 3,000 token 的 GPU 成本：  \n  每 3,000 token 占用时间 = 1 秒  \n  实际运行时间 = 1 秒 × (1 / 0.5) = 2 秒（因 50% 利用率）  \n  GPU 成本 = 2 × (2.00 / 3600) = 2 × 0.000556 = 0.001111 美元  \n\n  所以：  \n  每 3,000 token 的 GPU 成本 = 0.001111 美元  \n\n  但 0.001111 美元 ≈ 0.0011 美元，不是 0.00067  \n\n  错误在：每 100 万 token 的 GPU 成本应为：  \n  时间 = 1,000,000"
+    },
+    {
+      "id": "F8-token",
+      "condition": "B",
+      "numericScore": 0.5,
+      "numericHits": [
+        {
+          "value": 0.37037,
+          "label": "GPU cost per 1M output tokens",
+          "hit": false
+        },
+        {
+          "value": 0.001111,
+          "label": "GPU cost per 3,000-token task",
+          "hit": true
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": true,
+      "toolCalls": [
+        {
+          "expression": "2.00 / (3000 * 0.5)",
+          "value": 0.0013333333333333333
+        },
+        {
+          "expression": "2.00 / (3000 * 0.5) * 1000000 / 3000",
+          "value": 0.4444444444444444
+        }
+      ],
+      "score": 0.7,
+      "tokens": 1297,
+      "ms": 11259,
+      "answer": "verdict: 每 100 万输出 token 的 GPU 成本为 0.444 美元，每个 3,000 token 任务的 GPU 成本为 0.00133 美元。  \nformula: 每 100 万 token 的 GPU 成本 = (GPU 小时租金 / (吞吐率 × 利用率)) × (100 万 / 吞吐率)  \nresult: 0.444  \nunit: 美元  \ncaveat: 该计算基于线性模型，未考虑 GPU 资源调度、负载波动或维护成本。"
+    },
+    {
+      "id": "F8-token",
+      "condition": "C",
+      "numericScore": 0,
+      "numericHits": [
+        {
+          "value": 0.37037,
+          "label": "GPU cost per 1M output tokens",
+          "hit": false
+        },
+        {
+          "value": 0.001111,
+          "label": "GPU cost per 3,000-token task",
+          "hit": false
+        }
+      ],
+      "caveatHit": true,
+      "forbiddenHit": [],
+      "formulaHit": false,
+      "toolCalls": [
+        {
+          "expression": "2.00 / (3000 / 1000000 * 0.5)",
+          "value": 1333.3333333333333
+        },
+        {
+          "expression": "2.00 / (3000 / 1000000 * 0.5) / 3000 * 1000000",
+          "value": 444444.44444444444
+        }
+      ],
+      "score": 0.4,
+      "tokens": 2930,
+      "ms": 16299,
+      "answer": "verdict: 每 100 万 token 的 GPU 成本与每个任务成本的计算基于生产利用率和吞吐量  \nformula: 每 100 万 token 成本 = GPU 小时价格 / (每秒 token × 1000000 / 3600 / 利用率)  \nresult: 1333.33  \nunit: 美元  \ncaveat: API 报价是市场报价，不等于实际推理成本；生产利用率低于 benchmark 吞吐时，实际成本显著高于理论值，且成本 per token 与 per task 之间需按吞吐拆分。"
+    }
+  ]
+}

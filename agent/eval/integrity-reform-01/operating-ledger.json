@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-09T11:59:51.369Z",
+  "evidence": "REAL_TOOL + REAL_VALIDATOR",
+  "first": {
+    "ok": true,
+    "code": null
+  },
+  "second": {
+    "ok": true,
+    "code": null,
+    "answer": "synthetic research"
+  },
+  "executions": [
+    {
+      "company": "Company-A",
+      "period": "2026-09-30",
+      "question": "q1",
+      "currency": "USD",
+      "capacityHours": 100
+    },
+    {
+      "company": "Company-B",
+      "period": "2026-09-30",
+      "question": "q2",
+      "currency": "USD",
+      "capacityHours": 100
+    }
+  ],
+  "reproduced": true
+}

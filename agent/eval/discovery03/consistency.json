@@ -1,0 +1,164 @@
+{
+  "generatedAt": "2026-12-09T12:41:39.818Z",
+  "evidence": "OFFLINE_TEXT_CHECK",
+  "checked": 31,
+  "passed": 31,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "knowledge-records",
+      "ok": true,
+      "detail": "records=10"
+    },
+    {
+      "id": "formula-runs",
+      "ok": true,
+      "detail": "results=24"
+    },
+    {
+      "id": "formula-v2",
+      "ok": true,
+      "detail": "results=4"
+    },
+    {
+      "id": "flowcredit-on",
+      "ok": true,
+      "detail": "results=4"
+    },
+    {
+      "id": "flowcredit-off",
+      "ok": true,
+      "detail": "results=4"
+    },
+    {
+      "id": "mean-A",
+      "ok": true,
+      "detail": "A=0.595"
+    },
+    {
+      "id": "mean-B",
+      "ok": true,
+      "detail": "B=0.631"
+    },
+    {
+      "id": "mean-C",
+      "ok": true,
+      "detail": "C=0.664"
+    },
+    {
+      "id": "mean-C-v2",
+      "ok": true,
+      "detail": "Cv2=0.665"
+    },
+    {
+      "id": "report-means",
+      "ok": true,
+      "detail": "report means"
+    },
+    {
+      "id": "on-calculate-zero",
+      "ok": true,
+      "detail": "on=0"
+    },
+    {
+      "id": "off-calculate-five",
+      "ok": true,
+      "detail": "off=5"
+    },
+    {
+      "id": "report-tool-gap",
+      "ok": true,
+      "detail": "report tool gap"
+    },
+    {
+      "id": "case-break-even",
+      "ok": true,
+      "detail": "values=2032,1287,3736"
+    },
+    {
+      "id": "case-required-util",
+      "ok": true,
+      "detail": "42.9/67.7/124.5 rounding"
+    },
+    {
+      "id": "report-case-values",
+      "ok": true,
+      "detail": "report break-even values"
+    },
+    {
+      "id": "report-case-margins",
+      "ok": true,
+      "detail": "report margins"
+    },
+    {
+      "id": "report-cash-gap",
+      "ok": true,
+      "detail": "cash vs non-cash gap"
+    },
+    {
+      "id": "report-nvda-bound",
+      "ok": true,
+      "detail": "NVDA upper bound"
+    },
+    {
+      "id": "assets-records",
+      "ok": true,
+      "detail": "assets knowledge"
+    },
+    {
+      "id": "judgment-ECONOMIC_KNOWLEDGE_REUSE",
+      "ok": true,
+      "detail": "ECONOMIC_KNOWLEDGE_REUSE"
+    },
+    {
+      "id": "judgment-FORMULA_SELECTION",
+      "ok": true,
+      "detail": "FORMULA_SELECTION"
+    },
+    {
+      "id": "judgment-AI_NATIVE_DATA_COVERAGE",
+      "ok": true,
+      "detail": "AI_NATIVE_DATA_COVERAGE"
+    },
+    {
+      "id": "judgment-ECONOMIC_REASONING",
+      "ok": true,
+      "detail": "ECONOMIC_REASONING"
+    },
+    {
+      "id": "judgment-AUTONOMOUS_RESEARCH",
+      "ok": true,
+      "detail": "AUTONOMOUS_RESEARCH"
+    },
+    {
+      "id": "judgment-RESEARCH_EFFICIENCY",
+      "ok": true,
+      "detail": "RESEARCH_EFFICIENCY"
+    },
+    {
+      "id": "judgment-AGENT_INCREMENTAL_VALUE",
+      "ok": true,
+      "detail": "AGENT_INCREMENTAL_VALUE"
+    },
+    {
+      "id": "stale-knowledge-always-on",
+      "ok": true,
+      "detail": "absent: 知识始终开启"
+    },
+    {
+      "id": "stale-knowledge-proven",
+      "ok": true,
+      "detail": "absent: 知识已被证明有效"
+    },
+    {
+      "id": "stale-deepseek-cost-known",
+      "ok": true,
+      "detail": "absent: DeepSeek 的真实推理成本为"
+    },
+    {
+      "id": "stale-utilization-known",
+      "ok": true,
+      "detail": "absent: 生产利用率已知"
+    }
+  ]
+}

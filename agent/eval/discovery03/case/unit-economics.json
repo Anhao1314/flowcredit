@@ -1,0 +1,792 @@
+{
+  "generatedAt": "2026-12-09T05:31:36.640Z",
+  "accessed": "2026-12-09",
+  "evidence": "PUBLIC_QUOTED + DERIVED + SCENARIO + UNKNOWN",
+  "question": "在公开 API 报价与公开 GPU 租金下，$0.60/1M 输出 token 需要多少聚合吞吐/利用率才能覆盖 H100 GPU 小时成本？",
+  "sources": {
+    "api": {
+      "provider": "DeepSeek",
+      "model": "deepseek-flash",
+      "url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "observed": {
+        "outputOffPeakUsdPer1M": 0.6,
+        "outputPeakUsdPer1M": 1.2,
+        "inputCacheMissOffPeakUsdPer1M": 0.15
+      },
+      "evidence": "PUBLIC_QUOTED (P-LIST)",
+      "note": "Off-peak output price; peak is exactly 2x. Price is a list price, not a transaction price or provider cost."
+    },
+    "gpu": [
+      {
+        "provider": "RunPod",
+        "product": "H100 SXM (Secure Cloud)",
+        "url": "https://www.runpod.io/pricing",
+        "usdPerGpuHour": 4.39,
+        "evidence": "PUBLIC_QUOTED (P-LIST)"
+      },
+      {
+        "provider": "CoreWeave",
+        "product": "8x H100 spot",
+        "url": "https://www.coreweave.com/pricing",
+        "usdPerGpuHour": 2.78,
+        "evidence": "PUBLIC_QUOTED (P-TXN approximate)"
+      },
+      {
+        "provider": "CoreWeave",
+        "product": "8x H100 on-demand",
+        "url": "https://www.coreweave.com/pricing",
+        "usdPerGpuHour": 8.07,
+        "evidence": "PUBLIC_QUOTED (P-LIST)"
+      }
+    ],
+    "benchmark": {
+      "nvidiaTpsPerUser": 66,
+      "nvidiaClaimUsdPer1M": 0.09,
+      "nvidiaUrl": "https://www.nvidia.com/en-us/data-center/h100/",
+      "evidence": "PUBLIC_QUOTED (vendor TCO claim, not third-party benchmark)",
+      "note": "66 TPS/user is a vendor TPS-per-user claim for GPT-OSS-120B on vLLM; not a benchmark for deepseek-flash."
+    }
+  },
+  "inputs": {
+    "pricePerMillion": 0.6,
+    "pricePerToken": 6e-7,
+    "taskTokens": 3000,
+    "benchmarkTps": 3000,
+    "utilizationScenarios": [
+      0.5,
+      1
+    ]
+  },
+  "rows": [
+    {
+      "provider": "RunPod",
+      "product": "H100 SXM (Secure Cloud)",
+      "url": "https://www.runpod.io/pricing",
+      "usdPerGpuHour": 4.39,
+      "evidence": "PUBLIC_QUOTED (P-LIST)",
+      "costPerSecond": 0.0012194444444444444,
+      "breakEvenTps": 2032.4074074074074,
+      "nvidiaUsers": 30.79405162738496,
+      "requiredUtilizationAtBenchmark": 67.74691358024691,
+      "utilizationRows": [
+        {
+          "utilization": 0.5,
+          "costPerMillion": 0.812962962962963,
+          "marginPct": -35.493827160493844,
+          "costPerTask": 0.0024388888888888893
+        },
+        {
+          "utilization": 1,
+          "costPerMillion": 0.4064814814814815,
+          "marginPct": 32.25308641975308,
+          "costPerTask": 0.0012194444444444447
+        }
+      ]
+    },
+    {
+      "provider": "CoreWeave",
+      "product": "8x H100 spot",
+      "url": "https://www.coreweave.com/pricing",
+      "usdPerGpuHour": 2.78,
+      "evidence": "PUBLIC_QUOTED (P-TXN approximate)",
+      "costPerSecond": 0.0007722222222222222,
+      "breakEvenTps": 1287.0370370370372,
+      "nvidiaUsers": 19.500561167227836,
+      "requiredUtilizationAtBenchmark": 42.90123456790124,
+      "utilizationRows": [
+        {
+          "utilization": 0.5,
+          "costPerMillion": 0.5148148148148147,
+          "marginPct": 14.197530864197544,
+          "costPerTask": 0.0015444444444444442
+        },
+        {
+          "utilization": 1,
+          "costPerMillion": 0.25740740740740736,
+          "marginPct": 57.09876543209877,
+          "costPerTask": 0.0007722222222222221
+        }
+      ]
+    },
+    {
+      "provider": "CoreWeave",
+      "product": "8x H100 on-demand",
+      "url": "https://www.coreweave.com/pricing",
+      "usdPerGpuHour": 8.07,
+      "evidence": "PUBLIC_QUOTED (P-LIST)",
+      "costPerSecond": 0.0022416666666666665,
+      "breakEvenTps": 3736.111111111111,
+      "nvidiaUsers": 56.607744107744104,
+      "requiredUtilizationAtBenchmark": 124.53703703703702,
+      "utilizationRows": [
+        {
+          "utilization": 0.5,
+          "costPerMillion": 1.4944444444444445,
+          "marginPct": -149.0740740740741,
+          "costPerTask": 0.004483333333333333
+        },
+        {
+          "utilization": 1,
+          "costPerMillion": 0.7472222222222222,
+          "marginPct": -24.53703703703704,
+          "costPerTask": 0.0022416666666666665
+        }
+      ]
+    }
+  ],
+  "nvidiaCrossCheck": {
+    "pricePerMillion": 0.09,
+    "impliedTps": 13549.382716049382,
+    "impliedUsers": 205.29367751589973
+  },
+  "benchmarkSensitivity": [
+    {
+      "benchmarkTps": 1000,
+      "rows": [
+        {
+          "provider": "RunPod",
+          "product": "H100 SXM (Secure Cloud)",
+          "requiredUtilizationPct": 203.24074074074073
+        },
+        {
+          "provider": "CoreWeave",
+          "product": "8x H100 spot",
+          "requiredUtilizationPct": 128.70370370370372
+        },
+        {
+          "provider": "CoreWeave",
+          "product": "8x H100 on-demand",
+          "requiredUtilizationPct": 373.6111111111111
+        }
+      ]
+    },
+    {
+      "benchmarkTps": 2000,
+      "rows": [
+        {
+          "provider": "RunPod",
+          "product": "H100 SXM (Secure Cloud)",
+          "requiredUtilizationPct": 101.62037037037037
+        },
+        {
+          "provider": "CoreWeave",
+          "product": "8x H100 spot",
+          "requiredUtilizationPct": 64.35185185185186
+        },
+        {
+          "provider": "CoreWeave",
+          "product": "8x H100 on-demand",
+          "requiredUtilizationPct": 186.80555555555554
+        }
+      ]
+    },
+    {
+      "benchmarkTps": 3000,
+      "rows": [
+        {
+          "provider": "RunPod",
+          "product": "H100 SXM (Secure Cloud)",
+          "requiredUtilizationPct": 67.74691358024691
+        },
+        {
+          "provider": "CoreWeave",
+          "product": "8x H100 spot",
+          "requiredUtilizationPct": 42.90123456790124
+        },
+        {
+          "provider": "CoreWeave",
+          "product": "8x H100 on-demand",
+          "requiredUtilizationPct": 124.53703703703702
+        }
+      ]
+    },
+    {
+      "benchmarkTps": 4000,
+      "rows": [
+        {
+          "provider": "RunPod",
+          "product": "H100 SXM (Secure Cloud)",
+          "requiredUtilizationPct": 50.81018518518518
+        },
+        {
+          "provider": "CoreWeave",
+          "product": "8x H100 spot",
+          "requiredUtilizationPct": 32.17592592592593
+        },
+        {
+          "provider": "CoreWeave",
+          "product": "8x H100 on-demand",
+          "requiredUtilizationPct": 93.40277777777777
+        }
+      ]
+    }
+  ],
+  "calculations": [
+    {
+      "id": "price_per_token_usd",
+      "formula": "p / 1000000",
+      "inputs": {
+        "p": 0.6
+      },
+      "value": 6e-7,
+      "unit": "USD/token",
+      "note": "off-peak output list price",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "gpu_cost_per_second_RunPod_H100_SXM_Secure_Cloud_",
+      "formula": "usd / 3600",
+      "inputs": {
+        "usd": 4.39
+      },
+      "value": 0.0012194444444444444,
+      "unit": "USD/GPU-second",
+      "note": "RunPod H100 SXM (Secure Cloud)",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "break_even_tps_RunPod_H100_SXM_Secure_Cloud_",
+      "formula": "cps / ppt",
+      "inputs": {
+        "cps": 0.0012194444444444444,
+        "ppt": 6e-7
+      },
+      "value": 2032.4074074074074,
+      "unit": "tokens/second",
+      "note": "aggregate output throughput needed to cover GPU cost at the list price",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "break_even_concurrent_users_RunPod_H100_SXM_Secure_Cloud_",
+      "formula": "tps / tpsuser",
+      "inputs": {
+        "tps": 2032.4074074074074,
+        "tpsuser": 66
+      },
+      "value": 30.79405162738496,
+      "unit": "concurrent users",
+      "note": "cross-check against NVIDIA 66 TPS/user claim; model mapping UNKNOWN",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "cost_per_million_RunPod_H100_SXM_Secure_Cloud__u50",
+      "formula": "cps / (tps * u) * 1000000",
+      "inputs": {
+        "cps": 0.0012194444444444444,
+        "tps": 3000,
+        "u": 0.5
+      },
+      "value": 0.812962962962963,
+      "unit": "USD/1M tokens",
+      "note": "GPU cost at 50% utilization, 3000 tok/s benchmark",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "margin_RunPod_H100_SXM_Secure_Cloud__u50",
+      "formula": "(p - c) / p * 100",
+      "inputs": {
+        "p": 0.6,
+        "c": 0.812962962962963
+      },
+      "value": -35.493827160493844,
+      "unit": "%",
+      "note": "gross margin on GPU cost only; excludes other costs",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "cost_per_task_RunPod_H100_SXM_Secure_Cloud__u50",
+      "formula": "cpm * task / 1000000",
+      "inputs": {
+        "cpm": 0.812962962962963,
+        "task": 3000
+      },
+      "value": 0.0024388888888888893,
+      "unit": "USD/task",
+      "note": "GPU cost per 3000-token task",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "cost_per_million_RunPod_H100_SXM_Secure_Cloud__u100",
+      "formula": "cps / (tps * u) * 1000000",
+      "inputs": {
+        "cps": 0.0012194444444444444,
+        "tps": 3000,
+        "u": 1
+      },
+      "value": 0.4064814814814815,
+      "unit": "USD/1M tokens",
+      "note": "GPU cost at 100% utilization, 3000 tok/s benchmark",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "margin_RunPod_H100_SXM_Secure_Cloud__u100",
+      "formula": "(p - c) / p * 100",
+      "inputs": {
+        "p": 0.6,
+        "c": 0.4064814814814815
+      },
+      "value": 32.25308641975308,
+      "unit": "%",
+      "note": "gross margin on GPU cost only; excludes other costs",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "cost_per_task_RunPod_H100_SXM_Secure_Cloud__u100",
+      "formula": "cpm * task / 1000000",
+      "inputs": {
+        "cpm": 0.4064814814814815,
+        "task": 3000
+      },
+      "value": 0.0012194444444444447,
+      "unit": "USD/task",
+      "note": "GPU cost per 3000-token task",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "required_utilization_RunPod_H100_SXM_Secure_Cloud_",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 2032.4074074074074,
+        "bench": 3000
+      },
+      "value": 67.74691358024691,
+      "unit": "%",
+      "note": "required utilization at 3000 tok/s benchmark",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "gpu_cost_per_second_CoreWeave_8x_H100_spot",
+      "formula": "usd / 3600",
+      "inputs": {
+        "usd": 2.78
+      },
+      "value": 0.0007722222222222222,
+      "unit": "USD/GPU-second",
+      "note": "CoreWeave 8x H100 spot",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "break_even_tps_CoreWeave_8x_H100_spot",
+      "formula": "cps / ppt",
+      "inputs": {
+        "cps": 0.0007722222222222222,
+        "ppt": 6e-7
+      },
+      "value": 1287.0370370370372,
+      "unit": "tokens/second",
+      "note": "aggregate output throughput needed to cover GPU cost at the list price",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "break_even_concurrent_users_CoreWeave_8x_H100_spot",
+      "formula": "tps / tpsuser",
+      "inputs": {
+        "tps": 1287.0370370370372,
+        "tpsuser": 66
+      },
+      "value": 19.500561167227836,
+      "unit": "concurrent users",
+      "note": "cross-check against NVIDIA 66 TPS/user claim; model mapping UNKNOWN",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "cost_per_million_CoreWeave_8x_H100_spot_u50",
+      "formula": "cps / (tps * u) * 1000000",
+      "inputs": {
+        "cps": 0.0007722222222222222,
+        "tps": 3000,
+        "u": 0.5
+      },
+      "value": 0.5148148148148147,
+      "unit": "USD/1M tokens",
+      "note": "GPU cost at 50% utilization, 3000 tok/s benchmark",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "margin_CoreWeave_8x_H100_spot_u50",
+      "formula": "(p - c) / p * 100",
+      "inputs": {
+        "p": 0.6,
+        "c": 0.5148148148148147
+      },
+      "value": 14.197530864197544,
+      "unit": "%",
+      "note": "gross margin on GPU cost only; excludes other costs",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "cost_per_task_CoreWeave_8x_H100_spot_u50",
+      "formula": "cpm * task / 1000000",
+      "inputs": {
+        "cpm": 0.5148148148148147,
+        "task": 3000
+      },
+      "value": 0.0015444444444444442,
+      "unit": "USD/task",
+      "note": "GPU cost per 3000-token task",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "cost_per_million_CoreWeave_8x_H100_spot_u100",
+      "formula": "cps / (tps * u) * 1000000",
+      "inputs": {
+        "cps": 0.0007722222222222222,
+        "tps": 3000,
+        "u": 1
+      },
+      "value": 0.25740740740740736,
+      "unit": "USD/1M tokens",
+      "note": "GPU cost at 100% utilization, 3000 tok/s benchmark",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "margin_CoreWeave_8x_H100_spot_u100",
+      "formula": "(p - c) / p * 100",
+      "inputs": {
+        "p": 0.6,
+        "c": 0.25740740740740736
+      },
+      "value": 57.09876543209877,
+      "unit": "%",
+      "note": "gross margin on GPU cost only; excludes other costs",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "cost_per_task_CoreWeave_8x_H100_spot_u100",
+      "formula": "cpm * task / 1000000",
+      "inputs": {
+        "cpm": 0.25740740740740736,
+        "task": 3000
+      },
+      "value": 0.0007722222222222221,
+      "unit": "USD/task",
+      "note": "GPU cost per 3000-token task",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "required_utilization_CoreWeave_8x_H100_spot",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 1287.0370370370372,
+        "bench": 3000
+      },
+      "value": 42.90123456790124,
+      "unit": "%",
+      "note": "required utilization at 3000 tok/s benchmark",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "gpu_cost_per_second_CoreWeave_8x_H100_on_demand",
+      "formula": "usd / 3600",
+      "inputs": {
+        "usd": 8.07
+      },
+      "value": 0.0022416666666666665,
+      "unit": "USD/GPU-second",
+      "note": "CoreWeave 8x H100 on-demand",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "break_even_tps_CoreWeave_8x_H100_on_demand",
+      "formula": "cps / ppt",
+      "inputs": {
+        "cps": 0.0022416666666666665,
+        "ppt": 6e-7
+      },
+      "value": 3736.111111111111,
+      "unit": "tokens/second",
+      "note": "aggregate output throughput needed to cover GPU cost at the list price",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "break_even_concurrent_users_CoreWeave_8x_H100_on_demand",
+      "formula": "tps / tpsuser",
+      "inputs": {
+        "tps": 3736.111111111111,
+        "tpsuser": 66
+      },
+      "value": 56.607744107744104,
+      "unit": "concurrent users",
+      "note": "cross-check against NVIDIA 66 TPS/user claim; model mapping UNKNOWN",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "cost_per_million_CoreWeave_8x_H100_on_demand_u50",
+      "formula": "cps / (tps * u) * 1000000",
+      "inputs": {
+        "cps": 0.0022416666666666665,
+        "tps": 3000,
+        "u": 0.5
+      },
+      "value": 1.4944444444444445,
+      "unit": "USD/1M tokens",
+      "note": "GPU cost at 50% utilization, 3000 tok/s benchmark",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "margin_CoreWeave_8x_H100_on_demand_u50",
+      "formula": "(p - c) / p * 100",
+      "inputs": {
+        "p": 0.6,
+        "c": 1.4944444444444445
+      },
+      "value": -149.0740740740741,
+      "unit": "%",
+      "note": "gross margin on GPU cost only; excludes other costs",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "cost_per_task_CoreWeave_8x_H100_on_demand_u50",
+      "formula": "cpm * task / 1000000",
+      "inputs": {
+        "cpm": 1.4944444444444445,
+        "task": 3000
+      },
+      "value": 0.004483333333333333,
+      "unit": "USD/task",
+      "note": "GPU cost per 3000-token task",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "cost_per_million_CoreWeave_8x_H100_on_demand_u100",
+      "formula": "cps / (tps * u) * 1000000",
+      "inputs": {
+        "cps": 0.0022416666666666665,
+        "tps": 3000,
+        "u": 1
+      },
+      "value": 0.7472222222222222,
+      "unit": "USD/1M tokens",
+      "note": "GPU cost at 100% utilization, 3000 tok/s benchmark",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "margin_CoreWeave_8x_H100_on_demand_u100",
+      "formula": "(p - c) / p * 100",
+      "inputs": {
+        "p": 0.6,
+        "c": 0.7472222222222222
+      },
+      "value": -24.53703703703704,
+      "unit": "%",
+      "note": "gross margin on GPU cost only; excludes other costs",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "cost_per_task_CoreWeave_8x_H100_on_demand_u100",
+      "formula": "cpm * task / 1000000",
+      "inputs": {
+        "cpm": 0.7472222222222222,
+        "task": 3000
+      },
+      "value": 0.0022416666666666665,
+      "unit": "USD/task",
+      "note": "GPU cost per 3000-token task",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "required_utilization_CoreWeave_8x_H100_on_demand",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 3736.111111111111,
+        "bench": 3000
+      },
+      "value": 124.53703703703702,
+      "unit": "%",
+      "note": "required utilization at 3000 tok/s benchmark",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "nvidia_claim_price_per_token",
+      "formula": "p / 1000000",
+      "inputs": {
+        "p": 0.09
+      },
+      "value": 9e-8,
+      "unit": "USD/token",
+      "note": "NVIDIA vendor TCO claim $0.09/1M",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "nvidia_implied_tps",
+      "formula": "cps / ppt",
+      "inputs": {
+        "cps": 0.0012194444444444444,
+        "ppt": 9e-8
+      },
+      "value": 13549.382716049382,
+      "unit": "tokens/second",
+      "note": "RunPod $4.39/hr / NVIDIA $0.09/1M; cross-check only",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "nvidia_implied_users",
+      "formula": "tps / tpsuser",
+      "inputs": {
+        "tps": 13549.382716049382,
+        "tpsuser": 66
+      },
+      "value": 205.29367751589973,
+      "unit": "concurrent users",
+      "note": "implied users at 66 TPS/user",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "req_util_RunPod_H100_SXM_Secure_Cloud__b1000",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 2032.4074074074074,
+        "bench": 1000
+      },
+      "value": 203.24074074074073,
+      "unit": "%",
+      "note": "required utilization at 1000 tok/s",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "req_util_CoreWeave_8x_H100_spot_b1000",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 1287.0370370370372,
+        "bench": 1000
+      },
+      "value": 128.70370370370372,
+      "unit": "%",
+      "note": "required utilization at 1000 tok/s",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "req_util_CoreWeave_8x_H100_on_demand_b1000",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 3736.111111111111,
+        "bench": 1000
+      },
+      "value": 373.6111111111111,
+      "unit": "%",
+      "note": "required utilization at 1000 tok/s",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "req_util_RunPod_H100_SXM_Secure_Cloud__b2000",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 2032.4074074074074,
+        "bench": 2000
+      },
+      "value": 101.62037037037037,
+      "unit": "%",
+      "note": "required utilization at 2000 tok/s",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "req_util_CoreWeave_8x_H100_spot_b2000",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 1287.0370370370372,
+        "bench": 2000
+      },
+      "value": 64.35185185185186,
+      "unit": "%",
+      "note": "required utilization at 2000 tok/s",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "req_util_CoreWeave_8x_H100_on_demand_b2000",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 3736.111111111111,
+        "bench": 2000
+      },
+      "value": 186.80555555555554,
+      "unit": "%",
+      "note": "required utilization at 2000 tok/s",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "req_util_RunPod_H100_SXM_Secure_Cloud__b3000",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 2032.4074074074074,
+        "bench": 3000
+      },
+      "value": 67.74691358024691,
+      "unit": "%",
+      "note": "required utilization at 3000 tok/s",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "req_util_CoreWeave_8x_H100_spot_b3000",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 1287.0370370370372,
+        "bench": 3000
+      },
+      "value": 42.90123456790124,
+      "unit": "%",
+      "note": "required utilization at 3000 tok/s",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "req_util_CoreWeave_8x_H100_on_demand_b3000",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 3736.111111111111,
+        "bench": 3000
+      },
+      "value": 124.53703703703702,
+      "unit": "%",
+      "note": "required utilization at 3000 tok/s",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "req_util_RunPod_H100_SXM_Secure_Cloud__b4000",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 2032.4074074074074,
+        "bench": 4000
+      },
+      "value": 50.81018518518518,
+      "unit": "%",
+      "note": "required utilization at 4000 tok/s",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "req_util_CoreWeave_8x_H100_spot_b4000",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 1287.0370370370372,
+        "bench": 4000
+      },
+      "value": 32.17592592592593,
+      "unit": "%",
+      "note": "required utilization at 4000 tok/s",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "req_util_CoreWeave_8x_H100_on_demand_b4000",
+      "formula": "tps / bench * 100",
+      "inputs": {
+        "tps": 3736.111111111111,
+        "bench": 4000
+      },
+      "value": 93.40277777777777,
+      "unit": "%",
+      "note": "required utilization at 4000 tok/s",
+      "evidence": "DERIVED"
+    }
+  ],
+  "unknowns": [
+    "DeepSeek flash 的实际硬件/模型映射未知；不能假设它跑在单张 H100 上。",
+    "公开 API 价格不是供应商推理成本；GPU 租金不是企业采购成本。",
+    "3,000 tok/s 是情景假设，不是 deepseek-flash 的实测吞吐；需 MLPerf/厂商 benchmark 复核。",
+    "GPU 成本不含电力、网络、CPU、存储、空闲、失败重试、SLA 冗余与毛利。",
+    "实际利用率未知；本报告只计算‘要达到多少利用率’。",
+    "输入 token 未计入；若任务输入/输出比高，需另算 blended price。"
+  ],
+  "counterexamples": [
+    "若真实吞吐只有 1,000 tok/s，CoreWeave on-demand 即使 100% 利用率也无法覆盖 $0.60/1M。",
+    "若真实吞吐 4,000 tok/s，RunPod 在 50.8% 利用率即可覆盖；同样的 API 价格在更高吞吐硬件上成立。",
+    "若 GPU 采购是 CoreWeave spot（$2.78/hr），所需利用率显著低于 on-demand（$8.07/hr）。"
+  ]
+}

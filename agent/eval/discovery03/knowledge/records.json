@@ -1,0 +1,481 @@
+{
+  "version": "flowcredit.economic_knowledge/v0.1",
+  "updatedAt": "2026-12-09",
+  "principle": "每一条记录只来自已落盘的真实研究；不把单一企业经验升级为普遍规律；证据与不确定性必须同时保留。",
+  "records": [
+    {
+      "id": "rpo-contract-balance",
+      "title": "RPO 是合同余额，不是现金，也不是覆盖年限",
+      "tags": [
+        "rpo",
+        "backlog",
+        "contract",
+        "coverage",
+        "revenue",
+        "需求",
+        "合同",
+        "覆盖"
+      ],
+      "concept": "剩余履约义务（RPO / remaining performance obligation）",
+      "definition": "RPO 是已签约但尚未确认收入的合同金额；它按履约进度确认，不是现金余额，也不等于利润。",
+      "scope": [
+        "上市公司合同研究",
+        "AI 基础设施/云合同",
+        "任何使用 RPO/backlog 的收入可见度分析"
+      ],
+      "method": [
+        "先读时间分布：多少比例在 12/24 个月内确认；不要把总 RPO 当作近期收入。",
+        "近 24 个月 RPO / 当前年化收入 = 倍数；不是年限。",
+        "若要估计覆盖月数，用近 24 个月 RPO / 月均收入，并说明收入是否增长。",
+        "同时检查可取消性、take-or-pay 条款、客户集中度与合同毛利。"
+      ],
+      "errors": [
+        "把 RPO/年收入倍数写成“覆盖 N 年”。",
+        "把 RPO 当作现金或偿债来源。",
+        "忽略 RPO 的时间分布与客户集中度。",
+        "用总 RPO 除以单季收入，得到没有经济含义的倍数。"
+      ],
+      "counterexamples": [
+        "CoreWeave 2026-09-30：RPO 132.3B，36% 在 24 个月内确认；近 24 个月 RPO 47.628B / 年化 Q3 收入 14.644B = 3.25x，但这是倍数，不是 3.25 年；平均 23.814B/年，是当前年化收入的 1.63x。"
+      ],
+      "evidence": [
+        "agent/eval/discovery02/audit-d01.json#RPO-1",
+        "agent/eval/discovery01/coreweave-research.json"
+      ],
+      "uncertainty": [
+        "合同毛利率",
+        "取消/违约条款",
+        "客户信用",
+        "RPO 的 AI/非 AI 拆分"
+      ]
+    },
+    {
+      "id": "restricted-cash-liquidity",
+      "title": "受限现金不是可用流动性；净债务要用可用现金扣减",
+      "tags": [
+        "cash",
+        "restricted",
+        "liquidity",
+        "net debt",
+        "现金",
+        "受限",
+        "净债务",
+        "流动性"
+      ],
+      "concept": "现金、受限现金与净债务",
+      "definition": "受限现金被抵押、托管或用于特定负债，不能用于一般偿债；净债务 = 债务 + 融资租赁 − 可用流动性。",
+      "scope": [
+        "杠杆/流动性分析",
+        "债务契约",
+        "任何现金/净债务比较"
+      ],
+      "method": [
+        "先拆分现金及等价物、短期投资/有价债务证券、受限现金。",
+        "净债务只用可用流动性扣减；受限现金单独列示。",
+        "同时列示“仅现金”和“现金+短期投资”两种口径，避免符号翻转。",
+        "经营租赁是否计入债务要单独说明，不与融资租赁混为一谈。",
+        "关键：如果题目给出的“现金”科目已经是现金及等价物、受限现金单独列示，则可用流动性 = 现金 + 短期投资；不要再减一次受限现金。只有题目给的是“含受限总现金”时才减受限。"
+      ],
+      "errors": [
+        "把含受限现金的总现金当作可用现金。",
+        "把受限现金从净债务中减掉（方向反了：它不是可用资源）。",
+        "只用一个净债务数字，不说明现金/短期投资口径。",
+        "把净现金写成净债务，或反之。",
+        "把已经单列的受限现金再从现金中减一次。"
+      ],
+      "counterexamples": [
+        "CoreWeave 2026-09-30：现金 4.122B、受限现金 2.282B、债务 46.873B、融资租赁 0.649B、经营租赁 18.697B；用不受限现金净债务 62.097B，用含受限现金 60.447B 会低估 1.65B。",
+        "NVIDIA 2026-07-26：只用现金是净债务 10.9B；加入 34.143B 有价债务证券后是净现金 23.220B；符号随流动性定义翻转。"
+      ],
+      "evidence": [
+        "agent/eval/discovery02/audit-d01.json#CASH-1",
+        "agent/eval/discovery02/companies.json#NVDA_liquidity_m"
+      ],
+      "uncertainty": [
+        "短期投资的可变现性",
+        "受限现金的具体限制",
+        "未标记的融资租赁"
+      ]
+    },
+    {
+      "id": "debt-lease-overlap",
+      "title": "债务、融资租赁与经营租赁：先对账，再相加",
+      "tags": [
+        "debt",
+        "lease",
+        "finance lease",
+        "operating lease",
+        "债务",
+        "租赁",
+        "融资租赁",
+        "经营租赁",
+        "杠杆"
+      ],
+      "concept": "债务与租赁负债的口径",
+      "definition": "债务 tag、资产负债表债务行、融资租赁、经营租赁可能是不同层级；相加前必须确认是否重叠。",
+      "scope": [
+        "杠杆分析",
+        "净债务",
+        "到期结构",
+        "租赁密集企业"
+      ],
+      "method": [
+        "先用资产负债表行或债务附注对账，确认债务总额。",
+        "区分账面值（carrying）与面值（face）；两者不可混用。",
+        "融资租赁通常单独列示；经营租赁是否计入债务是口径选择，必须并列。",
+        "检查 XBRL tag 是否与报表行一致；不一致时以报表对账为准并记录差异。"
+      ],
+      "errors": [
+        "把 DebtInstrumentCarryingAmount 直接当账面值（可能是面值）。",
+        "把债务 tag 与融资租赁相加，但 tag 已包含融资租赁。",
+        "把经营租赁静默计入或排除，不说明。",
+        "用毛债务/权益与净债务/权益互相替代。"
+      ],
+      "counterexamples": [
+        "CoreWeave：XBRL DebtInstrumentCarryingAmount 47.505B，资产负债表债务行 46.873B，差 632M 与融资租赁重叠；用 46.873B + 0.649B 才不重复。",
+        "Microsoft 2026-09-30：DebtInstrumentCarryingAmount 41.269B 是面值；账面值 35.481B（current 4.391 + non-current 31.090）；融资租赁 70.973B 单独加。"
+      ],
+      "evidence": [
+        "agent/eval/discovery02/audit-d01.json#DEBT-1",
+        "agent/eval/discovery02/companies.json#MSFT_gross_debt_to_equity_x"
+      ],
+      "uncertainty": [
+        "租赁期限结构",
+        "抵押品",
+        "契约定义"
+      ]
+    },
+    {
+      "id": "group-vs-segment",
+      "title": "集团数据不等于 AI 业务数据；分部也不等于 AI-only",
+      "tags": [
+        "segment",
+        "group",
+        "ai",
+        "revenue",
+        "分部",
+        "集团",
+        "业务",
+        "ai-only"
+      ],
+      "concept": "集团、分部与业务线口径",
+      "definition": "集团财务是合并结果；分部可能混合 AI 与非 AI、硬件与软件；只有明确披露的业务线才能称为 AI-only。",
+      "scope": [
+        "跨公司比较",
+        "AI 业务研究",
+        "分部利润率",
+        "集团 vs 分部"
+      ],
+      "method": [
+        "先确认比较层级：集团、报告分部、业务线、产品线。",
+        "看分部构成与收入占比；不要把分部利润率归因于单一业务。",
+        "检查分部重述与期间可比性。",
+        "不能分离的业务，标 UNKNOWN，不用集团数据代替。"
+      ],
+      "errors": [
+        "把集团毛利率/利润率当成 AI 业务利润率。",
+        "把混合分部（云+软件+agents）当作 AI 基础设施。",
+        "忽略分部重述与收入占比。",
+        "把 NVIDIA Data Center 当成 AI-only（含 HPC/网络等）。"
+      ],
+      "counterexamples": [
+        "Microsoft Agents and Infra 2026 Q1：收入 76.795B，占集团 83.2%；包含 Azure 非 GPU、M365 云、agents；52.8% 经营利润率不能归因于算力。",
+        "NVIDIA Data Center 89.023B，占收入 92.5%；其中超大规模 48.710B、AI 云/工业/企业 40.313B、Edge 7.198B。"
+      ],
+      "evidence": [
+        "agent/eval/discovery02/companies.json#qualitative.MSFT",
+        "agent/eval/discovery02/REPORT.md#2.4"
+      ],
+      "uncertainty": [
+        "AI-only 收入/成本",
+        "分部内部转移定价",
+        "重述后的可比口径"
+      ]
+    },
+    {
+      "id": "gross-margin-da-location",
+      "title": "毛利率比较前先看 D&A 在毛利之上还是之下",
+      "tags": [
+        "gross margin",
+        "da",
+        "depreciation",
+        "cogs",
+        "毛利率",
+        "折旧",
+        "成本",
+        "科目"
+      ],
+      "concept": "毛利率与 D&A 的科目位置",
+      "definition": "毛利率 = (收入 − 营业成本)/收入；不同公司可能把 D&A 放在营业成本内或单列在毛利之下，导致毛利率不可比。",
+      "scope": [
+        "利润率比较",
+        "资本密集型 vs 轻资产",
+        "任何跨公司毛利率"
+      ],
+      "method": [
+        "先读利润表：COGS 是否含 D&A；D&A 是否单列。",
+        "若口径不同，改用经营利润率（都扣 D&A）或计算 D&A 后毛利率。",
+        "同时看 D&A/收入、资产寿命与资产 mix。",
+        "不要用“毛利率接近”推断价值捕获相近。"
+      ],
+      "errors": [
+        "直接比较未扣 D&A 的毛利率与已扣 D&A 的毛利率。",
+        "把 D&A 当成现金成本或经济折旧。",
+        "忽略资产寿命与资产 mix。",
+        "用毛利率代替经营利润率或 ROIC。"
+      ],
+      "counterexamples": [
+        "CoreWeave 2026 Q3：COGS 1.183B 不含 D&A；D&A 1.900B 单列；D&A 前毛利率 67.7%，扣 D&A 后 15.8%。Microsoft 的 cost of revenue 含云 D&A；两者毛利率不可比。"
+      ],
+      "evidence": [
+        "agent/eval/discovery02/REPORT.md#2.2",
+        "agent/eval/discovery02/research/agent-c-counterarguments.md#0"
+      ],
+      "uncertainty": [
+        "D&A 在 COGS 内的精确拆分",
+        "资产寿命",
+        "经济折旧"
+      ]
+    },
+    {
+      "id": "cash-capex-vs-total-investment",
+      "title": "现金 Capex 不是全部资本投入；FCF 缺口不等于现金缺口",
+      "tags": [
+        "capex",
+        "fcf",
+        "investment",
+        "lease",
+        "rou",
+        "资本开支",
+        "自由现金流",
+        "投入",
+        "缺口"
+      ],
+      "concept": "现金 Capex、非现金 PPE、租赁 ROU 与 FCF",
+      "definition": "现金 Capex 是现金流量表的现金支出；非现金 PPE 增加、经营/融资租赁 ROU 是额外资本投入，不进入现金 Capex；FCF = OCF − 现金 Capex。",
+      "scope": [
+        "资本密集型增长",
+        "FCF 分析",
+        "融资需求",
+        "租赁密集企业"
+      ],
+      "method": [
+        "先列现金 Capex、非现金 PPE 增加、租赁 ROU 增加。",
+        "分别计算现金 FCF、总投入缺口、现金融资缺口。",
+        "说明哪些缺口由非现金负债/租赁形成，不需要当期现金。",
+        "检查同一期间是否重叠；无法对账的差异标 UNKNOWN。",
+        "公式模板：现金 FCF = OCF − 现金 Capex；现金融资缺口 = 现金 Capex + 融资租赁本金 − OCF；总投入缺口 = (现金 Capex + 非现金 PPE + 经营租赁 ROU + 融资租赁 ROU) − OCF。"
+      ],
+      "errors": [
+        "把现金 Capex 当成全部资本投入。",
+        "把总投入缺口当成现金缺口。",
+        "把经营租赁 ROU 与现金 Capex 重复相加。",
+        "把 OCF − Capex 称为 FCFF 或 owner FCF。"
+      ],
+      "counterexamples": [
+        "CoreWeave 9M 2026：现金 Capex 23.558B、非现金 PPE 11.833B、经营租赁 ROU 10.865B、融资租赁 ROU 0.432B；总投入 46.688B（区间 46.256–46.688B），现金缺口 17.957B，非现金缺口 23.093B。"
+      ],
+      "evidence": [
+        "agent/eval/discovery02/audit-d01.json#INV-1",
+        "agent/eval/discovery02/closeout.json#CASH-VS-TOTAL-GAP"
+      ],
+      "uncertainty": [
+        "非现金 PPE 与融资租赁 ROU 是否重叠",
+        "资本化利息",
+        "营运资本变化"
+      ]
+    },
+    {
+      "id": "da-vs-maintenance-capex",
+      "title": "D&A 不是维持性 Capex；资产寿命是政策参数",
+      "tags": [
+        "da",
+        "maintenance capex",
+        "asset life",
+        "replacement",
+        "折旧",
+        "维持性资本开支",
+        "资产寿命",
+        "重置"
+      ],
+      "concept": "D&A、维持性 Capex 与资产寿命",
+      "definition": "D&A 是会计分摊；维持性 Capex 是维持现有产能所需的再投资；两者只有在资产寿命、重置成本与利用率假设下才相等。",
+      "scope": [
+        "稳态 FCF",
+        "资产密集型商业模式",
+        "情景分析"
+      ],
+      "method": [
+        "先区分会计寿命与经济寿命。",
+        "维持性 Capex = 生产性资产基数 / 替代寿命；剔除 CIP 或单独说明。",
+        "用净 PP&E 与 gross PP&E 两个方向做敏感性（净可能低估重置成本，寿命假设可能高估/低估）。",
+        "把结果标为情景，不是工程估计。",
+        "公式模板：稳态 FCF = 收入 − 现金运营费用 − 利息 − 维持性 Capex；盈亏平衡寿命 = 生产性净 PP&E / (收入 − 现金运营费用 − 利息)。"
+      ],
+      "errors": [
+        "把 D&A 直接当维持性 Capex。",
+        "用含 CIP 的净 PP&E 除以寿命，却声称忽略 CIP。",
+        "把技术设备寿命套到全部资产。",
+        "把盈亏平衡寿命当成实际寿命。"
+      ],
+      "counterexamples": [
+        "CoreWeave：净 PP&E 56.778B，CIP 9.339B；生产性净 PP&E 47.439B；6 年寿命维持性 Capex 7.907B；含 CIP 上限 9.463B；盈亏平衡寿命 12.97 年（含 CIP 15.52 年）。"
+      ],
+      "evidence": [
+        "agent/eval/discovery02/scenarios.json#crwvSteadyState",
+        "agent/eval/discovery02/research/agent-b-calc-audit.md#6"
+      ],
+      "uncertainty": [
+        "GPU 经济寿命",
+        "重置成本",
+        "资产 mix",
+        "利用率"
+      ]
+    },
+    {
+      "id": "period-alignment",
+      "title": "跨公司比较先对齐期间；TTM 不是同一把尺子",
+      "tags": [
+        "period",
+        "fiscal",
+        "ttm",
+        "comparison",
+        "期间",
+        "财年",
+        "同比",
+        "可比"
+      ],
+      "concept": "财年、季度与 TTM 对齐",
+      "definition": "不同公司的财年结束日不同；TTM 是滚动 12 个月，窗口可能不对齐；季度增速与 TTM 利润率不可混用。",
+      "scope": [
+        "跨公司比较",
+        "增长率",
+        "TTM 指标",
+        "季度 vs 年度"
+      ],
+      "method": [
+        "列出每家公司最新期间的起止日与财年标签。",
+        "TTM = FY + YTD − prior YTD；注明窗口。",
+        "期间不对齐时，不做精确排名；只做结构比较。",
+        "季度与 TTM 分开列示，不把单季当当前状态。"
+      ],
+      "errors": [
+        "把不同财年季度的数字直接排名。",
+        "把 TTM 与单季混用。",
+        "忽略 2025 比较列与原始申报的差异。",
+        "用年化单季收入代替 TTM 做跨期比较。"
+      ],
+      "counterexamples": [
+        "CRWV/MSFT 为 2026-07-01..09-30；NVIDIA 最新 10-Q 为 2026-04-27..07-26，早约 2 个月；TTM 窗口分别为 2025-10-01..2026-09-30 与 2025-07-28..2026-07-26。"
+      ],
+      "evidence": [
+        "agent/eval/discovery02/companies.json#alignment",
+        "agent/eval/discovery02/REPORT.md#2.1"
+      ],
+      "uncertainty": [
+        "NVIDIA Q3 FY2027 10-Q 尚未申报",
+        "财年重述",
+        "比较列舍入"
+      ]
+    },
+    {
+      "id": "formula-vs-arithmetic",
+      "title": "算术正确不等于公式正确；calculate 只执行表达式",
+      "tags": [
+        "calculate",
+        "formula",
+        "arithmetic",
+        "calculation",
+        "公式",
+        "计算",
+        "算术",
+        "单位",
+        "口径"
+      ],
+      "concept": "公式选择与算术执行",
+      "definition": "calculate 工具只保证给定表达式的算术正确；表达式是否用了正确分子、分母、期间和单位，仍是研究者的责任。",
+      "scope": [
+        "任何定量研究",
+        "计算工具使用",
+        "LLM 研究代理"
+      ],
+      "method": [
+        "先用文字定义变量与关系，再写表达式。",
+        "检查分子/分母是否同期间、同单位、同口径。",
+        "用数量级与符号做 sanity check。",
+        "计算后回读：结果的经济含义是否合理。"
+      ],
+      "errors": [
+        "用错分母（单季 vs 年化 vs TTM）。",
+        "用错分子（总 RPO vs 近 24 个月 RPO）。",
+        "单位换算错误（百万/十亿/亿）。",
+        "把受限现金从净债务中减掉。",
+        "算对了但解释错。"
+      ],
+      "counterexamples": [
+        "Discovery 02 S1：模型用 132.3B / 3.661B = 36.14，而不是 47.628B / 14.644B = 3.25；calculate 算对了错误公式。",
+        "Discovery 02 S3：模型把受限现金从净债务中减掉，得到 598.15，而正确是 620.97。"
+      ],
+      "evidence": [
+        "agent/eval/discovery02/self-research.json#S1-rpo-multiple",
+        "agent/eval/discovery02/self-research.json#S3-crwv-net-debt"
+      ],
+      "uncertainty": [
+        "模型是否会主动调用 calculate",
+        "复杂多步公式的选择"
+      ]
+    },
+    {
+      "id": "token-agent-unit-economics",
+      "title": "API 价格、GPU 租金、推理成本与合格产出不是同一件事",
+      "tags": [
+        "token",
+        "gpu",
+        "api",
+        "price",
+        "cost",
+        "agent",
+        "unit economics",
+        "token",
+        "gpu小时",
+        "成本",
+        "价格",
+        "合格产出"
+      ],
+      "concept": "单位推理/ Agent 经济",
+      "definition": "公开 API 价格是报价；GPU 租金是算力报价；推理成本取决于吞吐、利用率、硬件与模型；合格产出是经过质量筛选的任务结果。",
+      "scope": [
+        "AI 原生单位经济",
+        "Agent 成本",
+        "推理服务"
+      ],
+      "method": [
+        "分开记录：公开报价、实际成交价、推理服务成本、企业内部成本、用户交付价值。",
+        "成本 per token = GPU 小时价格 / (tokens/hour × 利用率)。",
+        "成本 per 合格任务 = 总 token/工具/时间成本 / 合格任务数。",
+        "Benchmark 吞吐不等于生产利用率；API 价格不等于供应商成本。",
+        "公式模板：每 100 万 token GPU 成本 = GPU 小时价格 / (每秒 token × 3600 × 利用率) × 1,000,000；每任务成本 = 每 token 成本 × 任务 token 数。"
+      ],
+      "errors": [
+        "用 API 价格代替推理成本。",
+        "用 GPU 租金代替企业采购成本。",
+        "用 benchmark 吞吐代替生产利用率。",
+        "用总 token 数代替合格产出。",
+        "把本地模型零边际价格当成零商业价值。"
+      ],
+      "counterexamples": [
+        "Discovery 02：5 题 94,863 token，仅 1 题完全合格；按总 token 算成本会低估失败与返工成本。"
+      ],
+      "evidence": [
+        "agent/eval/discovery02/efficiency.json",
+        "agent/eval/discovery02/self-research.json"
+      ],
+      "uncertainty": [
+        "实际成交价",
+        "生产利用率",
+        "推理成本",
+        "用户支付意愿"
+      ]
+    }
+  ]
+}

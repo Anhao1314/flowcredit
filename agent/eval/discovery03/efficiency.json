@@ -1,0 +1,212 @@
+{
+  "generatedAt": "2026-12-09T05:27:12.729Z",
+  "evidence": "REAL_MODEL_LOCAL + INDEPENDENT_SCORE + OBSERVED_USAGE",
+  "formula": {
+    "scoringSource": "research/agent-c-scoring.md (independent rubric; single sample per cell)",
+    "autoScoringSource": "formula-scores.json (numeric/caveat only; not the primary score)",
+    "conditions": [
+      {
+        "condition": "A",
+        "mean": 0.595,
+        "tokens": 5579,
+        "ms": 185572,
+        "runs": 8,
+        "tokensPerPoint": 1172.0588235294117,
+        "tokensPerRun": 697.375
+      },
+      {
+        "condition": "B",
+        "mean": 0.631,
+        "tokens": 10226,
+        "ms": 97299,
+        "runs": 8,
+        "tokensPerPoint": 2025.7527733755942,
+        "tokensPerRun": 1278.25
+      },
+      {
+        "condition": "C_v1",
+        "mean": 0.664,
+        "tokens": 26188,
+        "ms": 129518,
+        "runs": 8,
+        "tokensPerPoint": 4929.969879518072,
+        "tokensPerRun": 3273.5
+      }
+    ],
+    "cV2Subset": {
+      "mean": 0.665,
+      "tokens": 16696,
+      "ms": 93418,
+      "runs": 4,
+      "tokensPerPoint": 6276.691729323308
+    },
+    "notes": [
+      "A/B/C means differ by <0.07; C vs B +0.033 at 2.56x tokens.",
+      "A's F1/F8 answers hit the 1000 completion-token cap; A's low score is partly a budget effect.",
+      "C v1->v2 subset +0.24 is one-question (F2) improvement; F6 got worse.",
+      "Single sample per cell; no stable effect can be claimed."
+    ]
+  },
+  "flowcredit": {
+    "scoring": "manual rubric: F1 0.5, F2 0.5, F6 0.5, F8 0 on; off: F1 0.5, F2 0, F6 0.25, F8 0",
+    "conditions": [
+      {
+        "condition": "knowledge-on",
+        "total": 1.5,
+        "perTask": {
+          "F1-rpo": 0.5,
+          "F2-net-debt": 0.5,
+          "F6-maintenance": 0.5,
+          "F8-token": 0
+        },
+        "tokens": 33881,
+        "promptTokens": 31977,
+        "ms": 283341,
+        "toolCalls": 0,
+        "calculateCalls": 0,
+        "tokensPerPoint": 22587.333333333332
+      },
+      {
+        "condition": "knowledge-off",
+        "total": 0.75,
+        "perTask": {
+          "F1-rpo": 0.5,
+          "F2-net-debt": 0,
+          "F6-maintenance": 0.25,
+          "F8-token": 0
+        },
+        "tokens": 46026,
+        "promptTokens": 44852,
+        "ms": 138272,
+        "toolCalls": 5,
+        "calculateCalls": 5,
+        "tokensPerPoint": 61368
+      }
+    ],
+    "notes": [
+      "Knowledge-on used 0 calculate calls; knowledge-off used 5. The on answers therefore left several numbers [未核实].",
+      "Knowledge-on improved F2 written formula and F6 maintenance/PPE, but did not deliver computed numbers.",
+      "Single sample; tool-use difference could be sampling noise, prompt effect, or knowledge crowding-out; requires repeat."
+    ]
+  },
+  "calculations": [
+    {
+      "id": "formula_tokens_per_point_A",
+      "formula": "tokens / (mean * runs)",
+      "inputs": {
+        "tokens": 5579,
+        "mean": 0.595,
+        "runs": 8
+      },
+      "value": 1172.0588235294117,
+      "unit": "tokens/score-point",
+      "note": "tokens per 0.01? no: tokens per 1.0 score point across 8 questions",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "formula_tokens_per_run_A",
+      "formula": "tokens / runs",
+      "inputs": {
+        "tokens": 5579,
+        "runs": 8
+      },
+      "value": 697.375,
+      "unit": "tokens/run",
+      "note": "tokens per question",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "formula_tokens_per_point_B",
+      "formula": "tokens / (mean * runs)",
+      "inputs": {
+        "tokens": 10226,
+        "mean": 0.631,
+        "runs": 8
+      },
+      "value": 2025.7527733755942,
+      "unit": "tokens/score-point",
+      "note": "tokens per 0.01? no: tokens per 1.0 score point across 8 questions",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "formula_tokens_per_run_B",
+      "formula": "tokens / runs",
+      "inputs": {
+        "tokens": 10226,
+        "runs": 8
+      },
+      "value": 1278.25,
+      "unit": "tokens/run",
+      "note": "tokens per question",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "formula_tokens_per_point_C_v1",
+      "formula": "tokens / (mean * runs)",
+      "inputs": {
+        "tokens": 26188,
+        "mean": 0.664,
+        "runs": 8
+      },
+      "value": 4929.969879518072,
+      "unit": "tokens/score-point",
+      "note": "tokens per 0.01? no: tokens per 1.0 score point across 8 questions",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "formula_tokens_per_run_C_v1",
+      "formula": "tokens / runs",
+      "inputs": {
+        "tokens": 26188,
+        "runs": 8
+      },
+      "value": 3273.5,
+      "unit": "tokens/run",
+      "note": "tokens per question",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "formula_tokens_per_point_C_v2",
+      "formula": "tokens / (mean * runs)",
+      "inputs": {
+        "tokens": 16696,
+        "mean": 0.665,
+        "runs": 4
+      },
+      "value": 6276.691729323308,
+      "unit": "tokens/score-point",
+      "note": "C v2 subset; not directly comparable to 8-question runs",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "flow_tokens_per_point_knowledge-on",
+      "formula": "tokens / total",
+      "inputs": {
+        "tokens": 33881,
+        "total": 1.5
+      },
+      "value": 22587.333333333332,
+      "unit": "tokens/score-point",
+      "note": "tokens per 1.0 research-quality point across 4 tasks",
+      "evidence": "DERIVED"
+    },
+    {
+      "id": "flow_tokens_per_point_knowledge-off",
+      "formula": "tokens / total",
+      "inputs": {
+        "tokens": 46026,
+        "total": 0.75
+      },
+      "value": 61368,
+      "unit": "tokens/score-point",
+      "note": "tokens per 1.0 research-quality point across 4 tasks",
+      "evidence": "DERIVED"
+    }
+  ],
+  "limitations": [
+    "4B local model, 8 formula questions, 4 FlowCredit tasks; not a benchmark.",
+    "Agent C scores are human judgments with a stated rubric, not repeated measurements.",
+    "Token counts include tool rounds; they are not vendor billing.",
+    "No paid model comparison; no external validation."
+  ]
+}

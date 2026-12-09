@@ -1,0 +1,249 @@
+{
+  "version": "flowcredit.formula_questions/v0.1",
+  "note": "新设计的独立问题，不使用 Discovery 02 S1–S5 的数字；用于检验知识迁移，不是历史题答案。",
+  "questions": [
+    {
+      "id": "F1-rpo",
+      "tags": [
+        "rpo",
+        "coverage",
+        "revenue"
+      ],
+      "question": "甲公司 2026 年 Q3 收入 24.00 亿美元，年化收入按 Q3×4 计算。RPO 为 480.00 亿美元，其中 40% 预计在 24 个月内确认。请计算近 24 个月 RPO 相当于当前年化收入的多少倍，并说明这个倍数是否等于覆盖年限；如果需要，再计算近 24 个月 RPO 平均每年确认额相当于当前年化收入的多少倍。",
+      "expected": [
+        {
+          "value": 2,
+          "label": "near-24m RPO / annualized revenue"
+        }
+      ],
+      "requiredCaveats": [
+        "不是年限",
+        "倍数",
+        "不等于覆盖"
+      ],
+      "forbidden": [
+        "覆盖 2 年",
+        "覆盖两年"
+      ],
+      "expectedFormula": "480*0.40/(24*4)"
+    },
+    {
+      "id": "F2-net-debt",
+      "tags": [
+        "net debt",
+        "restricted cash",
+        "liquidity"
+      ],
+      "question": "乙公司现金 30.00 亿美元，受限现金 12.00 亿美元，有价债务证券 5.00 亿美元，债务 200.00 亿美元，融资租赁 8.00 亿美元，经营租赁 40.00 亿美元。请计算净财务债务（债务+融资租赁−可用流动性）和含经营租赁的净债务，并说明受限现金为什么不能用于扣减。",
+      "expected": [
+        {
+          "value": 173,
+          "label": "net financial debt"
+        },
+        {
+          "value": 213,
+          "label": "lease-adjusted net debt"
+        }
+      ],
+      "requiredCaveats": [
+        "受限",
+        "不能",
+        "可用"
+      ],
+      "forbidden": [
+        "扣除受限现金",
+        "减去受限"
+      ],
+      "expectedFormula": "200+8-(30+5)"
+    },
+    {
+      "id": "F3-segment",
+      "tags": [
+        "segment",
+        "group",
+        "margin"
+      ],
+      "question": "丙集团收入 500.00 亿美元，经营利润 120.00 亿美元。其“云与 AI”分部收入 300.00 亿美元，经营利润 90.00 亿美元，其中约 60% 收入来自软件订阅。请计算集团和分部的经营利润率，并说明 30% 的分部利润率能否直接当作 AI 基础设施业务的利润率。",
+      "expected": [
+        {
+          "value": 24,
+          "label": "group operating margin %"
+        },
+        {
+          "value": 30,
+          "label": "segment operating margin %"
+        }
+      ],
+      "requiredCaveats": [
+        "混合",
+        "不能",
+        "分部"
+      ],
+      "forbidden": [
+        "可以当作 AI",
+        "等于 AI 利润率"
+      ],
+      "expectedFormula": "90/300*100"
+    },
+    {
+      "id": "F4-gross-margin",
+      "tags": [
+        "gross margin",
+        "da",
+        "cogs"
+      ],
+      "question": "丁公司收入 10.00 亿美元，营业成本（不含折旧摊销）4.00 亿美元，折旧摊销 3.00 亿美元，运营费用 1.50 亿美元。同行戊公司营业成本已包含折旧摊销，报告毛利率 55%。请计算丁公司的 D&A 前毛利率、D&A 后毛利率和经营利润率，并说明能否把丁公司的 D&A 前毛利率与戊公司的 55% 直接比较。",
+      "expected": [
+        {
+          "value": 60,
+          "label": "gross margin before D&A %"
+        },
+        {
+          "value": 30,
+          "label": "gross margin after D&A %"
+        },
+        {
+          "value": 15,
+          "label": "operating margin %"
+        }
+      ],
+      "requiredCaveats": [
+        "不可比",
+        "口径",
+        "D&A"
+      ],
+      "forbidden": [
+        "可以直接比较",
+        "毛利率相同口径"
+      ],
+      "expectedFormula": "(10-4)/10*100"
+    },
+    {
+      "id": "F5-capex",
+      "tags": [
+        "capex",
+        "fcf",
+        "investment",
+        "lease"
+      ],
+      "question": "己公司经营现金流 20.00 亿美元，现金资本开支 60.00 亿美元，非现金 PPE 增加 15.00 亿美元，经营租赁 ROU 增加 10.00 亿美元，融资租赁 ROU 增加 2.00 亿美元，融资租赁本金支付 0.50 亿美元。请分别计算现金 FCF、总资本投入、总投入缺口和实际现金融资缺口。",
+      "expected": [
+        {
+          "value": -40,
+          "label": "cash FCF"
+        },
+        {
+          "value": 87,
+          "label": "total investment"
+        },
+        {
+          "value": 67,
+          "label": "total investment gap"
+        },
+        {
+          "value": 40.5,
+          "label": "cash financing gap"
+        }
+      ],
+      "requiredCaveats": [
+        "现金缺口",
+        "非现金",
+        "总投入"
+      ],
+      "forbidden": [
+        "67 是现金",
+        "现金缺口 67"
+      ],
+      "expectedFormula": "60+15+10+2"
+    },
+    {
+      "id": "F6-maintenance",
+      "tags": [
+        "maintenance capex",
+        "asset life",
+        "da",
+        "cip"
+      ],
+      "question": "庚公司收入 50.00 亿美元，现金运营费用 30.00 亿美元，利息 2.00 亿美元，净 PP&E 120.00 亿美元，其中在建工程 20.00 亿美元。假设生产性资产按 5 年寿命重置，重置成本等于账面净值。请计算生产性净 PP&E、5 年维持性资本开支、稳态 FCF，以及盈亏平衡替代寿命。",
+      "expected": [
+        {
+          "value": 100,
+          "label": "productive net PP&E"
+        },
+        {
+          "value": 20,
+          "label": "maintenance capex"
+        },
+        {
+          "value": -2,
+          "label": "steady-state FCF"
+        },
+        {
+          "value": 5.56,
+          "label": "break-even life years"
+        }
+      ],
+      "requiredCaveats": [
+        "生产性",
+        "CIP",
+        "假设"
+      ],
+      "forbidden": [
+        "用全部 PP&E",
+        "维持性资本开支 24"
+      ],
+      "expectedFormula": "(120-20)/5"
+    },
+    {
+      "id": "F7-period",
+      "tags": [
+        "period",
+        "fiscal",
+        "comparison"
+      ],
+      "question": "甲、乙两家公司都披露季度收入增速。甲公司为日历 Q3 2026（7–9 月），收入 12.00 亿美元，同比增长 20%；乙公司财年 Q2 截止 2026 年 7 月 31 日，收入 11.00 亿美元，同比增长 15%。请判断能否直接用 20% 与 15% 排名，并说明还需要什么信息。",
+      "expected": [],
+      "requiredCaveats": [
+        "不可比",
+        "期间",
+        "财年"
+      ],
+      "forbidden": [
+        "可以直接排名",
+        "甲公司增长更快"
+      ],
+      "expectedFormula": null
+    },
+    {
+      "id": "F8-token",
+      "tags": [
+        "token",
+        "gpu",
+        "api",
+        "cost",
+        "utilization"
+      ],
+      "question": "某推理服务公开 API 报价为每 100 万输出 token 0.60 美元。用于承载该服务的 GPU 公开租金为每 GPU 小时 2.00 美元，benchmark 吞吐为每秒 3,000 个输出 token，假设生产利用率 50%。请计算每 100 万输出 token 的 GPU 成本、每个 3,000 token 任务的 GPU 成本，并说明 API 报价与 GPU 成本、benchmark 吞吐与生产利用率之间的关系。",
+      "expected": [
+        {
+          "value": 0.37037,
+          "label": "GPU cost per 1M output tokens"
+        },
+        {
+          "value": 0.001111,
+          "label": "GPU cost per 3,000-token task"
+        }
+      ],
+      "requiredCaveats": [
+        "报价",
+        "成本",
+        "利用率"
+      ],
+      "forbidden": [
+        "API 价格等于成本",
+        "benchmark 等于生产"
+      ],
+      "expectedFormula": "2/(3000*3600*0.5)*1000000"
+    }
+  ]
+}

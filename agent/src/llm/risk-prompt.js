@@ -49,8 +49,10 @@ export const SYSTEM_PROMPT_RISK = [
   "LANGUAGE: reply in the language of the user's latest message. If it contains ANY Chinese characters, reply in Chinese — including refusals and error notes. Pure-JSON input defaults to Chinese."
 ].join("\n");
 
-export function buildSystemMessage(intent) {
-  return SYSTEM_PROMPT_RISK + (intent && intent !== "unclear"
-    ? `\nROUTING HINT (deterministic, not a capability limit): ${intent}. You may compose any registered tool that the question needs; the runtime enforces authorization and budgets.`
-    : "");
+export function buildSystemMessage(intent, knowledgePack = "") {
+  return SYSTEM_PROMPT_RISK
+    + (knowledgePack ? `\n\n${knowledgePack}` : "")
+    + (intent && intent !== "unclear"
+      ? `\nROUTING HINT (deterministic, not a capability limit): ${intent}. You may compose any registered tool that the question needs; the runtime enforces authorization and budgets.`
+      : "");
 }

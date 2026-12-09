@@ -1,0 +1,126 @@
+{
+  "generatedAt": "2026-12-09T12:04:49.567Z",
+  "evidence": "REAL_CONNECTOR + SYNTHETIC_FIXTURE",
+  "primary": {
+    "cash": {
+      "field": "cashUsd",
+      "label": "Cash & equivalents",
+      "concept": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+      "value": 6404000000,
+      "unit": "USD",
+      "periodEnd": "2026-09-30",
+      "form": "10-Q",
+      "filed": "2026-11-01",
+      "lateFiling": false,
+      "fiscalYear": 2026,
+      "fiscalPeriod": "Q3",
+      "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000999999.json"
+    },
+    "debt": {
+      "field": "debtUsd",
+      "label": "Debt (carrying amount)",
+      "concept": "DebtInstrumentCarryingAmount",
+      "value": 47505000000,
+      "unit": "USD",
+      "periodEnd": "2026-09-30",
+      "form": "10-Q",
+      "filed": "2026-11-01",
+      "lateFiling": false,
+      "fiscalYear": 2026,
+      "fiscalPeriod": "Q3",
+      "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000999999.json"
+    },
+    "interest": {
+      "field": "interestExpenseUsd",
+      "label": "Interest expense",
+      "concept": "InterestIncomeExpenseNonoperatingNet",
+      "value": 2022000000,
+      "unit": "USD",
+      "periodEnd": "2026-09-30",
+      "form": "10-Q",
+      "filed": "2026-11-01",
+      "lateFiling": false,
+      "fiscalYear": 2026,
+      "fiscalPeriod": "Q3",
+      "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000999999.json"
+    },
+    "cost": {
+      "field": "costOfRevenueUsd",
+      "label": "Cost of revenue",
+      "concept": "CostOfGoodsAndServicesSold",
+      "value": 1183000000,
+      "unit": "USD",
+      "periodEnd": "2026-09-30",
+      "form": "10-Q",
+      "filed": "2026-11-01",
+      "lateFiling": false,
+      "fiscalYear": 2026,
+      "fiscalPeriod": "Q3",
+      "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000999999.json"
+    },
+    "equity": {
+      "field": "equityUsd",
+      "label": "Stockholders' equity",
+      "concept": "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+      "value": 4025000000,
+      "unit": "USD",
+      "periodEnd": "2026-09-30",
+      "form": "10-Q",
+      "filed": "2026-11-01",
+      "lateFiling": false,
+      "fiscalYear": 2026,
+      "fiscalPeriod": "Q3",
+      "sourceUrl": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000999999.json"
+    }
+  },
+  "drift": [
+    {
+      "periodEnd": "2026-09-30",
+      "concept": "LongTermDebtAndCapitalLeaseObligations",
+      "value": 47522000000
+    },
+    {
+      "periodEnd": "2026-06-30",
+      "concept": "LongTermDebtNoncurrent",
+      "value": 32417000000
+    }
+  ],
+  "findings": [
+    {
+      "id": "CASH-RESTRICTED-FALLBACK",
+      "severity": "high",
+      "conclusion": "cashUsd 在 primary cash 缺失时回退到 CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents，却仍标为 Cash & equivalents；受限现金可被当作可用现金。",
+      "evidence": "concept=CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents, value=6404000000"
+    },
+    {
+      "id": "DEBT-TAG-SCOPE",
+      "severity": "high",
+      "conclusion": "debtUsd 优先取 DebtInstrumentCarryingAmount；该 tag 可能是面值/含重叠的债务标签，不等于资产负债表债务总额。",
+      "evidence": "concept=DebtInstrumentCarryingAmount, value=47505000000"
+    },
+    {
+      "id": "DEBT-CURRENT-MISSING",
+      "severity": "high",
+      "conclusion": "候选回退到 LongTermDebtNoncurrent 时只含非流动债务，不含短期/流动债务；仍标为 Debt (carrying amount)。",
+      "evidence": "候选列表包含 LongTermDebtNoncurrent；合成 drift 中 Q2 仅有该概念。"
+    },
+    {
+      "id": "DEBT-CONCEPT-DRIFT",
+      "severity": "high",
+      "conclusion": "同一字段按每个期末选择第一个有值的候选，允许不同期间使用不同 concept/scope，时间序列可能静默改变口径。",
+      "evidence": "[{\"periodEnd\":\"2026-09-30\",\"concept\":\"LongTermDebtAndCapitalLeaseObligations\",\"value\":47522000000},{\"periodEnd\":\"2026-06-30\",\"concept\":\"LongTermDebtNoncurrent\",\"value\":32417000000}]"
+    },
+    {
+      "id": "INTEREST-NET-FALLBACK",
+      "severity": "medium",
+      "conclusion": "interestExpenseUsd 可回退到 InterestIncomeExpenseNonoperatingNet；净利息收入/费用与利息费用不是同一口径。",
+      "evidence": "concept=InterestIncomeExpenseNonoperatingNet, value=2022000000"
+    },
+    {
+      "id": "COST-DA-SCOPE",
+      "severity": "medium",
+      "conclusion": "costOfRevenueUsd 在 CostOfRevenue / CostOfGoodsAndServicesSold / CostOfGoodsSold 之间回退；D&A 是否在成本内可能不同，毛利率口径随之改变。",
+      "evidence": "concept=CostOfGoodsAndServicesSold"
+    }
+  ]
+}
