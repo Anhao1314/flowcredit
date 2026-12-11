@@ -49,6 +49,7 @@
             "unsupported-scope",
             "no-assessment",
             "scenario-unavailable",
+            "ungrounded-external-fact",
             "invalid-input",
             "case-conflict"
           ]
@@ -121,6 +122,38 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 120
+        },
+        "deliveryMode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "types",
+            "factCount",
+            "unverifiedExternalFact"
+          ],
+          "properties": {
+            "types": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            },
+            "factCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unverifiedExternalFact": {
+              "type": "boolean"
+            }
+          }
         }
       }
     }

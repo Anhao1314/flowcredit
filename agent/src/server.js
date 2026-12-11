@@ -392,7 +392,7 @@ async function serveFinchChat(req, res, requestId, context, { publicDemo = false
           Math.max(context.security.invocationTimeoutMs, 60_000),
           "INVOCATION_TIMEOUT"
         );
-        if (modelRequired && (!result.model || result.harnessStatus === "unconfigured")) {
+        if (modelRequired && (result.modelUsed !== true || !result.model)) {
           return { error: true, status: 503, message: "DeepSeek 模型调用没有发生，请求被拒绝；没有回退到确定性路径。" };
         }
         return { error: false, data: projectAgentResponse(result) };

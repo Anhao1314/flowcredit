@@ -19,7 +19,7 @@ Finch 只有在输入 schema 是精确 composer 形状时才渲染聊天输入�
 
 ## 2. 输入
 
-Schema：`agent/contracts/finch-chat-input.schema.json`（466 字节，2020-12，无 `$ref`）。
+Schema：`agent/contracts/finch-chat-input.schema.json`（843 字节，2020-12，无 `$ref`）。
 
 ```json
 {
@@ -43,7 +43,7 @@ Schema：`agent/contracts/finch-chat-input.schema.json`（466 字节，2020-12�
 
 ## 3. 输出
 
-Schema：`agent/contracts/finch-chat-output.schema.json`（1,221 字节，2020-12，无 `$ref`）。
+Schema：`agent/contracts/finch-chat-output.schema.json`（3,593 字节，2020-12，无 `$ref`）。
 
 ```json
 {
@@ -82,9 +82,10 @@ Schema：`agent/contracts/finch-chat-output.schema.json`（1,221 字节，2020-1
 
 **不做**：不补 0、不补 null、不改写引擎文案、不新增结论。
 
-`data.status` 枚举：`assessed`、`insufficient-evidence`、`help`、`small-talk`、`tool-result`、`unsupported-scope`、`no-assessment`、`scenario-unavailable`、`invalid-input`、`case-conflict`。
+`data.status` 枚举：`assessed`、`insufficient-evidence`、`help`、`small-talk`、`tool-result`、`unsupported-scope`、`no-assessment`、`scenario-unavailable`、`ungrounded-external-fact`、`invalid-input`、`case-conflict`。
 `data.tool` 可选，仅 `tool-result` 时出现（`lookup_public_company` / `what_if` / `replay_report` / `calibration_report` / `check_predictions` / `fetch_public_commitments` / `query_compute_knowledge` / `factor_report` / `build_scoring_model`）。
 `data.modelUsed` / `data.model` 可选，仅在模型编排开启且实际调用 DeepSeek 时出现。
+`data.harnessStatus` / `data.authority` / `data.code` / `data.deliveryMode` 用于表达模型编排、拒绝和降级边界；`data.evidence` 是证据摘要（types/factCount/unverifiedExternalFact），不是结论证明。
 
 ## 4. 响应上限
 

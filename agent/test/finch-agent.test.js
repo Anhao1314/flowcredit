@@ -144,6 +144,30 @@ test("model-required refuses to fall back when DeepSeek is not configured", asyn
   await strict.drainLogs();
 });
 
+test("model-required refuses a deterministic fallback even when a model name is present", async () => {
+  const fallbackAssistant = {
+    async askRisk({ prompt, sessionId }) {
+      return {
+        ok: true, harnessStatus: "unavailable", code: "MODEL_ERROR",
+        model: "deepseek-chat", modelUsed: false,
+        answer: "deterministic fallback: " + prompt, toolCalls: [], steps: 0,
+        sessionId, assessmentTask: { status: "failed" }
+      };
+    },
+    async askRiskStream() { throw new Error("not used"); }
+  };
+  const strict = createFlowCreditServer({
+    env: { AUTH_ENABLED: "true", FLOWCREDIT_API_KEY: apiKey },
+    secEdgarConnector: { lookupPublicCompany: async () => ({ ok: false }) },
+    riskAgentClient: { configured: () => true, model: "deepseek-chat" },
+    riskAssistant: fallbackAssistant
+  });
+  const { status, envelope } = await requestOn(strict, "这家公司怎么样", { modelRequired: true });
+  assert.equal(status, 503);
+  assert.match(envelope.error.message, /没有发生|回退/);
+  await strict.drainLogs();
+});
+
 test("the composer stream forwards thinking/delta/done events", async () => {
   const { status, text } = await streamRequest("这家公司怎么样");
   assert.equal(status, 200);
