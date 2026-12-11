@@ -4,6 +4,20 @@
 
 本页按使用目的组织文档，而不是按文件的创建时间排列。当前源码入口与历史发布资料分开阅读。此索引按当前远端目录整理；后续以实际代码及 CI 为准。
 
+## 当前阅读路径：Finch r2 与研究候选版
+
+默认分支与生产候选分支不同。以下链接固定到候选提交 [`a534394`](https://github.com/Anhao1314/flowcredit/commit/a5343940b80b4a7d909bf4423635055abb4f0979)，避免将默认分支或历史文档当作生产契约。
+
+| 目标 | 文档 |
+| --- | --- |
+| Finch r2 接入及运营边界 | [Composer contract](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/docs/finch/COMPOSER-CONTRACT.md) |
+| 统一 Agent 接入 | [Unified gateway](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/src/unified-gateway.js)（开发入口，不是 Finch-only 公网路由） |
+| 确定性计算 | [Calculation](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/src/calculation.js) |
+| 预约预算及容量控制 | [Finch budget](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/src/llm/finch-budget.js) |
+| 经济研究 | [Discovery 01](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery01/REPORT.md) · [Discovery 02](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery02/REPORT.md) · [Discovery 03](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery03/REPORT.md) |
+
+2026-12-11 维护者报告 r2 生产技术验收通过并已提交审核；公开上线、付费用户效果与失败补偿机制尚未确认。下方索引对应默认分支，保留既有接口及历史资料。
+
 ## 🚀 使用与接入
 
 | 文档 | 用途 |

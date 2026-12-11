@@ -2,76 +2,103 @@
 
 # FlowCredit
 
-**AI-native Economic Research Agent**
-
 ### Make AI Economics Verifiable.
 
-理解 AI 经济活动如何转化为收入、成本、现金流与风险。
+**AI 原生经济研究智能体 · AI-native Economic Research Agent**
 
-[English](README.en.md) · [快速开始](#quick-start) · [文档导航](docs/README.md) · [Finch 接入](docs/finch/RESEARCH-CONTRACT.md)
+从 Token 与算力，到收入、成本、利润与现金流。<br>
+证据先行 · 确定性计算 · 有边界的智能
+
+[![CI](https://github.com/Anhao1314/flowcredit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Anhao1314/flowcredit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-64748b)](LICENSE)
+[![Finch r2](https://img.shields.io/badge/Finch_r2-In_review-64748b)](#release-status)
+
+[English](README.en.md) · [快速开始](#quick-start) · [研究记录](#research) · [文档](docs/README.md)
 
 </div>
 
 ---
 
-## 🎯 为什么是 FlowCredit？
+## 01 · Research the economics of AI
 
-AI 企业消耗 Token、采购 GPU、签订算力合同并创造收入。但算力活动的增长是否创造了可持续的经济价值？收入是否变成现金？扩张究竟改善了经营，还是增加了未来的支付压力？
+AI 企业可以消耗越来越多的 Token、部署越来越多的 GPU，却不一定创造更多利润或可支配现金。FlowCredit 研究这些活动之间的经济关系，而不只是检索财报、生成风险评分或预测股价。
 
-FlowCredit 从经营问题出发，连接公开披露、用户经营数据、确定性计算和研究假设。它的目标不是给出一个漂亮的评分，而是让每个重要判断都能被复查、被质疑，并随着新证据更新。
-
-面向 AI 推理服务商、GPU 云、算力运营商的研究者与分析师，以及需要核对经营数据的团队。当前为研究与 External Alpha 软件，不是自动投资或授信决策系统。
-
-## 🧠 能力地图
-
-| 能力 | 解决的问题 | 入口 |
-| --- | --- | --- |
-| **经营研究** | 收入变化、回款质量、算力承诺与现金压力 | [Research API](docs/finch/RESEARCH-CONTRACT.md) |
-| **公开公司研究** | 财务、资本结构、承诺、治理事件与证据缺口 | [工作流](docs/workflows.md) |
-| **信用风险评估** | 基于经营输入生成 TAI、CCI、等级及缺失项 | [模型卡](docs/model-card.md) |
-| **历史量化研究** | 时点面板、因子诊断、Merton DD 基准、回放与校准 | [工作流](docs/workflows.md) |
-| **预测与证据复核** | 对已有预测判分，保留失败及不可验证记录 | [预测裁判](docs/workflows.md) |
-| **独立量化实验** | 信号、风险守卫、含成本回测与策略裁决 | [Quant](quant/README.md) |
-
-公开数据无法替代企业内部 Token、GPU、客户与回款账簿；缺失数据不等于零。
-
-### 三笔经营账
-
-| 经营链路 | 核心计算 |
-| --- | --- |
-| 用量 → 收入 | 同客户、同计价单位的数量与净单价变化，区分组合变化 |
-| 账单 → 回款 | 固定账单集合、到期日及截止日前实际收款 |
-| 算力承诺 → 经营压力 | 容量、固定承诺、单价、变动成本与付款日期 |
-
-经营账簿金额采用 **USD 整数分**。研究报告区分公开披露、用户材料、可能的解释与待补证据。
-
-## ⚙️ 系统如何工作
-
-```text
-经营问题 / 对话 / 结构化数据
-            |
-       请求与意图路由
-            |
-   +--------+--------+
-   |                 |
-经营研究 API     Agent / 固定工作流
-   |                 |
-   +----- 领域工具与确定性计算 -----+
-                 |
-    来源、指标、假设、证据缺口
-                 |
-         解释 / 复核 / 后续研究
+```mermaid
+flowchart LR
+    A["Token / Usage"] --> B["Compute"]
+    B --> C["Revenue & Cost"]
+    C --> D["Profit"]
+    D --> E["Cash Flow"]
+    E --> F["Economic Value"]
 ```
 
-- **Model**：经授权选择工具、组织解释或选择下一项补证；不生成权威评分。
-- **Runtime**：有界工具循环、会话、超时、降级及固定工作流。
-- **Evidence**：公开申报与用户材料分别标记；资料不足时保留未知。
-- **Authority**：经营账簿数字和 TAI、CCI、风险等级由确定性代码产出；Quant 独立运行，模型不能自行晋升研究规则。
+上图是研究视角，并非已识别的因果模型。规模增长能否转化为价值，需要经营口径、计价单位、合同、成本结构与回款证据共同支持。
 
-这是一张概念图：独立经营研究 API 与 Agent/工作流在当前版本并非同一自由规划循环。
+| 研究方向 | 典型问题 |
+| --- | --- |
+| **AI 单位经济** | API 价格、GPU 租金、吞吐和利用率如何影响盈亏平衡？ |
+| **企业经营** | 收入增长源于用量、价格还是客户结构变化？ |
+| **资本与现金流** | Capex、租赁承诺及营运资本如何影响现金压力？ |
+| **风险与证据** | 哪些结论能复算，哪些只是解释，哪些仍缺少证据？ |
+
+## 02 · Intelligence with boundaries
+
+FlowCredit 将模型作为研究协调者，而不是财务事实与权威计算的唯一来源。
+
+| 层级 | 职责 |
+| --- | --- |
+| 🧠 **Intelligence** | 经明确授权后组织问题、选择工具、解释结果 |
+| 🔧 **Runtime** | 有界工具循环、路由、固定工作流及异常处理 |
+| 🧮 **Calculation** | 确定性表达式计算、经营账簿、版本化风险规则 |
+| 📚 **Evidence** | 区分公开披露、用户材料、推断、缺失及冲突 |
+| 🛡️ **Governance** | 生产候选版的认证、预检、持久化预约和容量准入 |
+
+```mermaid
+flowchart TD
+    Q["Research question"] --> R["Agent / Research API / Workflows"]
+    R --> T["Domain tools"]
+    T --> E["Evidence & deterministic calculation"]
+    E --> O["Answer / limits / next evidence"]
+    G["Consent · auth · budget · deadlines"] -.-> R
+```
+
+这是跨版本概念架构，不表示全部入口共享同一自由规划循环。确定性算术不能保证选择了正确公式、指标或期间。
+
+<a id="research"></a>
+## 03 · Research, not just a demo
+
+保留研究材料、实验代码、负结果与复核记录。Discovery 系列链接固定到发布候选提交。
+
+| 实验 | 研究内容 | 阅读 |
+| --- | --- | --- |
+| D01 · Economic foundations | CoreWeave 经营研究、事实复算与 Agent 效率 | [报告](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery01/REPORT.md) |
+| D02 · Value transmission | 资本投入、现金缺口、跨企业口径及反例 | [报告](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery02/REPORT.md) |
+| D03 · Economic cognition | 经济知识注入、公式选择与 AI 单位经济 | [报告](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery03/REPORT.md) |
+
+**一个可复算的条件实验。** D03 使用假设的 $0.60 / 百万输出 Token 和公开 H100 租金，估算盈亏平衡吞吐约 1,287–3,736 Token/s。这是情景计算，不是供应商真实内部成本。[计算材料](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery03/case/README.md)
+
+D03 八题公式选择实验显示知识注入带来小幅得分提升，但成本增加且公式错误依然存在；Agent 增量研究价值尚未建立。
+
+<a id="release-status"></a>
+## 04 · Release status
+
+> **Finch r2 · 审核中** (维护者发布记录 · 2026-12-11)
+>
+> 生产部署、真实 Finch Direct 连接测试及 r2 审核提交已报告完成；新版尚未确认公开上线。
+
+| 代码线 | 状态与用途 |
+| --- | --- |
+| [main](https://github.com/Anhao1314/flowcredit/tree/main) | 默认开发基线；下方本地启动命令适用此分支 |
+| [release/finch-20261211](https://github.com/Anhao1314/flowcredit/tree/a5343940b80b4a7d909bf4423635055abb4f0979) | 冻结生产候选代码 · [`a534394`](https://github.com/Anhao1314/flowcredit/commit/a5343940b80b4a7d909bf4423635055abb4f0979) |
+
+候选版已报告 491/491 离线 Agent 回归通过，并通过真实平台健康、预检、正式调用及契约检查。买方回答正文质量、付费效果与失败补偿机制仍未验证。
+
+[Finch Composer contract](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/docs/finch/COMPOSER-CONTRACT.md) · [Input schema](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/contracts/finch-chat-input.schema.json) · [Output schema](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/contracts/finch-chat-output.schema.json) · [市场入口（审核期间可能不可见）](https://www.finchtech.ai/zh-Hans/market/chips/agent-e96e9a01-50aa-4686-bd0e-1aa9cdfcf967)
+
+Finch 预览为单轮、文本请求，需要明确授权模型处理。生产 HTTP 面与本地开发接口不同；容量有限，请勿提交敏感数据。
 
 <a id="quick-start"></a>
-## 🚀 快速开始
+## 05 · Start locally
 
 需要 Node.js **22.19+（22 系列）或 24+**。
 
@@ -82,7 +109,7 @@ npm ci
 npm start
 ```
 
-打开 [本地对话页面](http://127.0.0.1:8787/chat)。在另一终端、同一 `agent/` 目录下发送研究样例：
+打开 [本地研究界面](http://127.0.0.1:8787/chat)。另开终端，在 `agent/` 中运行：
 
 ```bash
 curl http://127.0.0.1:8787/api/v1/research \
@@ -90,78 +117,36 @@ curl http://127.0.0.1:8787/api/v1/research \
   --data-binary @contracts/finch-research-test-input.json
 ```
 
-本地确定性路径无需模型密钥；公开资料查询仍可能需要网络。公共部署必须配置 Bearer 认证，不应直接暴露本地服务。
-
-| 入口 | 用途 |
-| --- | --- |
-| `/chat` | 浏览器研究界面 |
-| `POST /api/v1/research` | 经营问题与账簿研究 |
-| `POST /api/v1/agent/ask` | 有界 Agent 问答 |
-| `GET /api/v1/workflows` | 发现 6 个固定工作流 |
-| `POST /api/v1/assess` | 结构化信用评估 |
-
-持续研究使用私有随机 UUID `researchId` 和上一版本号；设置 `FC_RESEARCH_HISTORY_DIR` 后可跨重启恢复。当前为单写入进程，每项研究最多 20 个快照。详见 [API](docs/public-api-v1.md)。
-
-## 🔬 实验与证据
-
-合成案例：先提供六月可见材料，再揭示七月回款，最后重放六月输入。
-
-| 核对内容 | 六月末 | 七月末 |
-| --- | ---: | ---: |
-| 已逾期未收 | USD 400 | USD 0 |
-| 未到期未收 | USD 900 | USD 0 |
-| GPU 预付款是否解释现金压力 | 待核实 | 待核实 |
-
-原研究记录的 7 项检查通过（包括旧输入重放）；数据为 `SYNTHETIC`，真实用户评测为 `REAL_USER_NOT_RUN`。
+本地确定性路径无需模型密钥；外部资料检索可能需要网络。示例不针对 Finch-only 生产环境，公网部署需要独立认证和资源边界。
 
 ```bash
-# 在 agent/ 下执行；离线评测不代表在线模型效果
-npm test
+npm run check
+npm run validate:public-api
+npm run validate:finch-contract
 npm run test:quant
-npm run test:finch-research
-npm run eval:agent
 npm run eval:research -- --out /tmp/flowcredit-research-acceptance.json
 ```
 
-| 验证层面 | 证据与边界 |
+## 06 · Repository map
+
+| 区域 | 入口 |
 | --- | --- |
-| 工程 | [CI](https://github.com/Anhao1314/flowcredit/actions/workflows/ci.yml) 记录回归、合约及离线评测 |
-| Agent | [评测说明](agent/eval/README.md)：确定性与脚本模型测试，不等同真实模型质量 |
-| 信用预测 | [模型卡](docs/model-card.md)：事件稀疏、幸存者偏差、评分校准尚未成立 |
-| 用户价值 | 分析师对照、节省工时与判断改善仍待测量 |
+| Agent 业务与运行时 | [agent/src](agent/src/README.md) · [agent/core](agent/core/README.md) |
+| 交互与 API | [agent/console](agent/console/README.md) · [agent/contracts](agent/contracts/README.md) |
+| 研究与验证 | [agent/research](agent/research/README.md) · [agent/eval](agent/eval/README.md) · [agent/test](agent/test/README.md) |
+| 独立 Quant 实验 | [quant](quant/README.md) |
+| 工程与发布 | [deploy](deploy/README.md) · [docs](docs/README.md) · [CHANGELOG](CHANGELOG.md) |
 
-## 🔌 Finch 与 API
-
-经营研究采用独立契约：`POST /api/v1/research`，结果位于 `data.answer` 与结构化字段；Schema 可由 `GET /api/v1/research/schema` 发现。支持私密 Bearer 配置、幂等重试及研究历史查询。
-
-[研究接入指南](docs/finch/RESEARCH-CONTRACT.md) · [输入 Schema](agent/contracts/finch-research-input.schema.json) · [输出 Schema](agent/contracts/finch-research-output.schema.json) · [合成响应](agent/contracts/finch-research-test-output.example.json)
-
-经营研究契约已有源码级测试。新版部署、Finch listing 切换及真实平台调用未在本仓库基线获得验收证明；与既有信用风险契约分开处理。
-
-## 📂 仓库导航
-
-| 路径 | 职责 |
-| --- | --- |
-| [agent/src/](agent/src) | 经营研究、风险引擎、连接器、Agent 与工作流 |
-| [agent/core/](agent/core/README.md) | 模型网关、工具注册、会话、运行记录与检查点 |
-| [agent/console/](agent/console) | 对话与研究界面 |
-| [agent/contracts/](agent/contracts/README.md) | API Schema 与样例 |
-| [agent/eval/](agent/eval/README.md) · [agent/test/](agent/test) | 离线评测、验收、回归测试 |
-| [quant/](quant/README.md) | 独立确定性量化研究 |
-| [docs/](docs/README.md) | 技术说明、Finch、研究边界、部署及历史 |
-
-## 🧭 研究原则
-
-**让证据决定判断，让新证据改变判断。** 不把工程测试通过等同于经济预测成立，不把用户提交的材料等同于独立验证，不把风险等级解释为违约概率。
-
-FlowCredit 不提供法定审计意见、自动授信、违约概率、预期损失或自动交易。研究结论不构成投资建议。
+独立 Quant、旧版信用评分及历史发布资料保留用于研究追溯，不等于 Finch r2 对外承诺的能力。
 
 ---
 
+**Research principle** · 让证据决定判断，让新证据改变判断。
+
+缺失不是零；计算正确不代表公式正确；测试通过不是商业价值成立。FlowCredit 不提供法定审计意见、投资建议、自动授信、违约概率或保证性财务结论。
+
 <div align="center">
 
-**Make AI Economics Verifiable.**
-
-[MIT License](LICENSE) · [贡献指南](CONTRIBUTING.md) · [安全政策](SECURITY.md)
+[MIT License](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 </div>
