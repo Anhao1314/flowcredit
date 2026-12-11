@@ -409,7 +409,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
    * correct or remove them, but may not add new unsupported numbers. If the repair
    * does not reduce the error count, the original (redacted) answer is kept.
    */
-  async function reviewAndRepair(result, { prompt, intent, signal = null, startedAt = null } = {}) {
+  async function reviewAndRepair(result, { prompt, intent, signal = null, startedAt = null, modelConsent = false } = {}) {
     if (!result.answer || ["deterministic-tools", "deterministic-chat"].includes(result.authority) ||
         result.delivery?.mode === "refuse-external") return result;
     let review = verifyClaims({ answer: result.answer, prompt, toolCalls: result.toolCalls ?? [], intent });
@@ -418,7 +418,12 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
     if (review.errors.length) {
       const before = review.errors.length;
       const findingLines = review.errors.slice(0, 6).map(finding => `- ${finding.code}: ${finding.message}`).join("\n");
-      if (startedAt && Date.now() - startedAt > 60_000) {
+      // Local verification is allowed without consent; a repair is a new provider call.
+      // modelUsed records historical execution, not the origin of a replacement answer.
+      if (modelConsent !== true || !model.configured() || result.modelUsed !== true || signal?.aborted ||
+          result.delivery?.reason === "router-rescue") {
+        repair = { attempted: false, reason: modelConsent !== true ? "NO_MODEL_CONSENT" : "MODEL_REPAIR_UNAVAILABLE" };
+      } else if (startedAt && Date.now() - startedAt > 60_000) {
         repair = { attempted: false, reason: "TIME_BUDGET" };
       } else {
       const messages = [
@@ -573,7 +578,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       // against the prompt and structured tool payloads.
       if (enriched.answer && !["deterministic-tools", "deterministic-chat"].includes(enriched.authority) &&
           enriched.delivery?.mode !== "refuse-external") {
-        Object.assign(enriched, await reviewAndRepair(enriched, { prompt, intent: finalIntent.intent, signal, startedAt }));
+        Object.assign(enriched, await reviewAndRepair(enriched, { prompt, intent: finalIntent.intent, signal, startedAt, modelConsent }));
       }
       if (enriched.ok && enriched.harnessStatus === "ok" && enriched.answer) sessionAppend(sessionId, prompt, enriched.answer);
       const finishedAt = auditLogger.nowMs();
@@ -770,7 +775,7 @@ export function createRiskAssistant({ client, registry, audit, deterministicChat
       const enriched = { ...result, ...finalIntent };
       if (enriched.answer && !["deterministic-tools", "deterministic-chat"].includes(enriched.authority) &&
           enriched.delivery?.mode !== "refuse-external") {
-        Object.assign(enriched, await reviewAndRepair(enriched, { prompt, intent: finalIntent.intent, signal, startedAt }));
+        Object.assign(enriched, await reviewAndRepair(enriched, { prompt, intent: finalIntent.intent, signal, startedAt, modelConsent }));
       }
       if (enriched.ok && enriched.harnessStatus === "ok" && enriched.answer) sessionAppend(sessionId, prompt, enriched.answer);
       const finishedAt = auditLogger.nowMs();

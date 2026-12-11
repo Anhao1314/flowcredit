@@ -215,3 +215,40 @@ test("verifier warns on segment attribution without segment evidence", () => {
   });
   assert.ok(review.findings.some(finding => finding.code === "SEGMENT_SCOPE_UNVERIFIED" && finding.severity === "warning"));
 });
+
+test("IR01 P0-03: financial amounts do not escape verification due to digit count or year shape", () => {
+  for (const amount of ["1234567890123", "100000000000", "100,000,000,000", "2024", "2,024"]) {
+    const review = verifyClaims({ prompt: "说明现金流。", answer: "收入为 " + amount + " 美元。" });
+    assert.ok(review.errors.some(f => f.code === "UNSUPPORTED_NUMBER"), amount);
+    assert.match(review.answer, /\[未核实\]/, amount);
+  }
+});
+
+test("IR01 P0-03: actual filing reference and period survive amount redaction", () => {
+  const accession = "0001234567-24-000123";
+  const review = verifyClaims({
+    prompt: "说明现金流。",
+    answer: "2024 年 Q1，10-Q，2024-03-31，accession " + accession + "。收入 2024 美元。"
+  });
+  assert.ok(review.errors.some(f => f.code === "UNSUPPORTED_NUMBER" && f.token === "2024"));
+  assert.ok(review.answer.includes(accession));
+  assert.ok(review.answer.includes("2024 年 Q1，10-Q，2024-03-31"));
+  assert.match(review.answer, /收入 \[未核实\] 美元/);
+});
+
+test("IR01 P0-03: large supplied amounts remain usable with or without separators", () => {
+  const review = verifyClaims({ prompt: "收入 1234567890123 美元。", answer: "收入为 1,234,567,890,123 美元。" });
+  assert.equal(review.errors.length, 0);
+});
+
+test("IR01 P0-05: an equation cannot downgrade unrelated unsupported prose", () => {
+  const review = verifyClaims({ prompt: "收入 100 美元，成本 50 美元。", answer: "100-50=50。净利润为 98765 美元。" });
+  assert.ok(review.errors.some(f => f.code === "UNSUPPORTED_NUMBER" && f.token === "98765"));
+  assert.match(review.answer, /净利润为 \[未核实\]/);
+});
+
+test("IR01 P0-05: a local operand warning cannot authorize reuse of that operand as a separate fact", () => {
+  const review = verifyClaims({ prompt: "数量从 100 涨到 180，单价 1.30。", answer: "80 × 1.30 = 104。净利润 80 美元。" });
+  assert.ok(review.errors.some(f => f.code === "UNSUPPORTED_NUMBER" && f.token === "80"));
+  assert.match(review.answer, /净利润 \[未核实\]/);
+});

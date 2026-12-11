@@ -86,12 +86,29 @@ function structuredPayload(result) {
   return rest;
 }
 
+// Mask recognized metadata shapes, not digit counts. Keep offsets so redaction
+// can target a financial occurrence without damaging an identical date/ID.
+function maskNumericMetadata(value) {
+  const blank = match => " ".repeat(match.length);
+  return String(value ?? "")
+    .replace(/(?<![\d-])\d{10}-\d{2}-\d{6}(?![\d-])/g, blank)
+    .replace(/\b10-[QK]\b/gi, blank)
+    .replace(/\b(?:19|20)\d{2}-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?\b/g, blank)
+    .replace(/\b(?:FY|Q[1-4])\s*(?:19|20)\d{2}\b/gi, blank)
+    .replace(/\b(?:19|20)\d{2}(?=\s*(?:年|Q[1-4]\b))/gi, blank)
+    .replace(/\bQ[1-4]\b/gi, blank)
+    .replace(/\b(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?\b/g, blank);
+}
+
+function claimOccurrences(value) {
+  return Array.from(maskNumericMetadata(value).matchAll(/-?\d[\d,]*(?:\.\d+)?/g), match => ({
+    token: match[0].replace(/,/g, ""), start: match.index, end: match.index + match[0].length
+  }));
+}
+
 function evidenceTokens(value) {
-  const text = String(typeof value === "string" ? value : JSON.stringify(value ?? ""))
-    .replace(/10-[QK]/gi, " ")
-    .replace(/\b\d{4}-\d{2}(?:-\d{2})?\b/g, " ")
-    .replace(/(?<![\d.])\d{12,}(?![\d.])/g, " ");
-  return numericTokens(text).filter(token => !/^(?:19|20)\d{2}$/.test(token));
+  const text = typeof value === "string" ? value : JSON.stringify(value ?? "");
+  return claimOccurrences(text).map(item => item.token);
 }
 
 function collectNumbers(value, type, tool, target, source = null) {
@@ -190,7 +207,7 @@ export function buildEvidenceIndex({ prompt = "", toolCalls = [], intent = "uncl
   const sources = [];
   const types = new Set();
 
-  for (const token of numericTokens(prompt)) {
+  for (const token of evidenceTokens(prompt)) {
     promptNumbers.add(token);
     const occurrence = occurrenceContexts(prompt, token)[0] || null;
     const promptValue = claimValue(token, occurrence);
@@ -264,10 +281,10 @@ function numberPattern(token) {
 
 function redactNumbers(answer, tokens) {
   let text = String(answer || "");
-  for (const token of [...new Set(tokens)].sort((a, b) => b.length - a.length)) {
-    if (!token || token === "-") continue;
-    const pattern = numberPattern(token);
-    text = text.replace(new RegExp(`(?<![\\d.])${pattern}(?![\\d.])`, "g"), "[未核实]");
+  const selected = new Set(tokens);
+  const occurrences = claimOccurrences(text).filter(item => selected.has(item.token));
+  for (const { start, end } of occurrences.reverse()) {
+    text = text.slice(0, start) + "[未核实]" + text.slice(end);
   }
   return text;
 }
@@ -358,7 +375,9 @@ function arithmeticResults(answer) {
     try {
       const actual = evaluateExpression(expression).value;
       const expected = Number(match[2].replace(/,/g, ""));
-      if (equationsMatch(actual, expected, 1e-8)) results.push(expected);
+      if (equationsMatch(actual, expected, 1e-8)) {
+        results.push({ value: expected, operandStart: match.index, operandEnd: match.index + match[1].length });
+      }
     } catch { /* not a closed arithmetic expression */ }
   }
   return results;
@@ -480,23 +499,24 @@ function unitScaleFindings(answer) {
 }
 
 function claimTokens(value) {
-  const text = String(value || "")
-    .replace(/10-[QK]/gi, " ")
-    .replace(/\b\d{4}-\d{2}(?:-\d{2})?\b/g, " ")
-    .replace(/(?<![\d.])\d{12,}(?![\d.])/g, " ")
-    .replace(/\b(?:19|20)\d{2}\b/g, " ");
-  return numericTokens(text);
+  return claimOccurrences(value).map(item => item.token);
 }
 
 export function verifyClaims({ answer = "", prompt = "", toolCalls = [], intent = "unclear", redact = true } = {}) {
   const text = String(answer || "");
   const index = buildEvidenceIndex({ prompt, toolCalls, intent });
   const findings = [];
-  const computedResults = arithmeticResults(text);
+  const equations = arithmeticResults(text);
+  const computedResults = equations.map(equation => equation.value);
+  const occurrences = claimOccurrences(text);
   const selfContained = !index.externalFact && index.facts.length === 0 && index.promptNumbers.size >= 2;
   const unsupported = [...new Set(claimTokens(text))].filter(token => !isGroundedToken(token, index, text, computedResults));
   for (const token of unsupported) {
-    if (selfContained && computedResults.length) {
+    // A local unverified operand may still be useful as a transparent draft.
+    // It never excuses another occurrence outside a checked equation's operands.
+    const localOnly = occurrences.filter(item => item.token === token).every(item =>
+      equations.some(eq => item.start >= eq.operandStart && item.end <= eq.operandEnd));
+    if (selfContained && localOnly) {
       findings.push({
         code: "DERIVED_UNVERIFIED", severity: "warning", token,
         message: `derived number ${token} is not individually reproducible from the prompt`

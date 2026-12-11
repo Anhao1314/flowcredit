@@ -8,8 +8,9 @@
  *      永不选择补证项。模型编排属于外层 agent harness。
  *   3. 模型不能拥有研究身份：modelConsent / researchId / expectedRevision 由 runtime
  *      持有，出现在工具参数里一律拒绝。
- *   4. operatingData 必须原样出现在用户 prompt 中，且 company/period/question 必须与
- *      同一份提交对象匹配；evidence 必须来自用户 prompt。模型改写、重标或伪造的
+ *   4. 首次提交 operatingData 必须原样出现在用户 prompt 中，且 company/period/question
+ *      与同一份提交对象匹配；后续同 principal/session 仅可原样复用同 company/period
+ *      的账簿（允许新问题）。evidence 必须来自用户 prompt。模型改写、重标或伪造的
  *      记录不能进入确定性计算。
  *   5. 服务不可用返回结构化 BUSINESS_RESEARCH_UNAVAILABLE，不抛错、不降级编造。
  *
@@ -144,16 +145,30 @@ export function createOperatingResearchTool({
       // runtime recorded it for this principal. The model may reference it by value, but it
       // cannot invent a ledger the user never sent, nor reuse another principal's.
       const submitted = submittedResearchObjects(context.prompt);
-      // Session evidence: only the runtime's ledger store can return a previously submitted
-      // ledger, and only for the same principal+session. The model cannot widen this.
+      // Session evidence is scoped to the runtime's principal and session.
       const ledgerKey = ledgerStore && context.sessionId
-        ? `${context.principal || "legacy-single-tenant"}|${context.sessionId}` : null;
+        ? JSON.stringify([context.principal || "legacy-single-tenant", context.sessionId]) : null;
       const priorLedger = ledgerKey ? ledgerStore.get(ledgerKey) ?? null : null;
-      const reusedLedger = Boolean(request.operatingData && priorLedger && sameData(priorLedger, request.operatingData));
-      if (request.operatingData && !reusedLedger && !submitted.some(value => sameData(value.operatingData, request.operatingData))) {
+      const priorDataMatches = Boolean(request.operatingData && priorLedger && sameData(priorLedger.operatingData, request.operatingData));
+      // A current, explicitly scoped submission outranks cached data. Conflicting
+      // submissions have no unambiguous latest version; do not let the model choose.
+      const currentScope = submitted.filter(value => Object.hasOwn(value, "operatingData") &&
+        value.company === request.company && value.period === request.period);
+      if (request.operatingData && currentScope.length) {
+        const currentData = currentScope[0].operatingData;
+        if (currentScope.some(value => !sameData(value.operatingData, currentData))) {
+          return { ok: false, code: "AMBIGUOUS_OPERATING_DATA", message: "Multiple different ledgers were submitted for this company and period. Supply one intended version." };
+        }
+        if (!sameData(request.operatingData, currentData)) {
+          const stale = priorDataMatches && priorLedger.company === request.company && priorLedger.period === request.period;
+          return { ok: false, code: stale ? "STALE_OPERATING_DATA" : "UNGROUNDED_OPERATING_DATA", message: "Use the operatingData submitted in the current message for this company and period, not an earlier cached or model-modified version." };
+        }
+      }
+      const reusedLedger = !currentScope.length && priorDataMatches && priorLedger.company === request.company && priorLedger.period === request.period;
+      if (request.operatingData && !priorDataMatches && !submitted.some(value => sameData(value.operatingData, request.operatingData))) {
         return {
           ok: false, code: "UNGROUNDED_OPERATING_DATA",
-          message: "Supply the operatingData JSON in the user message; model-created or changed ledger rows cannot be treated as submitted records."
+          message: "Supply the operatingData JSON in the user message; model-created or changed ledger rows cannot be treated as submitted records. Only the most recently accepted ledger is cached per session; resubmit when switching back."
         };
       }
       if (request.operatingData && !reusedLedger && !submitted.some(value =>
@@ -162,7 +177,7 @@ export function createOperatingResearchTool({
       )) {
         return {
           ok: false, code: "UNGROUNDED_RESEARCH_SCOPE",
-          message: "Include company, period and question alongside operatingData in the submitted JSON; model-relabelled ledgers cannot be attributed to another company or research scope."
+          message: "Include company, period and question alongside operatingData in the submitted JSON; model-relabelled ledgers cannot be attributed to another company or research scope. Only the most recently accepted ledger is cached per session; resubmit when switching back."
         };
       }
       if (request.evidence &&
@@ -186,9 +201,11 @@ export function createOperatingResearchTool({
         };
       }
       const output = await studyBusinessQuestion(checked.input, context);
-      // Remember the raw submitted ledger (the validated input carries bridged ledgers,
-      // not the original operatingData), keyed by principal+session.
-      if (ledgerKey && request.operatingData) ledgerStore.set(ledgerKey, request.operatingData);
+      // Store the original data and its authorized subject/period together; never
+      // let a later question or delimiter collision change evidence ownership.
+      if (ledgerKey && request.operatingData) ledgerStore.set(ledgerKey, structuredClone({
+        company: request.company, period: request.period, operatingData: request.operatingData
+      }));
       return output;
     }
   });
