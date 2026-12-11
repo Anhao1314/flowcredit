@@ -2,6 +2,18 @@
 
 本文件记录 FlowCredit 的主要功能、规则与工程变更。
 
+## 2026-12-09 — Repository file organization
+
+- 更新根 `AGENTS.md`，对齐当前 Agent/Quant 双栈；早期静态站规范及两份历史交接原文按日期归档，原交接入口保留导航。
+- 增加源码、研究输入、脚本、前端、测试、部署与归档目录索引；记录双构建上下文及生成文件的维护边界。
+- 文档整理不移动运行时代码、Schema、研究数据、实验工件或部署配置；不构成版本发布。
+
+## 2026-12-09 — Repository documentation refresh
+
+- 中英文首页以 AI-native Economic Research Agent 为定位，统一经营研究、公开公司研究、信用评估、历史量化研究与独立 Quant 的导航。
+- 新增 `docs/README.md` 文档索引，区分当前源码入口、验证边界及历史发布材料；Agent 入口补充当前导航。
+- 仅调整展示与文档，不修改运行时、权威规则、Schema、实验工件或发布标识；不构成新的部署或 Finch 验收。
+
 ## 2026-09-10 — External Alpha v0.1.1 (Finch Direct API compatibility patch)
 
 - 将 Finch Direct API 契约 Schema 中官方不接受的 5 处 `pattern` 关键字替换为固定长度约束与说明：Input Schema 的 `monthlySeries[].period`，Output Schema 的 `requestId`、`assessmentId`、`inputFingerprint`、`assessmentFingerprint`；Schema 仍为 JSON Schema Draft 2020-12，结构约束（required/type/properties/additionalProperties/enum/const/本地 `$ref`）全部保留。

@@ -1,4 +1,6 @@
-# FlowCredit Agent Sidecar
+# FlowCredit Agent Runtime
+
+> This guide primarily documents the credit-risk runtime. For the independent operating-research API and current capability map, see the [repository overview](../README.en.md), [documentation index](../docs/README.md) and [workflows](../docs/workflows.md).
 
 Deterministic credit-risk assessment service with an **optional, non-authoritative** language-model layer.
 Finch Direct API integration lives here; the deterministic engine owns every score, grade and decision status.
@@ -8,6 +10,8 @@ Finch Direct API integration lives here; the deterministic engine owns every sco
 
 Shared primitives (model gateway, tool registry, run records, audit events, checkpoints, sessions) live in
 [`core/`](core/README.md). Product adapters stay outside core.
+
+[Source map](src/README.md) · [Research inputs](research/README.md) · [Maintenance scripts](scripts/README.md) · [Console](console/README.md) · [Tests](test/README.md)
 
 ## Architecture
 

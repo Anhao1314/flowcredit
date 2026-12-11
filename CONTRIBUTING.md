@@ -1,10 +1,10 @@
 # Contributing
 
-Read [AGENTS.md](AGENTS.md) before changing the static interface or risk rules. Keep changes focused, preserve versioned contracts, and distinguish deterministic authority from optional model assistance.
+Read [AGENTS.md](AGENTS.md) before changing any source, data, contracts, or documentation. Use the [documentation index](docs/README.md) and [source map](agent/src/README.md) to locate the relevant subsystem. Keep changes focused, preserve versioned contracts, and distinguish deterministic authority from optional model assistance.
 
 ## Development checks
 
-Use Node.js 22.19+ within the versions declared in `agent/package.json`.
+Use Node.js 22.19+ within the 22 series, or 24+, as declared in `agent/package.json`.
 
 ```bash
 cd agent
