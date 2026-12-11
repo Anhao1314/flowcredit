@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable, Writable } from "node:stream";
@@ -12,6 +12,7 @@ const runtime = await mkdtemp(join(tmpdir(), "flowcredit-finch-agent-"));
 process.env.NODE_ENV = "test";
 process.env.FC_RUNTIME_ROOT = runtime;
 const { createFlowCreditServer } = await import("../src/server.js");
+const { finchBudgetPolicy } = await import("../src/llm/finch-budget.js");
 
 const apiKey = "finch-agent-fixture-key";
 const riskAssistant = {
@@ -58,13 +59,14 @@ const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false }
 addFormats(ajv);
 const validateOutput = ajv.compile(JSON.parse(readFileSync(new URL("../contracts/finch-chat-output.schema.json", import.meta.url), "utf8")));
 
-function requestOn(target, prompt, { modelConsent = true, modelRequired = true, session = "agent-session" } = {}) {
+function requestOn(target, prompt, { modelConsent = true, modelRequired = true, session = "agent-session",
+  wireHeaders, url = "/api/v1/finch", content, method = "POST" } = {}) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    const body = JSON.stringify({ content: [{ type: "text", text: prompt }] });
+    const body = JSON.stringify({ content: content || [{ type: "text", text: prompt }] });
     const req = Object.assign(Readable.from([Buffer.from(body)]), {
-      url: "/api/v1/finch", method: "POST",
-      headers: {
+      url, method,
+      headers: wireHeaders || {
         "content-type": "application/json",
         authorization: "Bearer " + apiKey,
         "x-flowcredit-session": session,
@@ -175,4 +177,113 @@ test("the composer stream forwards thinking/delta/done events", async () => {
   assert.match(text, /"type":"delta"/);
   assert.match(text, /"type":"done"/);
   assert.match(text, /流式/);
+});
+
+test("text-consent preview is authenticated, explicit, headerless and stateless", async () => {
+  const line = "我同意将本次问题及必要研究上下文发送给 DeepSeek API。";
+  const seen = [];
+  const preview = createFlowCreditServer({
+    env: { AUTH_ENABLED: "true", FLOWCREDIT_API_KEY: apiKey, FC_FINCH_TEXT_CONSENT_ENABLED: "true" },
+    secEdgarConnector: { lookupPublicCompany: async () => ({ ok: false }) },
+    riskAgentClient: { configured: () => true, model: "deepseek-chat" },
+    riskAssistant: { async askRisk(input) { seen.push(input); return riskAssistant.askRisk(input); } }
+  });
+  const headers = { "content-type": "application/json", authorization: "Bearer " + apiKey };
+  try {
+    for (const [prompt, extra, expected] of [
+      ["这家公司怎么样", {}, 400],
+      ["这家公司怎么样", { "x-flowcredit-model-consent": "true" }, 400],
+      [line, {}, 400],
+      ["引用：" + line + "\n研究问题", {}, 400],
+      [line + "\n研究问题", { "x-flowcredit-session": "shared" }, 400],
+      [line + "\n研究问题", { "idempotency-key": "shared" }, 400],
+      [line + "\n研究问题", { authorization: "Bearer invalid" }, 401]
+    ]) {
+      assert.equal((await requestOn(preview, prompt, { wireHeaders: { ...headers, ...extra } })).status, expected);
+    }
+    assert.equal((await requestOn(preview, "", { wireHeaders: headers, content: [
+      { type: "text", text: line }, { type: "text", text: "研究问题" }
+    ] })).status, 400);
+    assert.equal(seen.length, 0);
+    const first = await requestOn(preview, line + "\r\n研究问题", { wireHeaders: headers });
+    assert.equal(first.status, 200);
+    assert.equal(validateOutput(first.envelope), true);
+    assert.equal(first.envelope.data.modelUsed, true);
+    assert.equal(seen[0].prompt, "研究问题");
+    assert.equal(seen[0].modelConsent, true);
+    assert.equal(seen[0].sessionId, null);
+    assert.ok(seen[0].signal instanceof AbortSignal);
+    const english = await requestOn(preview, "I consent to sending this request and necessary research context to the DeepSeek API.\nExplain revenue.", { wireHeaders: headers });
+    assert.equal(english.status, 200);
+    assert.equal(seen[1].prompt, "Explain revenue.");
+    const demo = await requestOn(preview, line + "\n你好", { url: "/api/web/finch", wireHeaders: {
+      "content-type": "application/json", "x-flowcredit-model-consent": "true"
+    } });
+    assert.equal(demo.status, 200);
+    assert.equal(seen.length, 2);
+  } finally { await preview.drainLogs(); }
+});
+
+test("text-consent mode cannot start without authentication", () => {
+  assert.throws(() => createFlowCreditServer({ env: { AUTH_ENABLED: "false", FC_FINCH_TEXT_CONSENT_ENABLED: "true" } }),
+    /requires AUTH_ENABLED=true/);
+});
+
+test("text-consent opt-in cannot silently fall back without a model", async () => {
+  const unavailable = createFlowCreditServer({
+    env: { AUTH_ENABLED: "true", FLOWCREDIT_API_KEY: apiKey, FC_FINCH_TEXT_CONSENT_ENABLED: "true" },
+    secEdgarConnector: { lookupPublicCompany: async () => ({ ok: false }) },
+    riskAgentClient: { configured: () => false }, riskAssistant
+  });
+  try {
+    const result = await requestOn(unavailable, "我同意将本次问题及必要研究上下文发送给 DeepSeek API。\n研究问题", {
+      wireHeaders: { "content-type": "application/json", authorization: "Bearer " + apiKey }
+    });
+    assert.equal(result.status, 503);
+  } finally { await unavailable.drainLogs(); }
+});
+
+test("Finch-only deployment rejects every legacy entry and routes actual model transport through the persistent budget", async t => {
+  const directory = await mkdtemp(join(runtime, "budget-"));
+  const env = { AUTH_ENABLED: "true", FLOWCREDIT_API_KEY: apiKey, FC_FINCH_TEXT_CONSENT_ENABLED: "true",
+    FC_FINCH_RELEASE_ONLY: "true", FC_AGENT_MODEL: "deepseek-flash", DEEPSEEK_BASE_URL: "https://api.deepseek.com",
+    DEEPSEEK_API_KEY: "synthetic-test-only", FC_FINCH_BUDGET_DIR: directory,
+    FC_FINCH_BUDGET_MICROUSD: "143168", FC_FINCH_INPUT_RATE_MICROUSD: "1", FC_FINCH_OUTPUT_RATE_MICROUSD: "4" };
+  await writeFile(join(directory, "policy.json"), JSON.stringify(finchBudgetPolicy(env)));
+  let sends = 0;
+  const preview = createFlowCreditServer({ env,
+    secEdgarConnector: { lookupPublicCompany: async () => ({ ok: false }) },
+    finchModelTransport: async (url, init) => {
+      sends++;
+      assert.equal(url, "https://api.deepseek.com/chat/completions");
+      const body = JSON.parse(init.body);
+      assert.equal(body.model, "deepseek-flash");
+      assert.deepEqual(body.thinking, { type: "disabled" });
+      assert.equal(body.messages.at(-1).content, "请解释经营收入的含义。");
+      assert.ok((await readdir(directory)).includes("reservation-0.json"));
+      return Response.json({ choices: [{ message: { content: "经营收入是企业经营活动产生的收入。" }, finish_reason: "stop" }],
+        usage: { prompt_tokens: 500, completion_tokens: 20, total_tokens: 520 } });
+    }
+  });
+  t.after(() => preview.drainLogs());
+  const headers = { "content-type": "application/json", authorization: "Bearer " + apiKey };
+  for (const url of ["/api/v1/finch/stream", "/api/finch/agent", "/api/v1/agent/ask", "/api/v1/agent/ask/stream",
+    "/api/v1/gateway", "/api/v1/gateway/history", "/api/v1/research", "/api/v1/assess", "/api/v1/chat",
+    "/api/web/finch", "/fc/ai/v0.3/assess", "/api/v1/workflows/company-quick-assessment"]) {
+    assert.equal((await requestOn(preview, "synthetic", { url, wireHeaders: headers })).status, 404, url);
+  }
+  assert.equal((await requestOn(preview, "", { url: "/api/v1/research/00000000-0000-4000-a000-000000000000", method: "GET", wireHeaders: headers })).status, 404);
+  assert.equal((await requestOn(preview, "", { url: "/health", method: "GET", wireHeaders: {} })).status, 200);
+  assert.equal((await requestOn(preview, "", { url: "/api/v1/finch/schema", method: "GET", wireHeaders: {} })).status, 200);
+  const question = "我同意将本次问题及必要研究上下文发送给 DeepSeek API。\n请解释经营收入的含义。";
+  assert.equal((await requestOn(preview, question, { wireHeaders: {} })).status, 401);
+  assert.equal((await requestOn(preview, "请解释经营收入的含义。", { wireHeaders: headers })).status, 400);
+  assert.equal(sends, 0);
+  const first = await requestOn(preview, question, { wireHeaders: headers });
+  assert.equal(first.status, 200);
+  assert.equal(first.envelope.data.modelUsed, true);
+  assert.equal(first.envelope.data.model, "deepseek-flash");
+  assert.equal(sends, 1);
+  assert.equal((await requestOn(preview, question, { wireHeaders: headers })).status, 503);
+  assert.equal(sends, 1);
 });

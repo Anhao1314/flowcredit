@@ -95,6 +95,25 @@ Schema：`agent/contracts/finch-chat-output.schema.json`（3,593 字节，2020-1
 
 ## 5. Finch P4 配置建议
 
+### 可选单轮预览授权（默认关闭）
+
+若 Publisher 只转发认证请求头，可在经过发布验收后显式设置 `FC_FINCH_TEXT_CONSENT_ENABLED=true`（要求 `AUTH_ENABLED=true`）。只影响受保护的同步 composer 入口，不改变 Schema。请求须只有一个 text part，第一行是以下原句之一，后续另起一行填写问题：
+
+- 我同意将本次问题及必要研究上下文发送给 DeepSeek API。
+- I consent to sending this request and necessary research context to the DeepSeek API.
+
+缺少授权、空问题、多 text part、会话或幂等 header 均拒绝。该模式要求实际模型参与，密钥缺失或模型未参与不得作为成功模型回答返回。HTTP 断连/超时会发出取消信号。公开演示不会因授权文本而调用模型。不得提交敏感数据。此模式不证明独立买方身份，也不提供跨请求记忆或重试去重；Finch 实际转发、模型调用、全局费用限额和生产准入仍须独立验收。
+
+### Finch-only 发布模式与持久化预算
+
+生产预览必须另启用 FC_FINCH_RELEASE_ONLY=true，同时启用上述文本授权、AUTH_ENABLED=true，固定 FC_AGENT_MODEL 为 deepseek-flash、DEEPSEEK_BASE_URL 为 https://api.deepseek.com。此模式只开放 GET /health、GET /ready、GET /api/v1/finch/schema、POST /api/v1/finch。其他 HTTP 入口返回 404，包括旧研究历史、stream、gateway、public demo 和旧评估接口。内部非模型工具仍可按既有规则使用；独立注记模型禁用。健康状态仅说明配置和配额可用，不证明真实模型可达。
+
+模型 transport 在实际发出每次请求之前检查固定 endpoint/model、序列化请求 128 KiB、输出 2000 tokens、非流式，并持久化一个不可退回的预约槽。首发固定 DeepSeek 非思考模式（现有工具调用回放没有 reasoning_content）。失败、超时、重试及修复调用也消耗槽；没有自动退款或重置。凭据及业务文本不落预算账本。费用单位为微美元：1 USD = 1,000,000 微美元；FC_FINCH_INPUT_RATE_MICROUSD 与 FC_FINCH_OUTPUT_RATE_MICROUSD 为每 token 的保守费率假设。每槽预约额为 (131072+4096)*输入费率+2000*输出费率。FC_FINCH_BUDGET_MICROUSD 决定槽数（向下取整，1..1000）。
+
+FC_FINCH_BUDGET_DIR 必须由运维明确指向已存在、持久化、可写且受保护的绝对目录。运维在获得预算及资源授权后，仅首次创建 policy.json，内容须与 agent/src/llm/finch-budget.js 的 finchBudgetPolicy(env) 返回值完全一致。服务不自动创建或重置策略。预约文件使用独占创建及 fsync；仅保留元数据收据，未知费用保留预约，观测到 provider usage 超出边界时写入 HALTED 并阻止后续预约。启动及每次预约校验策略；策略不匹配或账本不可用拒绝模型调用。
+
+本机制约束经此 transport 的请求次数及保守预约金额，并非供应商账单的绝对硬封顶。必须验证持久卷跨重启/部署保持、单一部署边界、真实 provider 计费及 max_tokens 语义；严禁删除预约文件或重建空账本以恢复调用。服务端请求上限不替代供应商账户/专用项目费用限制。策略及配额续期需要单独人工授权。真实模型、Finch 买方、Docker 和生产卷验证单列，不得以脚本测试替代。
+
 | 设置 | 值 |
 |---|---|
 | Delivery type | P4 Direct API（`direct_api_v1`） |
