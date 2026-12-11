@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { createFinchBudgetTransport, finchBudgetPolicy, FINCH_PROVIDER_URL } from "../src/llm/finch-budget.js";
+import { createFinchBudgetTransport, finchBudgetPolicy, FINCH_PROVIDER_URL, appendFinchBudgetGrant, FINCH_INVOCATION_SLOTS } from "../src/llm/finch-budget.js";
 
 async function fixture(t, slots = 2) {
   const directory = await mkdtemp(join(tmpdir(), "finch-budget-"));
@@ -89,4 +89,104 @@ test("unprovisioned or changed budget policy fails closed", async t => {
   await assert.rejects(active.request(FINCH_PROVIDER_URL, request), { code: "FINCH_BUDGET_DENIED" });
   await rm(join(directory, "policy.json"));
   assert.throws(() => createFinchBudgetTransport(env));
+});
+
+test("operating grants preserve all base records and require independently matching cumulative target", async t => {
+  const { env, directory, policy } = await fixture(t, 6);
+  const provider = async () => response();
+  const original = createFinchBudgetTransport(env, provider);
+  for (let i = 0; i < 5; i++) await original.request(FINCH_PROVIDER_URL, request);
+  const names = await readdir(directory);
+  const before = new Map(await Promise.all(names.map(async name => [name, await readFile(join(directory, name))])));
+  const target = policy.reserve * 16;
+  const operating = { ...env, FC_FINCH_OPERATING_BUDGET_MICROUSD: String(target) };
+  assert.throws(() => createFinchBudgetTransport(operating, provider), /policy.*mismatch/);
+  assert.deepEqual(appendFinchBudgetGrant(env, { expectedBudget: policy.budget, budget: target, approval: "offline-fixture" }),
+    { budget: target, slots: 16, used: 5, sequence: 1 });
+  assert.equal(original.available(), false);
+  assert.throws(() => createFinchBudgetTransport(env, provider), /policy.*mismatch/);
+  const gate = createFinchBudgetTransport(operating, provider);
+  assert.deepEqual(gate.capacity(), { operating: true, ready: true, busy: false, remaining: 11, required: 9 });
+  for (const [name, bytes] of before) assert.deepEqual(await readFile(join(directory, name)), bytes);
+  assert.throws(() => appendFinchBudgetGrant(env, { expectedBudget: policy.budget, budget: target + policy.reserve, approval: "stale" }));
+  assert.throws(() => appendFinchBudgetGrant(env, { expectedBudget: target, budget: target, approval: "replay" }));
+  assert.throws(() => appendFinchBudgetGrant(env, { expectedBudget: target, budget: target + policy.reserve, approval: "offline-fixture" }));
+  await assert.rejects(gate.request(FINCH_PROVIDER_URL, request), { code: "FINCH_BUDGET_DENIED" });
+  await gate.runInvocation(async () => {
+    for (let i = 0; i < 3; i++) await gate.request(FINCH_PROVIDER_URL, request);
+  });
+  assert.equal(gate.capacity().remaining, 8);
+  assert.equal(gate.available(), false);
+  await assert.rejects(gate.runInvocation(async () => assert.fail("must reject before invoking")), { code: "FINCH_CAPACITY_UNAVAILABLE" });
+  const target2 = policy.reserve * 20;
+  appendFinchBudgetGrant(env, { expectedBudget: target, budget: target2, approval: "offline-fixture-2" });
+  assert.equal(gate.available(), false);
+  const restarted = createFinchBudgetTransport({ ...operating, FC_FINCH_OPERATING_BUDGET_MICROUSD: String(target2) }, provider);
+  assert.equal(restarted.capacity().remaining, 12);
+  await rm(join(directory, "grant-1.json"));
+  assert.equal(restarted.available(), false);
+  await assert.rejects(restarted.runInvocation(async () => assert.fail("broken chain")), { code: "FINCH_CAPACITY_UNAVAILABLE" });
+});
+
+test("operating invocation is serialized and cannot exceed its transport attempt cap", async t => {
+  const { env, policy } = await fixture(t, 12);
+  let sends = 0;
+  const gate = createFinchBudgetTransport({ ...env, FC_FINCH_OPERATING_BUDGET_MICROUSD: String(policy.budget) }, async () => {
+    sends++; return response();
+  });
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  const running = gate.runInvocation(async () => {
+    await hold;
+    for (let i = 0; i < FINCH_INVOCATION_SLOTS; i++) await gate.request(FINCH_PROVIDER_URL, request);
+    await assert.rejects(gate.request(FINCH_PROVIDER_URL, request), { code: "FINCH_BUDGET_DENIED" });
+  });
+  assert.equal(gate.capacity().busy, true);
+  const peer = createFinchBudgetTransport({ ...env, FC_FINCH_OPERATING_BUDGET_MICROUSD: String(policy.budget) }, async () => { assert.fail("peer must not dispatch"); });
+  assert.equal(peer.capacity().busy, true);
+  await assert.rejects(peer.runInvocation(async () => assert.fail("peer must not run")), { code: "FINCH_BUSY" });
+  assert.throws(() => appendFinchBudgetGrant(env, { expectedBudget: policy.budget, budget: policy.budget + policy.reserve, approval: "busy" }));
+  await assert.rejects(gate.runInvocation(async () => assert.fail("must not run")), { code: "FINCH_BUSY" });
+  await assert.rejects(gate.request(FINCH_PROVIDER_URL, request), { code: "FINCH_BUDGET_DENIED" });
+  release();
+  await running;
+  assert.equal(sends, 9);
+  assert.equal(gate.capacity().remaining, 3);
+  assert.equal(gate.capacity().busy, false);
+});
+
+test("abandoned invocation lock is fail closed after process reconstruction", async t => {
+  const { env, directory, policy } = await fixture(t, 12);
+  await writeFile(join(directory, "invocation.lock"), "{}");
+  const gate = createFinchBudgetTransport({ ...env, FC_FINCH_OPERATING_BUDGET_MICROUSD: String(policy.budget) });
+  assert.equal(gate.capacity().busy, true);
+  await assert.rejects(gate.runInvocation(async () => assert.fail("stale lock must block")), { code: "FINCH_BUSY" });
+});
+
+test("unfinished reservation remains consumed and blocks operating admission and grants", async t => {
+  const { env, directory, policy } = await fixture(t, 12);
+  await writeFile(join(directory, "reservation-0.json"), JSON.stringify({ reservedMicroUSD: policy.reserve, at: new Date().toISOString() }));
+  const gate = createFinchBudgetTransport({ ...env, FC_FINCH_OPERATING_BUDGET_MICROUSD: String(policy.budget) });
+  assert.equal(gate.capacity().remaining, 11);
+  assert.equal(gate.capacity().ready, false);
+  await assert.rejects(gate.runInvocation(async () => assert.fail("unreconciled reservation")), { code: "FINCH_CAPACITY_UNAVAILABLE" });
+  assert.throws(() => appendFinchBudgetGrant(env, { expectedBudget: policy.budget, budget: policy.budget + policy.reserve, approval: "unsettled" }));
+});
+
+test("halt and orphan receipt deny grants; grant tamper and policy rollback fail closed", async t => {
+  const { env, directory, policy } = await fixture(t, 6);
+  const target = policy.reserve * 16;
+  const grant = { expectedBudget: policy.budget, budget: target, approval: "fixture" };
+  await writeFile(join(directory, "HALTED"), "{}");
+  assert.throws(() => appendFinchBudgetGrant(env, grant));
+  await rm(join(directory, "HALTED"));
+  await writeFile(join(directory, "receipt-0.json"), "{}");
+  assert.throws(() => appendFinchBudgetGrant(env, grant), /orphan/);
+  await rm(join(directory, "receipt-0.json"));
+  appendFinchBudgetGrant(env, grant);
+  const op = { ...env, FC_FINCH_OPERATING_BUDGET_MICROUSD: String(target) };
+  const gate = createFinchBudgetTransport(op);
+  await writeFile(join(directory, "grant-1.json"), "{}");
+  assert.equal(gate.available(), false);
+  assert.throws(() => createFinchBudgetTransport(op), /policy.*mismatch/);
 });

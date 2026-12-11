@@ -359,7 +359,7 @@ async function serveChat(req, res, requestId, context) {
  * Finch composer 入口：{content:[{type:"text",text}]} → 确定性 chat → 投影后的 data。
  * 无模型调用；幂等键作用在归一化后的 prompt 上。输出再过一次 schema，防止投影漂移。
  */
-async function serveFinchChat(req, res, requestId, context, { publicDemo = false } = {}) {
+async function serveFinchChat(req, res, requestId, context, { publicDemo = false, preflight = false } = {}) {
   const body = await readJson(req);
   const parsed = readComposerPrompt(body);
   if (!parsed.ok) {
@@ -401,6 +401,16 @@ async function serveFinchChat(req, res, requestId, context, { publicDemo = false
   // 公开演示强制关闭模型：不信任浏览器传来的 consent/required，避免匿名请求消耗模型额度。
   const modelConsent = !publicDemo && (textConsentMode || /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-consent"] || "")));
   const modelRequired = !publicDemo && (textConsentMode || /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-required"] || "")));
+  if (preflight) {
+    // Same input and consent validation as invocation. Advisory only: never
+    // call the model, acquire a research lock or reserve a provider slot here.
+    const capacity = context.finchBudget.capacity();
+    if (!modelConsent || !context.riskClient.configured() || !capacity.ready) {
+      return sendJson(res, 503, { errorCode: "FINCH_CAPACITY_UNAVAILABLE", error: "Research capacity unavailable." }, requestId);
+    }
+    if (capacity.busy) return sendJson(res, 429, { errorCode: "FINCH_BUSY", error: "Another research request is in progress." }, requestId);
+    return sendJson(res, 200, { accepted: true }, requestId);
+  }
   const operation = async () => {
     if (modelConsent) {
       if (modelRequired && !(typeof context.riskClient?.configured === "function" && context.riskClient.configured())) {
@@ -410,8 +420,9 @@ async function serveFinchChat(req, res, requestId, context, { publicDemo = false
       const abortOnClose = () => controller.abort();
       res.once("close", abortOnClose);
       try {
+        const invoke = () => context.riskAgent.askRisk({ prompt: parsed.prompt, modelConsent: true, sessionId, signal: controller.signal });
         const result = await withTimeout(
-          context.riskAgent.askRisk({ prompt: parsed.prompt, modelConsent: true, sessionId, signal: controller.signal }),
+          context.finchBudget ? context.finchBudget.runInvocation(invoke) : invoke(),
           textConsentMode ? Math.min(context.security.invocationTimeoutMs, 90_000) : Math.max(context.security.invocationTimeoutMs, 60_000),
           "INVOCATION_TIMEOUT"
         );
@@ -422,10 +433,12 @@ async function serveFinchChat(req, res, requestId, context, { publicDemo = false
       } catch (error) {
         controller.abort();
         if (modelRequired) {
+          if (error?.code === "FINCH_BUSY") return { error: true, status: 429, code: "FINCH_BUSY", message: "Another research request is in progress. Please retry later." };
+          if (error?.code === "FINCH_CAPACITY_UNAVAILABLE") return { error: true, status: 503, code: "FINCH_CAPACITY_UNAVAILABLE", message: "Research capacity is unavailable; please retry after service restoration." };
           return {
             error: true,
             status: error?.code === "INVOCATION_TIMEOUT" ? 504 : 502,
-            message: "DeepSeek 模型调用失败：" + String(error?.message || error)
+            message: textConsentMode ? "Model research failed or timed out." : "DeepSeek 模型调用失败：" + String(error?.message || error)
           };
         }
         return {
@@ -495,7 +508,7 @@ async function serveFinchChat(req, res, requestId, context, { publicDemo = false
   if (key) res.setHeader("Idempotency-Replayed", String(result.replayed));
   const outcome = result.value;
   if (outcome.error) {
-    return sendJson(res, outcome.status, { errorCode: "CHAT_FAILED", error: outcome.message }, requestId,
+    return sendJson(res, outcome.status, { errorCode: outcome.code || "CHAT_FAILED", error: outcome.message }, requestId,
       { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
   }
   const output = {
@@ -716,7 +729,9 @@ async function route(req, res, requestId, context = {}) {
     const harness = context.finchReleaseOnly ? {
       configured: context.riskClient.configured(), ready: context.riskClient.configured() && context.finchBudget.available()
     } : await brain.status();
-    return sendJson(res, 200, { status: "ready", service: "flowcredit-agent", release: RELEASE_VERSION, schemaVersion: PRODUCT_VERSION_V03, riskEngine: RULE_VERSION_V021, intakeSchema: PRODUCT_VERSION_V03, llm: { enabled: harness.configured, available: harness.ready }, deterministicAssessmentAvailable: true }, requestId);
+    const operational = context.finchBudget?.capacity().operating === true;
+    const ready = !operational || (harness.ready && !context.finchBudget.capacity().busy);
+    return sendJson(res, ready ? 200 : 503, { status: ready ? "ready" : "unavailable", service: "flowcredit-agent", release: RELEASE_VERSION, schemaVersion: PRODUCT_VERSION_V03, riskEngine: RULE_VERSION_V021, intakeSchema: PRODUCT_VERSION_V03, llm: { enabled: harness.configured, available: harness.ready }, deterministicAssessmentAvailable: !context.finchReleaseOnly }, requestId);
   }
   if (req.method === "GET" && url.pathname === "/api/v1") {
     return sendJson(res, 200, {
@@ -835,6 +850,10 @@ async function route(req, res, requestId, context = {}) {
   }
   if (req.method === "POST" && url.pathname === FINCH_CHAT_PATH) {
     return serveFinchChat(req, res, requestId, context);
+  }
+  if (req.method === "POST" && url.pathname === FINCH_CHAT_PATH + "/preflight" &&
+      context.finchReleaseOnly && context.finchBudget?.capacity().operating) {
+    return serveFinchChat(req, res, requestId, context, { preflight: true });
   }
   if (req.method === "GET" && url.pathname.startsWith(RESEARCH_PATH + "/")) {
     const id = url.pathname.slice((RESEARCH_PATH + "/").length);
@@ -1190,7 +1209,8 @@ export function createFlowCreditServer(options = {}) {
       const requestContext = { ...context, principal: principal || "legacy-single-tenant" };
       const publicDemo = req.method === "POST" && url.pathname === FINCH_DEMO_PATH;
       if (finchReleaseOnly && !((req.method === "GET" && ["/health", "/ready", FINCH_CHAT_SCHEMA_PATH].includes(url.pathname)) ||
-          (req.method === "POST" && url.pathname === FINCH_CHAT_PATH))) {
+          (req.method === "POST" && (url.pathname === FINCH_CHAT_PATH ||
+            (url.pathname === FINCH_CHAT_PATH + "/preflight" && finchBudget.capacity().operating))))) {
         output = sendJson(res, 404, { errorCode: "NOT_FOUND", error: "Endpoint unavailable in Finch-only release." }, requestId, canonicalOptions);
       } else if (publicDemo) {
         if (!context.publicDemoEnabled) {

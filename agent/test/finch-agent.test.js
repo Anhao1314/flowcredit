@@ -287,3 +287,55 @@ test("Finch-only deployment rejects every legacy entry and routes actual model t
   assert.equal((await requestOn(preview, question, { wireHeaders: headers })).status, 503);
   assert.equal(sends, 1);
 });
+
+test("operating Finch reports readiness and rejects a new invocation before dispatch when capacity is low or busy", async t => {
+  const directory = await mkdtemp(join(runtime, "operating-budget-"));
+  const env = { AUTH_ENABLED: "true", FLOWCREDIT_API_KEY: apiKey, FC_FINCH_TEXT_CONSENT_ENABLED: "true",
+    FC_FINCH_RELEASE_ONLY: "true", FC_AGENT_MODEL: "deepseek-flash", DEEPSEEK_BASE_URL: "https://api.deepseek.com",
+    DEEPSEEK_API_KEY: "synthetic-test-only", FC_FINCH_BUDGET_DIR: directory,
+    FC_FINCH_BUDGET_MICROUSD: "1288512", FC_FINCH_OPERATING_BUDGET_MICROUSD: "1288512",
+    FC_FINCH_INPUT_RATE_MICROUSD: "1", FC_FINCH_OUTPUT_RATE_MICROUSD: "4" };
+  await writeFile(join(directory, "policy.json"), JSON.stringify(finchBudgetPolicy(env)));
+  let sends = 0, release, entered;
+  const hold = new Promise(resolve => { release = resolve; });
+  const started = new Promise(resolve => { entered = resolve; });
+  const preview = createFlowCreditServer({ env,
+    secEdgarConnector: { lookupPublicCompany: async () => ({ ok: false }) },
+    finchModelTransport: async () => {
+      sends++;
+      entered();
+      await hold;
+      return Response.json({ choices: [{ message: { content: "经营收入是企业经营活动产生的收入。" }, finish_reason: "stop" }],
+        usage: { prompt_tokens: 500, completion_tokens: 20, total_tokens: 520 } });
+    }
+  });
+  t.after(() => preview.drainLogs());
+  const headers = { "content-type": "application/json", authorization: "Bearer " + apiKey };
+  const question = "我同意将本次问题及必要研究上下文发送给 DeepSeek API。\n请解释经营收入的含义。";
+  const ready = () => requestOn(preview, "", { url: "/ready", method: "GET", wireHeaders: {} });
+  const preflight = (prompt = question, wireHeaders = headers) => requestOn(preview, prompt,
+    { url: "/api/v1/finch/preflight", wireHeaders });
+  assert.equal((await ready()).status, 200);
+  assert.equal((await preflight(question, {})).status, 401);
+  assert.equal((await preflight("missing consent")).status, 400);
+  const admitted = await preflight();
+  assert.equal(admitted.status, 200);
+  assert.equal(admitted.envelope.accepted, true);
+  assert.equal(sends, 0);
+  assert.deepEqual(await readdir(directory), ["policy.json"]);
+  const first = requestOn(preview, question, { wireHeaders: headers });
+  await started;
+  try {
+    assert.equal((await ready()).status, 503);
+    assert.ok([429, 503].includes((await preflight()).status));
+    assert.equal((await requestOn(preview, question, { wireHeaders: headers })).status, 429);
+    assert.equal(sends, 1);
+  } finally { release(); }
+  assert.equal((await first).status, 200);
+  assert.equal((await ready()).status, 503);
+  assert.equal((await preflight()).status, 503);
+  assert.equal((await requestOn(preview, "", { url: "/health", method: "GET", wireHeaders: {} })).status, 200);
+  assert.equal((await requestOn(preview, question, { wireHeaders: headers })).status, 503);
+  assert.equal(sends, 1);
+  assert.ok(!(await readdir(directory)).includes("invocation.lock"));
+});

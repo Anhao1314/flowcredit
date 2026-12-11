@@ -2,7 +2,7 @@ import { digest, digestEquals, FixedWindowRateLimiter } from "../core/http-util.
 
 export { FixedWindowRateLimiter };
 
-const MUTATING_API = /^\/api\/v1\/(?:assess|chat|finch(?:\/stream)?|research|gateway(?:\/history)?|workflows(?:\/[a-z0-9-]+)?|agent\/ask(?:\/stream)?)$|^\/api\/finch\/(?:assess|agent)$|^\/fc\/ai\/v0\.3\/(?:assess|import\/csv)$/;
+const MUTATING_API = /^\/api\/v1\/(?:assess|chat|finch(?:\/stream|\/preflight)?|research|gateway(?:\/history)?|workflows(?:\/[a-z0-9-]+)?|agent\/ask(?:\/stream)?)$|^\/api\/finch\/(?:assess|agent)$|^\/fc\/ai\/v0\.3\/(?:assess|import\/csv)$/;
 
 function positiveInteger(value, fallback) {
   const parsed = Number(value);
