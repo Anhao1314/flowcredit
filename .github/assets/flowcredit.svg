@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="386" viewBox="0 0 1280 386" role="img" aria-labelledby="title desc">
+  <title id="title">FlowCredit · Make AI Economics Verifiable.</title>
+  <desc id="desc">Synthetic Inference, billable revenue in USD. August 10, volume adds 5, price adds 3, September 18.</desc>
+  <style>
+    text{font-family:Helvetica,Arial,sans-serif;fill:#123e38}
+    .bg{fill:#f3f6ee}.bar{fill:#146254}.vol{fill:#279b80}.price{fill:#c47b31}
+    .grid{stroke:#b5cac0}.link{stroke:#42685c}.soft{fill:#386359}
+    .num{font-size:32px;font-weight:700}.label{font-size:23px}
+    @media(prefers-color-scheme:dark){
+      text{fill:#ebf6ec}.bg{fill:#102f2b}.bar{fill:#a3e3cd}.vol{fill:#4cc6a2}
+      .price{fill:#ffba69}.grid{stroke:#34564d}.link{stroke:#b4cec4}.soft{fill:#bdd9cd}
+    }
+  </style>
+  <defs>
+    <pattern id="lines" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M0 0V10" stroke="#fff" opacity=".42" stroke-width="3"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1280" height="386" rx="26"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect class="bg" width="1280" height="386"/>
+    <g fill="none" class="grid" opacity=".6">
+      <path d="M-20 273C200 495 449 145 720 413"/>
+      <path d="M-20 280C200 500 449 156 720 417"/>
+      <path d="M-20 287C200 505 449 167 720 421"/>
+      <path d="M-20 294C200 510 449 178 720 425"/>
+      <path d="M-20 301C200 515 449 189 720 429"/>
+      <path d="M-20 308C200 520 449 200 720 433"/>
+      <path d="M-20 315C200 525 449 211 720 437"/>
+      <path d="M-20 322C200 530 449 222 720 441"/>
+      <path d="M-20 329C200 535 449 233 720 445"/>
+      <path d="M-20 336C200 540 449 244 720 449"/>
+      <path d="M-20 343C200 545 449 255 720 453"/>
+      <path d="M-20 350C200 550 449 266 720 457"/>
+      <path d="M-20 357C200 555 449 277 720 461"/>
+      <path d="M-20 364C200 560 449 288 720 465"/>
+      <path d="M-20 371C200 565 449 299 720 469"/>
+      <path d="M-20 378C200 570 449 310 720 473"/>
+      <path d="M-20 385C200 575 449 321 720 477"/>
+      <path d="M-20 392C200 580 449 332 720 481"/>
+    </g>
+    <g transform="translate(66 76)">
+      <path class="bar" d="M0 0H77L63 15H0zM0 23H56L42 38H0zM0 46H24L10 61H0z"/>
+      <circle class="price" cx="62" cy="52" r="9"/>
+    </g>
+    <text x="60" y="229" font-size="102" font-weight="700" letter-spacing="-5">FlowCredit</text>
+    <text x="67" y="286" font-size="35" class="soft" letter-spacing="-.6">Make AI Economics Verifiable.</text>
+    <path class="grid" d="M656 55V330" stroke-width="2"/>
+    <g transform="translate(717 0)">
+      <text y="62" font-size="21" font-weight="600" letter-spacing="2" class="soft">BILLABLE REVENUE · USD</text>
+      <path class="grid" stroke-dasharray="3 6" d="M0 138H495M0 178H495M0 218H495M0 258H495"/>
+      <path class="grid" stroke-width="2" d="M0 298H495"/>
+      <path class="link" stroke-width="2" stroke-dasharray="5 4" d="M91 198H144M221 148H274M351 118H404"/>
+      <rect x="14" y="198" width="77" height="100" rx="4" class="bar"/>
+      <rect x="144" y="148" width="77" height="50" rx="4" class="vol"/>
+      <rect x="274" y="118" width="77" height="30" rx="4" class="price"/>
+      <path fill="url(#lines)" d="M144 148h77v50h-77zM274 118h77v30h-77z"/>
+      <rect x="404" y="118" width="77" height="180" rx="4" class="bar"/>
+      <g text-anchor="middle" class="num">
+        <text x="52" y="184">10</text><text x="182" y="134">+5</text>
+        <text x="312" y="104">+3</text><text x="442" y="104">18</text>
+      </g>
+      <g text-anchor="middle" class="label">
+        <text x="52" y="333">Aug</text><text x="182" y="333">Volume</text>
+        <text x="312" y="333">Price</text><text x="442" y="333">Sep</text>
+      </g>
+    </g>
+  </g>
+</svg>

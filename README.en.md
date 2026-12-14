@@ -1,106 +1,36 @@
-<div align="center">
+<p align="center">
+  <img src=".github/assets/flowcredit.svg" width="100%" alt="FlowCredit · Synthetic billable revenue rose from USD 10 to 18, with 5 from volume and 3 from price." />
+</p>
 
-# FlowCredit
+<p align="center">
+  <strong>An AI economics research agent for tracing compute usage to revenue, costs and cash collections</strong>
+</p>
 
-### Make AI Economics Verifiable.
+<p align="center">
+  <a href="README.md">中文</a> · <a href="#quick-start">Quick start</a> · <a href="#research">Research</a> · <a href="docs/README.md">Docs</a> · <a href="#release-status">Finch</a>
+</p>
 
-**AI-native Economic Research Agent**
+## Revenue grew 80%. How much cash came in?
 
-From tokens and compute to revenue, costs, profit and cash flow.<br>
-Evidence first. Deterministic calculation. Bounded intelligence.
+A fictional inference provider sold 10 GPU-hours at USD 1 each in August. In September it sold 15 at USD 1.20 each. Billable revenue rose **from USD 10 to USD 18**. How much of that increase reached the bank?
 
-[![CI](https://github.com/Anhao1314/flowcredit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Anhao1314/flowcredit/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-64748b)](LICENSE)
-[![Finch r2](https://img.shields.io/badge/Finch_r2-In_review-64748b)](#release-status)
+FlowCredit separates the question into three calculations.
 
-[简体中文](README.md) · [Quick start](#quick-start) · [Research](#research) · [Docs](docs/README.md)
-
-</div>
-
----
-
-## 01 · Research the economics of AI
-
-An AI company can consume more tokens and deploy more GPUs without generating more profit or available cash. FlowCredit studies these economic relationships rather than simply retrieving statements, generating risk scores or predicting stock prices.
-
-```mermaid
-flowchart LR
-    A["Token / Usage"] --> B["Compute"]
-    B --> C["Revenue & Cost"]
-    C --> D["Profit"]
-    D --> E["Cash Flow"]
-    E --> F["Economic Value"]
-```
-
-This is a research lens, not an identified causal model. Whether growth creates value depends on scope, billing units, contracts, cost structure and collections evidence.
-
-| Research area | Example question |
-| --- | --- |
-| **AI unit economics** | How do API prices, GPU rentals, throughput and utilization affect break-even? |
-| **Operating performance** | Is revenue growth driven by usage, price or customer mix? |
-| **Capital and cash flow** | How do capex, leases and working capital affect cash pressure? |
-| **Risk and evidence** | What can be recomputed, what is interpretation, and what lacks evidence? |
-
-## 02 · Intelligence with boundaries
-
-The model coordinates research rather than acting as the sole authority for financial facts or calculations.
-
-| Layer | Responsibility |
-| --- | --- |
-| 🧠 **Intelligence** | With explicit consent, organize questions, select tools and explain results |
-| 🔧 **Runtime** | Bounded tool loops, routing, fixed workflows and failure handling |
-| 🧮 **Calculation** | Deterministic expressions, operating ledgers and versioned risk rules |
-| 📚 **Evidence** | Separate disclosures, submitted records, interpretations, gaps and conflicts |
-| 🛡️ **Governance** | Authentication, preflight, durable reservations and capacity admission in the release candidate |
-
-```mermaid
-flowchart TD
-    Q["Research question"] --> R["Agent / Research API / Workflows"]
-    R --> T["Domain tools"]
-    T --> E["Evidence & deterministic calculation"]
-    E --> O["Answer / limits / next evidence"]
-    G["Consent · auth · budget · deadlines"] -.-> R
-```
-
-This is a cross-version conceptual map, not a claim that every entry shares one free-planning loop. Correct arithmetic cannot guarantee correct formulas, metrics or periods.
-
-<a id="research"></a>
-## 03 · Research, not just a demo
-
-Research materials, experiment code, negative results and reviews are retained. Discovery links are pinned to the release candidate.
-
-| Experiment | Focus | Read |
+| Question | Calculation | Finding |
 | --- | --- | --- |
-| D01 · Economic foundations | CoreWeave operating research, factual recomputation and agent efficiency | [Report](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery01/REPORT.md) |
-| D02 · Value transmission | Capital investment, cash gaps, comparability and counterexamples | [Report](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery02/REPORT.md) |
-| D03 · Economic cognition | Knowledge injection, formula selection and AI unit economics | [Report](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery03/REPORT.md) |
+| What drove growth? | 5 additional hours at USD 1, plus a USD 0.20 increase across 15 hours | **USD 5** from volume and **USD 3** from price |
+| What was collected? | By September 30, the submitted invoice had USD 10 due and USD 4 paid | **40%** collected on that invoice, **USD 6** overdue |
+| Does contracted demand cover capacity costs? | Each hour contributes USD 1 toward a USD 50 commitment. Customers signed for 35 hours. | **15 more hours** needed to break even |
 
-**A reproducible conditional experiment.** D03 assumes $0.60 per million output tokens and uses public H100 rental rates to estimate break-even throughput of roughly 1,287–3,736 tokens/s. This is scenario arithmetic, not a provider's actual internal cost. [Calculation materials](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery03/case/README.md)
+**Does the collection rate apply to all revenue?** The sample does not map the full USD 18 to invoices and payments. FlowCredit returns `partial-analysis`. The next step is to match billing lines to invoices, due dates and payment allocations.
 
-D03's eight-question formula-selection experiment found small score improvements with knowledge, higher token costs and persistent formula errors. Incremental agent research value remains unestablished.
-
-<a id="release-status"></a>
-## 04 · Release status
-
-> **Finch r2 · In review** (maintainer release record · 2026-12-11)
->
-> Production deployment, real Finch Direct connection tests and r2 review submission have been reported completed. Public availability has not been confirmed.
-
-| Code line | Status and purpose |
-| --- | --- |
-| [main](https://github.com/Anhao1314/flowcredit/tree/main) | Default development baseline; local quick start targets this branch |
-| [release/finch-20261211](https://github.com/Anhao1314/flowcredit/tree/a5343940b80b4a7d909bf4423635055abb4f0979) | Frozen production candidate · [`a534394`](https://github.com/Anhao1314/flowcredit/commit/a5343940b80b4a7d909bf4423635055abb4f0979) |
-
-The candidate has reported 491/491 offline agent regression tests passing, alongside real platform health, preflight, invocation and contract checks. Buyer-visible answer quality, paid-user outcomes and failure compensation remain unverified.
-
-[Finch Composer contract](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/docs/finch/COMPOSER-CONTRACT.md) · [Input schema](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/contracts/finch-chat-input.schema.json) · [Output schema](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/contracts/finch-chat-output.schema.json) · [Marketplace (may be unavailable during review)](https://www.finchtech.ai/zh-Hans/market/chips/agent-e96e9a01-50aa-4686-bd0e-1aa9cdfcf967)
-
-The Finch preview is single-turn and text-only, with explicit consent for model processing. Its restricted production HTTP surface differs from local development. Capacity is limited. Do not submit sensitive data.
+[Sample input](agent/contracts/finch-research-test-input.json) · [Full response](agent/contracts/finch-research-test-output.example.json) · [Response schema](agent/contracts/finch-research-output.schema.json)
 
 <a id="quick-start"></a>
-## 05 · Start locally
 
-Requires Node.js **22.19+ in the 22 series, or 24+**.
+## Reproduce the case locally
+
+Use Node.js 22.19+ on the 22.x line or Node.js 24+. The fixture sets `modelConsent: false` and needs no model key.
 
 ```bash
 git clone https://github.com/Anhao1314/flowcredit.git
@@ -109,7 +39,7 @@ npm ci
 npm start
 ```
 
-Open the [local research interface](http://127.0.0.1:8787/chat). From a second terminal in `agent/`:
+Open the [research console](http://127.0.0.1:8787/chat). To reproduce the numbers above, open a second terminal in `flowcredit/agent/` and submit the fixture.
 
 ```bash
 curl http://127.0.0.1:8787/api/v1/research \
@@ -117,36 +47,53 @@ curl http://127.0.0.1:8787/api/v1/research \
   --data-binary @contracts/finch-research-test-input.json
 ```
 
-The local deterministic path requires no model key; external evidence retrieval may need network access. This example does not target Finch-only production. Public deployments require separate authentication and resource controls.
+Read `data.status` and `data.answer`, inspect `data.operatingLedgers` for the arithmetic, then check `data.nextEvidence` for missing records. This request targets the local development server.
+
+<details>
+<summary>Developer checks</summary>
 
 ```bash
 npm run check
 npm run validate:public-api
 npm run validate:finch-contract
 npm run test:quant
-npm run eval:research -- --out /tmp/flowcredit-research-acceptance.json
+npm run eval:research -- --out "$(mktemp -d)/acceptance.json"
 ```
 
-## 06 · Repository map
+</details>
 
-| Area | Entry |
+## How a finding takes shape
+
+1. **Check scope.** [Evidence connectors](agent/src/connectors/) distinguish public disclosures from submitted records. Match the entity, period and units. Missing values remain unknown.
+2. **Recompute the ledgers.** The [research API](agent/contracts/README.md) returns calculations, hypotheses and evidence gaps. Review the formula and denominator separately from the arithmetic.
+3. **Test alternatives.** Compare invoices still within terms with overdue balances before attributing a cash gap to late payment. Model assistance requires explicit consent. Versioned rules retain decision authority.
+
+<a id="research"></a>
+
+## Research notebook
+
+| Study | Research question |
 | --- | --- |
-| Agent domain and runtime | [agent/src](agent/src/README.md) · [agent/core](agent/core/README.md) |
-| Interaction and API | [agent/console](agent/console/README.md) · [agent/contracts](agent/contracts/README.md) |
-| Research and validation | [agent/research](agent/research/README.md) · [agent/eval](agent/eval/README.md) · [agent/test](agent/test/README.md) |
-| Independent quant experiments | [quant](quant/README.md) |
-| Engineering and release | [deploy](deploy/README.md) · [docs](docs/README.md) · [CHANGELOG](CHANGELOG.md) |
+| [01 · CoreWeave](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery01/REPORT.md) | Which operating metrics can be recomputed from disclosures? |
+| [02 · Capital and cash flow](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery02/REPORT.md) | Where can cross-company comparisons double-count capital or cash needs? |
+| [03 · Inference economics](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery03/REPORT.md) | Does economic context help the model select the right formula? |
 
-Independent Quant, legacy credit scores and historical releases are retained for research provenance, not as promises of Finch r2 capabilities.
+In the [D03 scenario](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/eval/discovery03/case/README.md), at USD 0.60 per million output tokens and USD 4.39 per GPU-hour, rent alone requires an average of **2,032 output tokens per second**. Other costs are excluded. Actual provider margins remain unknown.
 
----
+On eight D03 questions, additional context slightly improved formula selection while raising costs. Errors persisted. The study leaves the incremental value of agent assistance open.
 
-**Research principle** · Let evidence determine judgments, and new evidence change them.
+<a id="release-status"></a>
 
-Missing is not zero. Correct arithmetic is not correct formula selection. Passing tests is not proof of commercial value. FlowCredit provides no statutory audit opinions, investment advice, automated lending decisions, default probabilities or guaranteed financial conclusions.
+## Finch and versions
 
-<div align="center">
+The commands above target `main`. The [Finch r2 candidate](https://github.com/Anhao1314/flowcredit/tree/a5343940b80b4a7d909bf4423635055abb4f0979) uses a separate single-turn text interface. The [December 11, 2026 record](docs/README.md) documents submission for review. Current marketplace availability is unverified. Keep sensitive records out of requests.
 
-[MIT License](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Composer contract](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/docs/finch/COMPOSER-CONTRACT.md) · [Input](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/contracts/finch-chat-input.schema.json) · [Output](https://github.com/Anhao1314/flowcredit/blob/a5343940b80b4a7d909bf4423635055abb4f0979/agent/contracts/finch-chat-output.schema.json) · [Finch](https://www.finchtech.ai/zh-Hans/market/chips/agent-e96e9a01-50aa-4686-bd0e-1aa9cdfcf967)
 
-</div>
+## Explore the repository
+
+- **Agent** · [Domain](agent/src/README.md) · [Core](agent/core/README.md) · [Console](agent/console/README.md) · [API](agent/contracts/README.md)
+- **Research** · [Data](agent/research/README.md) · [Evaluation](agent/eval/README.md) · [Tests](agent/test/README.md) · [Quant](quant/README.md)
+- **Engineering** · [Deployment](deploy/README.md) · [CI](https://github.com/Anhao1314/flowcredit/actions/workflows/ci.yml) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT](LICENSE)
+
+> FlowCredit supports research and review. Quant experiments are separate from the Finch service. The project provides no investment advice, statutory audit opinions, automated credit approvals or default probabilities.
