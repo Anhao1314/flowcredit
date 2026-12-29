@@ -377,13 +377,24 @@ async function serveFinchChat(req, res, requestId, context, { publicDemo = false
       return sendJson(res, 400, { errorCode: "FINCH_STATE_UNSUPPORTED",
         error: "This preview accepts single-turn requests without session or idempotency identifiers." }, requestId, canonical);
     }
-    const lines = body.content.length === 1 ? body.content[0].text.split(/\r?\n/) : [];
+    if (body.content.length !== 1) {
+      return sendJson(res, 400, { errorCode: "FINCH_SINGLE_TEXT_REQUIRED",
+        error: "授权和问题须放在同一条文本中。Use a single text part for both consent and question." }, requestId, canonical);
+    }
+    // Ignore transport whitespace only. Never infer consent from a quoted or embedded statement.
+    const lines = parsed.prompt.split(/\r?\n/);
     const consentLines = ["我同意将本次问题及必要研究上下文发送给 DeepSeek API。",
       "I consent to sending this request and necessary research context to the DeepSeek API."];
+    if (!consentLines.includes(lines[0].trim())) {
+      const message = /[\u3400-\u9fff]/.test(parsed.prompt)
+        ? "未调用模型。仅在同意时按以下两行格式提交，替换第二行为你的问题。请勿提交敏感信息。\n" + consentLines[0] + "\n请解释经营收入的含义。"
+        : "No model call was made. Only if you agree, use this format and replace line two with your question. Omit sensitive information.\n" + consentLines[1] + "\nExplain revenue.";
+      return sendJson(res, 400, { errorCode: "MODEL_CONSENT_REQUIRED", error: message }, requestId, canonical);
+    }
     const question = lines.slice(1).join("\n").trim();
-    if (!consentLines.includes(lines[0]) || !question) {
-      return sendJson(res, 400, { errorCode: "MODEL_CONSENT_REQUIRED",
-        error: "请勿提交敏感信息。使用模型研究时，请将以下原句作为第一行，再另起一行填写研究问题：" + consentLines[0] }, requestId, canonical);
+    if (!question) {
+      return sendJson(res, 400, { errorCode: "FINCH_QUESTION_REQUIRED",
+        error: "请在授权原句的下一行填写研究问题。Add your question on the line after the consent statement." }, requestId, canonical);
     }
     parsed.prompt = question;
   }
@@ -729,6 +740,7 @@ async function route(req, res, requestId, context = {}) {
     const harness = context.finchReleaseOnly ? {
       configured: context.riskClient.configured(), ready: context.riskClient.configured() && context.finchBudget.available()
     } : await brain.status();
+    if (context.finchReleaseOnly) res.setHeader("X-FlowCredit-Admission", "20261229.1");
     const operational = context.finchBudget?.capacity().operating === true;
     const ready = !operational || (harness.ready && !context.finchBudget.capacity().busy);
     return sendJson(res, ready ? 200 : 503, { status: ready ? "ready" : "unavailable", service: "flowcredit-agent", release: RELEASE_VERSION, schemaVersion: PRODUCT_VERSION_V03, riskEngine: RULE_VERSION_V021, intakeSchema: PRODUCT_VERSION_V03, llm: { enabled: harness.configured, available: harness.ready }, deterministicAssessmentAvailable: !context.finchReleaseOnly }, requestId);
@@ -1277,7 +1289,20 @@ export function createFlowCreditServer(options = {}) {
       const url = new URL(req.url, "http://localhost");
       status = res.statusCode || status;
       const finishedAt = Date.now();
-      run.transition(status >= 500 ? "failed" : "succeeded", { atMs: finishedAt, productStatus: String(status) });
+      const finchRejected = status >= 400 && req.method === "POST" &&
+        (url.pathname === FINCH_CHAT_PATH || url.pathname === FINCH_CHAT_PATH + "/preflight");
+      if (finchRejected && /^[A-Z][A-Z0-9_]{1,63}$/.test(output?.error?.code ?? "")) {
+        errorClass = output.error.code;
+      }
+      if (finchReleaseOnly && finchRejected) {
+        // Railway can correlate a rejection without recording headers, input, or model output.
+        const known = ["INVALID_INPUT", "INVALID_JSON", "MODEL_CONSENT_REQUIRED", "FINCH_STATE_UNSUPPORTED",
+          "FINCH_SINGLE_TEXT_REQUIRED", "FINCH_QUESTION_REQUIRED", "FINCH_CAPACITY_UNAVAILABLE", "FINCH_BUSY",
+          "UNAUTHORIZED", "UNSUPPORTED_MEDIA_TYPE", "PAYLOAD_TOO_LARGE", "RATE_LIMIT_EXCEEDED"];
+        console.warn(JSON.stringify({ event: "finch.admission_error", requestId, route: url.pathname,
+          status, code: known.includes(errorClass) ? errorClass : "OTHER" }));
+      }
+      run.transition(status >= 500 || finchRejected ? "failed" : "succeeded", { atMs: finishedAt, productStatus: String(status) });
       logger.write({ run: run.snapshot(), requestId, route: url.pathname, model: MODEL, durationMs: finishedAt - started, status, outputHash: output ? hash(output) : undefined, inputHash: output?.inputFingerprint || output?.data?.inputFingerprint, harnessStatus: output?.harnessStatus || output?.data?.harnessStatus, errorClass });
     }
   });

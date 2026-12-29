@@ -317,7 +317,33 @@ test("operating Finch reports readiness and rejects a new invocation before disp
     { url: "/api/v1/finch/preflight", wireHeaders });
   assert.equal((await ready()).status, 200);
   assert.equal((await preflight(question, {})).status, 401);
-  assert.equal((await preflight("missing consent")).status, 400);
+  const example = "请解释经营收入的含义。";
+  const missing = await preflight(example);
+  assert.equal(missing.status, 400);
+  assert.equal(missing.envelope.error.code, "MODEL_CONSENT_REQUIRED");
+  assert.ok(missing.envelope.error.message.includes(question));
+  const rejected = await requestOn(preview, example, { wireHeaders: headers });
+  assert.equal(rejected.status, 400);
+  assert.deepEqual(rejected.envelope.error, missing.envelope.error);
+  await preview.drainLogs();
+  const logs = join(runtime, "logs");
+  const events = (await readdir(logs)).filter(name => name.endsWith(".jsonl"))
+    .flatMap(name => readFileSync(join(logs, name), "utf8").trim().split("\n").map(line => JSON.parse(line)));
+  for (const { envelope } of [missing, rejected]) {
+    const event = events.find(item => item.requestId === envelope.requestId);
+    assert.equal(event.run.phase, "failed");
+    assert.equal(event.errorClass, "MODEL_CONSENT_REQUIRED");
+    assert.ok(!JSON.stringify(event).includes(example));
+  }
+  assert.equal((await preflight(question.split("\n")[0])).envelope.error.code, "FINCH_QUESTION_REQUIRED");
+  const multipart = await requestOn(preview, "", { wireHeaders: headers, content: [
+    { type: "text", text: question }, { type: "text", text: "second" }
+  ] });
+  assert.equal(multipart.envelope.error.code, "FINCH_SINGLE_TEXT_REQUIRED");
+  assert.equal((await preflight("引用：" + question)).status, 400);
+  assert.equal((await preflight("  \n" + question.replace("\n", "  \r\n"))).envelope.accepted, true);
+  const english = await preflight("Explain revenue.");
+  assert.match(english.envelope.error.message, /I consent to sending/);
   const admitted = await preflight();
   assert.equal(admitted.status, 200);
   assert.equal(admitted.envelope.accepted, true);

@@ -102,6 +102,22 @@ Schema：`agent/contracts/finch-chat-output.schema.json`（3,593 字节，2020-1
 - 我同意将本次问题及必要研究上下文发送给 DeepSeek API。
 - I consent to sending this request and necessary research context to the DeepSeek API.
 
+**Finch 上架页及连接测试的单轮示例**（仅在本人同意时使用，第二行可替换，不提交敏感信息）
+
+```text
+我同意将本次问题及必要研究上下文发送给 DeepSeek API。
+请解释经营收入的含义。
+```
+
+```text
+I consent to sending this request and necessary research context to the DeepSeek API.
+Explain revenue.
+```
+
+两行在同一个 text part 内，忽略首尾空白及授权行两端空白。不得自动补齐授权。下方控制台快捷问题不能单独用作生产预览的测试输入。
+
+预检和正式调用均保留非成功 HTTP 状态。缺少首行授权返回 MODEL_CONSENT_REQUIRED，只有授权返回 FINCH_QUESTION_REQUIRED，多段文本返回 FINCH_SINGLE_TEXT_REQUIRED，携带会话或幂等标识返回 FINCH_STATE_UNSUPPORTED。请在调用方保留 requestId 和 error.code，并仅展示已知安全的指引。若平台只显示通用拒绝，按 Run ID 向平台索取 UTC 时间、阶段、HTTP 状态、响应 requestId 与 error.code，不收集正文、认证头或密钥。切勿以成功响应包装拒绝。
+
 缺少授权、空问题、多 text part、会话或幂等 header 均拒绝。该模式要求实际模型参与，密钥缺失或模型未参与不得作为成功模型回答返回。HTTP 断连/超时会发出取消信号。公开演示不会因授权文本而调用模型。不得提交敏感数据。此模式不证明独立买方身份，也不提供跨请求记忆或重试去重；Finch 实际转发、模型调用、全局费用限额和生产准入仍须独立验收。
 
 ### Finch-only 发布模式与持久化预算
