@@ -245,7 +245,7 @@ test("text-consent opt-in cannot silently fall back without a model", async () =
 
 test("Finch-only deployment rejects every legacy entry and routes actual model transport through the persistent budget", async t => {
   const directory = await mkdtemp(join(runtime, "budget-"));
-  const env = { AUTH_ENABLED: "true", FLOWCREDIT_API_KEY: apiKey, FC_FINCH_TEXT_CONSENT_ENABLED: "true",
+  const env = { AUTH_ENABLED: "true", FLOWCREDIT_API_KEY: apiKey,
     FC_FINCH_RELEASE_ONLY: "true", FC_AGENT_MODEL: "deepseek-flash", DEEPSEEK_BASE_URL: "https://api.deepseek.com",
     DEEPSEEK_API_KEY: "synthetic-test-only", FC_FINCH_BUDGET_DIR: directory,
     FC_FINCH_BUDGET_MICROUSD: "143168", FC_FINCH_INPUT_RATE_MICROUSD: "1", FC_FINCH_OUTPUT_RATE_MICROUSD: "4" };
@@ -275,9 +275,9 @@ test("Finch-only deployment rejects every legacy entry and routes actual model t
   assert.equal((await requestOn(preview, "", { url: "/api/v1/research/00000000-0000-4000-a000-000000000000", method: "GET", wireHeaders: headers })).status, 404);
   assert.equal((await requestOn(preview, "", { url: "/health", method: "GET", wireHeaders: {} })).status, 200);
   assert.equal((await requestOn(preview, "", { url: "/api/v1/finch/schema", method: "GET", wireHeaders: {} })).status, 200);
-  const question = "我同意将本次问题及必要研究上下文发送给 DeepSeek API。\n请解释经营收入的含义。";
+  const question = "请解释经营收入的含义。";
   assert.equal((await requestOn(preview, question, { wireHeaders: {} })).status, 401);
-  assert.equal((await requestOn(preview, "请解释经营收入的含义。", { wireHeaders: headers })).status, 400);
+  assert.equal((await requestOn(preview, "   ", { wireHeaders: headers })).status, 400);
   assert.equal(sends, 0);
   const first = await requestOn(preview, question, { wireHeaders: headers });
   assert.equal(first.status, 200);
@@ -318,11 +318,11 @@ test("operating Finch reports readiness and rejects a new invocation before disp
   assert.equal((await ready()).status, 200);
   assert.equal((await preflight(question, {})).status, 401);
   const example = "请解释经营收入的含义。";
-  const missing = await preflight(example);
+  const oldPrefix = question.split("\n")[0];
+  const missing = await preflight(oldPrefix);
   assert.equal(missing.status, 400);
-  assert.equal(missing.envelope.error.code, "MODEL_CONSENT_REQUIRED");
-  assert.ok(missing.envelope.error.message.includes(question));
-  const rejected = await requestOn(preview, example, { wireHeaders: headers });
+  assert.equal(missing.envelope.error.code, "FINCH_QUESTION_REQUIRED");
+  const rejected = await requestOn(preview, oldPrefix, { wireHeaders: headers });
   assert.equal(rejected.status, 400);
   assert.deepEqual(rejected.envelope.error, missing.envelope.error);
   await preview.drainLogs();
@@ -332,24 +332,24 @@ test("operating Finch reports readiness and rejects a new invocation before disp
   for (const { envelope } of [missing, rejected]) {
     const event = events.find(item => item.requestId === envelope.requestId);
     assert.equal(event.run.phase, "failed");
-    assert.equal(event.errorClass, "MODEL_CONSENT_REQUIRED");
-    assert.ok(!JSON.stringify(event).includes(example));
+    assert.equal(event.errorClass, "FINCH_QUESTION_REQUIRED");
+    assert.ok(!JSON.stringify(event).includes(oldPrefix));
   }
-  assert.equal((await preflight(question.split("\n")[0])).envelope.error.code, "FINCH_QUESTION_REQUIRED");
-  const multipart = await requestOn(preview, "", { wireHeaders: headers, content: [
-    { type: "text", text: question }, { type: "text", text: "second" }
-  ] });
-  assert.equal(multipart.envelope.error.code, "FINCH_SINGLE_TEXT_REQUIRED");
-  assert.equal((await preflight("引用：" + question)).status, 400);
-  assert.equal((await preflight("  \n" + question.replace("\n", "  \r\n"))).envelope.accepted, true);
-  const english = await preflight("Explain revenue.");
-  assert.match(english.envelope.error.message, /I consent to sending/);
+  for (const prompt of [example, "Explain revenue.", "收入 100 美元\n成本 60 美元，毛利是多少？", question, "  \n" + question.replace("\n", "  \r\n")]) {
+    assert.equal((await preflight(prompt)).envelope.accepted, true);
+  }
+  const multipart = await requestOn(preview, "", { url: "/api/v1/finch/preflight", wireHeaders: headers,
+    content: [{ type: "text", text: "Monthly revenue: $100" }, { type: "text", text: "Explain revenue." }] });
+  assert.equal(multipart.envelope.accepted, true);
+  for (const key of ["x-flowcredit-session", "idempotency-key"]) {
+    assert.equal((await preflight(example, { ...headers, [key]: "shared" })).envelope.error.code, "FINCH_STATE_UNSUPPORTED");
+  }
   const admitted = await preflight();
   assert.equal(admitted.status, 200);
   assert.equal(admitted.envelope.accepted, true);
   assert.equal(sends, 0);
   assert.deepEqual(await readdir(directory), ["policy.json"]);
-  const first = requestOn(preview, question, { wireHeaders: headers });
+  const first = requestOn(preview, example, { wireHeaders: headers });
   await started;
   try {
     assert.equal((await ready()).status, 503);

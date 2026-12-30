@@ -368,33 +368,35 @@ async function serveFinchChat(req, res, requestId, context, { publicDemo = false
     }, requestId, { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION });
   }
   // 多轮会话走 header，不写进 body：composer 根对象只能有 content，body 加字段会被 Finch 判定为非聊天形状。
-  const textConsentMode = !publicDemo && context.finchTextConsentEnabled;
-  if (textConsentMode) {
+  const directResearch = !publicDemo && context.finchReleaseOnly;
+  const singleTurnMode = directResearch || (!publicDemo && context.finchTextConsentEnabled);
+  if (singleTurnMode) {
     const canonical = { canonical: true, apiVersion: PUBLIC_API_VERSION, schemaVersion: FINCH_CHAT_VERSION };
     // Preview buyers share a credential, not a proven buyer identity.
-    // Require explicit opt-in and do not reuse caller-supplied state.
+    // Do not reuse caller-supplied state.
     if (req.headers["x-flowcredit-session"] != null || req.headers["idempotency-key"] != null) {
       return sendJson(res, 400, { errorCode: "FINCH_STATE_UNSUPPORTED",
         error: "This preview accepts single-turn requests without session or idempotency identifiers." }, requestId, canonical);
     }
-    if (body.content.length !== 1) {
+    if (!directResearch && body.content.length !== 1) {
       return sendJson(res, 400, { errorCode: "FINCH_SINGLE_TEXT_REQUIRED",
         error: "授权和问题须放在同一条文本中。Use a single text part for both consent and question." }, requestId, canonical);
     }
-    // Ignore transport whitespace only. Never infer consent from a quoted or embedded statement.
+    // The dedicated release accepts plain questions. Strip only an exact legacy prefix.
     const lines = parsed.prompt.split(/\r?\n/);
     const consentLines = ["我同意将本次问题及必要研究上下文发送给 DeepSeek API。",
       "I consent to sending this request and necessary research context to the DeepSeek API."];
-    if (!consentLines.includes(lines[0].trim())) {
+    const legacyPrefix = consentLines.includes(lines[0].trim());
+    if (!directResearch && !legacyPrefix) {
       const message = /[\u3400-\u9fff]/.test(parsed.prompt)
         ? "未调用模型。仅在同意时按以下两行格式提交，替换第二行为你的问题。请勿提交敏感信息。\n" + consentLines[0] + "\n请解释经营收入的含义。"
         : "No model call was made. Only if you agree, use this format and replace line two with your question. Omit sensitive information.\n" + consentLines[1] + "\nExplain revenue.";
       return sendJson(res, 400, { errorCode: "MODEL_CONSENT_REQUIRED", error: message }, requestId, canonical);
     }
-    const question = lines.slice(1).join("\n").trim();
+    const question = legacyPrefix ? lines.slice(1).join("\n").trim() : parsed.prompt;
     if (!question) {
       return sendJson(res, 400, { errorCode: "FINCH_QUESTION_REQUIRED",
-        error: "请在授权原句的下一行填写研究问题。Add your question on the line after the consent statement." }, requestId, canonical);
+        error: "请填写研究问题。Please enter a research question." }, requestId, canonical);
     }
     parsed.prompt = question;
   }
@@ -408,12 +410,12 @@ async function serveFinchChat(req, res, requestId, context, { publicDemo = false
     }
     sessionId = rawSession.trim();
   }
-  // 模型编排必须显式同意；header 而不是 body，保持 composer 形状不变。
+  // Dedicated Finch research uses server policy. Other modes keep the existing header or text opt-in.
   // 公开演示强制关闭模型：不信任浏览器传来的 consent/required，避免匿名请求消耗模型额度。
-  const modelConsent = !publicDemo && (textConsentMode || /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-consent"] || "")));
-  const modelRequired = !publicDemo && (textConsentMode || /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-required"] || "")));
+  const modelConsent = !publicDemo && (singleTurnMode || /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-consent"] || "")));
+  const modelRequired = !publicDemo && (singleTurnMode || /^(1|true|yes|on)$/i.test(String(req.headers["x-flowcredit-model-required"] || "")));
   if (preflight) {
-    // Same input and consent validation as invocation. Advisory only: never
+    // Same input and routing checks as invocation. Advisory only: never
     // call the model, acquire a research lock or reserve a provider slot here.
     const capacity = context.finchBudget.capacity();
     if (!modelConsent || !context.riskClient.configured() || !capacity.ready) {
@@ -434,7 +436,7 @@ async function serveFinchChat(req, res, requestId, context, { publicDemo = false
         const invoke = () => context.riskAgent.askRisk({ prompt: parsed.prompt, modelConsent: true, sessionId, signal: controller.signal });
         const result = await withTimeout(
           context.finchBudget ? context.finchBudget.runInvocation(invoke) : invoke(),
-          textConsentMode ? Math.min(context.security.invocationTimeoutMs, 90_000) : Math.max(context.security.invocationTimeoutMs, 60_000),
+          singleTurnMode ? Math.min(context.security.invocationTimeoutMs, 90_000) : Math.max(context.security.invocationTimeoutMs, 60_000),
           "INVOCATION_TIMEOUT"
         );
         if (modelRequired && (result.modelUsed !== true || !result.model)) {
@@ -449,7 +451,7 @@ async function serveFinchChat(req, res, requestId, context, { publicDemo = false
           return {
             error: true,
             status: error?.code === "INVOCATION_TIMEOUT" ? 504 : 502,
-            message: textConsentMode ? "Model research failed or timed out." : "DeepSeek 模型调用失败：" + String(error?.message || error)
+            message: singleTurnMode ? "Model research failed or timed out." : "DeepSeek 模型调用失败：" + String(error?.message || error)
           };
         }
         return {
@@ -740,7 +742,7 @@ async function route(req, res, requestId, context = {}) {
     const harness = context.finchReleaseOnly ? {
       configured: context.riskClient.configured(), ready: context.riskClient.configured() && context.finchBudget.available()
     } : await brain.status();
-    if (context.finchReleaseOnly) res.setHeader("X-FlowCredit-Admission", "20261229.1");
+    if (context.finchReleaseOnly) res.setHeader("X-FlowCredit-Admission", "20261231.1");
     const operational = context.finchBudget?.capacity().operating === true;
     const ready = !operational || (harness.ready && !context.finchBudget.capacity().busy);
     return sendJson(res, ready ? 200 : 503, { status: ready ? "ready" : "unavailable", service: "flowcredit-agent", release: RELEASE_VERSION, schemaVersion: PRODUCT_VERSION_V03, riskEngine: RULE_VERSION_V021, intakeSchema: PRODUCT_VERSION_V03, llm: { enabled: harness.configured, available: harness.ready }, deterministicAssessmentAvailable: !context.finchReleaseOnly }, requestId);
@@ -978,10 +980,10 @@ export function createFlowCreditServer(options = {}) {
     throw new Error("FC_FINCH_TEXT_CONSENT_ENABLED requires AUTH_ENABLED=true");
   }
   const finchReleaseOnly = /^(1|true|yes|on)$/i.test(String(env.FC_FINCH_RELEASE_ONLY || ""));
-  if (finchReleaseOnly && (!finchTextConsentEnabled || !security.authEnabled ||
+  if (finchReleaseOnly && (!security.authEnabled ||
       env.FC_AGENT_MODEL !== FINCH_PROVIDER_MODEL || env.DEEPSEEK_BASE_URL !== "https://api.deepseek.com" ||
       options.riskAgentClient || options.riskAssistant || options.assessmentRunner)) {
-    throw new Error("Finch-only release requires authenticated text consent and the bounded DeepSeek client");
+    throw new Error("Finch-only release requires authentication and the bounded DeepSeek client");
   }
   const finchBudget = finchReleaseOnly ? createFinchBudgetTransport(env, options.finchModelTransport) : null;
   const limiter = new FixedWindowRateLimiter({ windowMs: security.rateLimitWindowMs, maxRequests: security.rateLimitMaxRequests, now: options.now || Date.now });

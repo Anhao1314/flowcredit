@@ -95,34 +95,17 @@ Schema：`agent/contracts/finch-chat-output.schema.json`（3,593 字节，2020-1
 
 ## 5. Finch P4 配置建议
 
-### 可选单轮预览授权（默认关闭）
+### Finch 单轮直接提问
 
-若 Publisher 只转发认证请求头，可在经过发布验收后显式设置 `FC_FINCH_TEXT_CONSENT_ENABLED=true`（要求 `AUTH_ENABLED=true`）。只影响受保护的同步 composer 入口，不改变 Schema。请求须只有一个 text part，第一行是以下原句之一，后续另起一行填写问题：
+在专用发布模式下，直接输入研究问题，无需授权词。例如「请解释经营收入的含义。」或 “Explain revenue.”。正式调用会将问题和必要研究上下文发送至 DeepSeek API，请勿提交敏感或机密信息。每次请求独立处理。
 
-- 我同意将本次问题及必要研究上下文发送给 DeepSeek API。
-- I consent to sending this request and necessary research context to the DeepSeek API.
+支持同一请求的多个文本片段，合并后最多 10,000 字符。兼容旧版中英文双行格式，首行完全匹配旧声明时只分析后续内容。只有旧声明而没有问题返回 FINCH_QUESTION_REQUIRED。携带会话或幂等标识仍返回 FINCH_STATE_UNSUPPORTED。预检不调用模型，不预留额度。正式请求必须有实际模型参与，失败时返回非成功状态及错误码。
 
-**Finch 上架页及连接测试的单轮示例**（仅在本人同意时使用，第二行可替换，不提交敏感信息）
-
-```text
-我同意将本次问题及必要研究上下文发送给 DeepSeek API。
-请解释经营收入的含义。
-```
-
-```text
-I consent to sending this request and necessary research context to the DeepSeek API.
-Explain revenue.
-```
-
-两行在同一个 text part 内，忽略首尾空白及授权行两端空白。不得自动补齐授权。下方控制台快捷问题不能单独用作生产预览的测试输入。
-
-预检和正式调用均保留非成功 HTTP 状态。缺少首行授权返回 MODEL_CONSENT_REQUIRED，只有授权返回 FINCH_QUESTION_REQUIRED，多段文本返回 FINCH_SINGLE_TEXT_REQUIRED，携带会话或幂等标识返回 FINCH_STATE_UNSUPPORTED。请在调用方保留 requestId 和 error.code，并仅展示已知安全的指引。若平台只显示通用拒绝，按 Run ID 向平台索取 UTC 时间、阶段、HTTP 状态、响应 requestId 与 error.code，不收集正文、认证头或密钥。切勿以成功响应包装拒绝。
-
-缺少授权、空问题、多 text part、会话或幂等 header 均拒绝。该模式要求实际模型参与，密钥缺失或模型未参与不得作为成功模型回答返回。HTTP 断连/超时会发出取消信号。公开演示不会因授权文本而调用模型。不得提交敏感数据。此模式不证明独立买方身份，也不提供跨请求记忆或重试去重；Finch 实际转发、模型调用、全局费用限额和生产准入仍须独立验收。
+FC_FINCH_TEXT_CONSENT_ENABLED 只控制非专用模式的旧版文本授权。它不再是专用发布模式的启动条件，原有部署保留该变量也可直接提问。公开演示仍禁用模型。
 
 ### Finch-only 发布模式与持久化预算
 
-生产预览必须另启用 FC_FINCH_RELEASE_ONLY=true，同时启用上述文本授权、AUTH_ENABLED=true，固定 FC_AGENT_MODEL 为 deepseek-flash、DEEPSEEK_BASE_URL 为 https://api.deepseek.com。此模式只开放 GET /health、GET /ready、GET /api/v1/finch/schema、POST /api/v1/finch。其他 HTTP 入口返回 404，包括旧研究历史、stream、gateway、public demo 和旧评估接口。内部非模型工具仍可按既有规则使用；独立注记模型禁用。健康状态仅说明配置和配额可用，不证明真实模型可达。
+生产预览启用 FC_FINCH_RELEASE_ONLY=true 和 AUTH_ENABLED=true，固定 FC_AGENT_MODEL 为 deepseek-flash、DEEPSEEK_BASE_URL 为 https://api.deepseek.com。此模式只开放 GET /health、GET /ready、GET /api/v1/finch/schema、POST /api/v1/finch。其他 HTTP 入口返回 404，包括旧研究历史、stream、gateway、public demo 和旧评估接口。内部非模型工具仍可按既有规则使用；独立注记模型禁用。健康状态仅说明配置和配额可用，不证明真实模型可达。
 
 模型 transport 在实际发出每次请求之前检查固定 endpoint/model、序列化请求 128 KiB、输出 2000 tokens、非流式，并持久化一个不可退回的预约槽。首发固定 DeepSeek 非思考模式（现有工具调用回放没有 reasoning_content）。失败、超时、重试及修复调用也消耗槽；没有自动退款或重置。凭据及业务文本不落预算账本。费用单位为微美元：1 USD = 1,000,000 微美元；FC_FINCH_INPUT_RATE_MICROUSD 与 FC_FINCH_OUTPUT_RATE_MICROUSD 为每 token 的保守费率假设。每槽预约额为 (131072+4096)*输入费率+2000*输出费率。FC_FINCH_BUDGET_MICROUSD 决定槽数（向下取整，1..1000）。
 
@@ -140,7 +123,7 @@ CLI 只追加 grant-N.json；授权编号唯一，预算严格递增，固定费
 
 运营模式对每个研究请求要求至少 9 个剩余预约槽（4 轮 * 2 次含重试 + 1 次修复），在同一受保护持久卷上通过独占 invocation.lock 串行准入；实际调用按原机制逐次消耗，不预扣全部 9 槽。每次研究独立 transport 上限为 9 次，未使用容量留给后续请求。另一个请求进行中返回 429 FINCH_BUSY，容量不足、配置不匹配、HALTED 或缺少回执时拒绝新研究并返回 503（FINCH_CAPACITY_UNAVAILABLE）。不会自动退款、重置或续期。未知费用仍按原预约全额占用；只有完成回执落盘才允许新调用。HTTP 超时不提前释放仍在执行的研究锁。进程异常退出可能留下持久锁；不得定时自动解锁，需运维确认旧进程和在途请求均已停止，核对预约/收据与 provider 计费，再独立批准恢复操作。禁止通过删除预约记录恢复容量。
 
-Railway /health 保持进程存活检查；运营模式 /ready 在模型未配置、额度不足、锁占用或账本不可用时返回 503，其他情况下返回 200；就绪不等于模型实际在线或完整经济研究质量。运营模式另开放受现有 Bearer 鉴权保护的 POST /api/v1/finch/preflight，复用 invocation 的输入、显式授权、无会话验证及容量检查；可用时返回顶层 accepted:true，不触发模型、不预留槽、不持有锁。Finch 官方 Direct API 文档（2026-11-20）规定可选 Preflight 在 Call Right 预约之前检查准确输入。建议将 Finch Health URL 配置为 /ready，Preflight URL 为上述接口，Method POST；保持 Railway 自身 Health 为 /health。预检只是瞬时判断，不能消除预检后并发竞争，也不能保证拒绝请求一定无扣费。正式发布前须完成新配置的完整连接测试，并确认不可用时购买限制、429/503 的扣费/退费规则、排队及失败补偿行为。若无法验证，不得宣称持续可用或保证买方不受损。运维需要有维护窗口、人工批准追加额度、暂停商品与失败补偿方案。仅支持受控单服务实例和可信持久卷，不能防止具有管理员权限的人删除或重写全部历史账本，也不是绝对供应商账单上限。
+Railway /health 保持进程存活检查；运营模式 /ready 在模型未配置、额度不足、锁占用或账本不可用时返回 503，其他情况下返回 200；就绪不等于模型实际在线或完整经济研究质量。运营模式另开放受现有 Bearer 鉴权保护的 POST /api/v1/finch/preflight，复用 invocation 的输入、服务鉴权、无会话验证及容量检查；可用时返回顶层 accepted:true，不触发模型、不预留槽、不持有锁。Finch 官方 Direct API 文档（2026-11-20）规定可选 Preflight 在 Call Right 预约之前检查准确输入。建议将 Finch Health URL 配置为 /ready，Preflight URL 为上述接口，Method POST；保持 Railway 自身 Health 为 /health。预检只是瞬时判断，不能消除预检后并发竞争，也不能保证拒绝请求一定无扣费。正式发布前须完成新配置的完整连接测试，并确认不可用时购买限制、429/503 的扣费/退费规则、排队及失败补偿行为。若无法验证，不得宣称持续可用或保证买方不受损。运维需要有维护窗口、人工批准追加额度、暂停商品与失败补偿方案。仅支持受控单服务实例和可信持久卷，不能防止具有管理员权限的人删除或重写全部历史账本，也不是绝对供应商账单上限。
 
 | 设置 | 值 |
 |---|---|
